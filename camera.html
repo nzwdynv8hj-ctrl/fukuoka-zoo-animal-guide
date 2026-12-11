@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7ef">
-  <meta name="description" content="福岡市動物園の動物案内デモ。カメラや写真を使った認識機能をお試しいただけます。">
+  <meta name="description" content="あおば丘動物園の動物案内デモ。カメラで動物を認識して展示エリアをご案内します。">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232f684d%22/><text x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2238%22 fill=%22white%22>葉</text></svg>">
-  <title>カメラ認識 | どうぶつ発見</title>
+  <title>AIカメラ | どうぶつ発見</title>
   <style>
     :root {
       color-scheme: light;
@@ -253,6 +253,9 @@
       gap: 20px;
       align-items: stretch;
     }
+    .scanner-layout.has-result { grid-template-columns: minmax(0, 1fr); }
+    .scanner-layout.has-result .scanner-card { display: none; }
+    .scanner-layout.has-result .result-card { width: min(100%, 760px); margin-inline: auto; }
     .card {
       border: 1px solid var(--line);
       border-radius: 22px;
@@ -263,7 +266,8 @@
     .camera-frame {
       position: relative;
       display: grid;
-      min-height: 310px;
+      height: min(68svh, 760px);
+      min-height: 440px;
       overflow: hidden;
       place-items: center;
       border-radius: 15px;
@@ -339,12 +343,22 @@
     }
     .scan-frame::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 9px 0 0; }
     .scan-frame::after { right: -2px; bottom: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 9px; }
-    .camera-controls { display: flex; flex-wrap: wrap; gap: 9px; padding: 14px 2px 3px; }
+    .camera-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 14px 2px 3px; }
     .camera-controls .button { min-height: 43px; padding-inline: 14px; font-size: 12px; }
     .button-dark { background: var(--ink); color: white; }
     .button-dark:hover { background: #334d40; }
     .button-soft { border-color: var(--line); background: white; color: var(--ink); }
     .button-stop { border-color: #f1d7c8; background: #fff8f3; color: #965126; }
+    .button-shutter {
+      width: 68px;
+      height: 68px;
+      min-height: 68px !important;
+      padding: 0 !important;
+      border: 6px solid white;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px var(--green);
+      font-size: 15px !important;
+    }
     .camera-controls .button:disabled { cursor: not-allowed; opacity: .45; transform: none; }
     .privacy-note { margin: 10px 2px 0; color: #748077; font-size: 11px; }
 
@@ -432,7 +446,7 @@
     .result-image {
       display: none;
       width: 100%;
-      max-height: 180px;
+      max-height: 48svh;
       margin-top: 18px;
       border-radius: 13px;
       object-fit: cover;
@@ -447,78 +461,29 @@
       font-size: 11px;
     }
     .result-warning strong { display: block; margin-bottom: 3px; color: var(--green-dark); }
+    .animal-location {
+      width: 100%;
+      margin-top: 16px;
+      padding: 15px;
+      border: 1px solid #d5e2ce;
+      border-radius: 15px;
+      background: #f3f7ef;
+      text-align: left;
+    }
+    .animal-location[hidden] { display: none; }
+    .animal-location h4 { margin: 0 0 6px; color: var(--green-dark); font-size: 15px; }
+    .animal-location p { margin: 4px 0; color: var(--muted); font-size: 12px; }
+    .animal-location .location-area { color: var(--ink); font-size: 14px; font-weight: 800; }
+    .animal-location .location-status { color: #8a6348; font-weight: 700; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .result-actions .button { flex: 1 1 180px; }
 
-    .candidates { margin-top: 52px; }
-    .candidate-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-    }
-    .candidate {
-      min-height: 112px;
-      display: grid;
-      align-content: center;
-      justify-items: center;
-      gap: 5px;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 17px;
-      background: rgba(255, 254, 250, .76);
-      text-align: center;
-      color: var(--ink);
-      cursor: pointer;
-      font-family: inherit;
-      transition: transform .18s ease, border-color .18s ease, background .18s ease;
-    }
-    .candidate:hover { transform: translateY(-3px); border-color: #aabda2; background: white; }
-    .candidate:focus-visible { outline: 3px solid #e99254; outline-offset: 3px; }
-    .candidate.is-active { border-color: var(--green); background: #edf4e8; box-shadow: 0 8px 22px rgba(47, 104, 77, .09); }
-    .candidate span { font-size: 30px; }
-    .candidate strong { font-size: 12px; }
-    .candidate-note { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
-    .candidate-detail {
-      display: grid;
-      grid-template-columns: 82px 1fr;
-      gap: 16px;
-      align-items: center;
-      margin-top: 14px;
-      padding: 16px;
-    }
-    .candidate-detail[hidden] { display: none; }
-    .candidate-detail-icon {
-      display: grid;
-      width: 82px;
-      height: 82px;
-      place-items: center;
-      border-radius: 18px;
-      background: #edf4e8;
-      font-size: 42px;
-    }
-    .candidate-detail h3 { margin: 0 0 5px; font-size: 16px; }
-    .candidate-detail p { margin: 0; color: var(--muted); font-size: 12px; }
-    .candidate-detail small { display: block; margin-top: 7px; color: #8a6348; font-size: 10px; }
-
-    .how-section { margin-top: 62px; }
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-top: 20px;
-    }
-    .step { padding: 20px; }
-    .step-number {
-      display: grid;
-      width: 34px;
-      height: 34px;
-      place-items: center;
-      border-radius: 12px;
-      background: var(--lime);
-      color: var(--green-dark);
-      font-size: 13px;
-      font-weight: 850;
-    }
-    .step h3 { margin: 13px 0 5px; font-size: 15px; }
-    .step p { margin: 0; color: var(--muted); font-size: 12px; }
+    body.showing-result #camera-page-heading,
+    body.showing-result #finder-heading,
+    body.showing-result .faq-section,
+    body.showing-result .footer { display: none; }
+    body.camera-active #camera-page-heading,
+    body.camera-active #finder-heading { display: none; }
 
     .faq-section { margin-top: 62px; }
     .faq-list { display: grid; gap: 9px; margin-top: 18px; }
@@ -592,8 +557,9 @@
       .art-circle { width: 230px; }
       .art-caption { right: 10%; bottom: 14px; }
       .scanner-layout { grid-template-columns: 1fr; }
+      .scanner-card { padding: 10px; }
+      .camera-frame { height: min(68svh, 760px); min-height: 440px; border-radius: 20px; }
       .result-card { min-height: 300px; }
-      .candidate-grid { grid-template-columns: repeat(3, 1fr); }
       .section-heading { align-items: start; flex-direction: column; }
     }
     @media (max-width: 520px) {
@@ -603,9 +569,9 @@
       nav { width: 100%; justify-content: space-between; gap: 8px; }
       nav a { font-size: 11px; }
       .brand-mark { width: 34px; height: 34px; }
-      .camera-frame { min-height: 250px; }
+      .camera-frame { height: min(70svh, 740px); min-height: 400px; }
       .camera-controls .button { flex: 1 1 42%; }
-      .candidate-grid { grid-template-columns: repeat(2, 1fr); }
+      .camera-controls .button-shutter { flex: 0 0 68px; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -618,33 +584,33 @@
     <div class="wrap topbar-inner">
       <a class="brand" href="index.html" aria-label="どうぶつ発見 ホーム">
         <span class="brand-mark" aria-hidden="true">葉</span>
-        <span>どうぶつ発見<small>福岡市動物園 案内デモ</small></span>
+        <span>どうぶつ発見<small>あおば丘動物園 デモ</small></span>
       </a>
       <nav aria-label="メインメニュー">
         <a href="index.html">ホーム</a>
-        <a href="camera.html" aria-current="page">カメラ認識</a>
+        <a href="camera.html" aria-current="page">AIカメラ</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="section-heading" aria-labelledby="find-title">
+    <section class="section-heading" id="camera-page-heading" aria-labelledby="find-title">
       <div>
         <p class="section-kicker">ANIMAL FINDER</p>
-        <h1 id="camera-page-title">カメラ認識</h1>
-        <p>カメラ起動後は約1秒ごとにAIがリアルタイムで推定します。写真も選択できます。</p>
+        <h1 id="camera-page-title">AIカメラ</h1>
+        <p>カメラで撮影するか、写真を選んでください。認識結果から園内エリアをご案内します。</p>
       </div>
     </section>
     <section id="find" aria-labelledby="finder-title">
-      <div class="section-heading">
+      <div class="section-heading" id="finder-heading">
         <div>
           <p class="section-kicker">ANIMAL FINDER</p>
           <h2 id="finder-title">動物を見つける</h2>
-          <p>カメラ起動後は約1秒ごとにAIがリアルタイムで推定します。写真も選択できます。</p>
+          <p>カメラを起動すると、映像をリアルタイムで解析します。</p>
         </div>
       </div>
 
-      <div class="scanner-layout">
+      <div class="scanner-layout" id="scannerLayout">
         <div class="card scanner-card">
           <div class="camera-frame" id="cameraFrame">
             <video id="cameraVideo" autoplay playsinline muted hidden aria-label="カメラ映像"></video>
@@ -659,19 +625,20 @@
           </div>
           <div class="camera-controls">
             <button class="button button-dark" id="startCamera" type="button">◎ カメラを起動</button>
-            <button class="button button-primary" id="capturePhoto" type="button" disabled>撮影してAI認識</button>
+            <button class="button button-primary button-shutter" id="capturePhoto" type="button" disabled aria-label="撮影して動物を認識">●</button>
             <button class="button button-soft" id="choosePhoto" type="button">写真を選ぶ</button>
             <button class="button button-stop" id="stopCamera" type="button" disabled>カメラを停止</button>
             <input class="visually-hidden" id="photoInput" type="file" accept="image/*" aria-label="端末から写真を選択">
           </div>
-          <p class="privacy-note">画像はこのブラウザー内で推定し、サーバーへ送信しません。AIモデルの初回読み込みにはインターネット接続が必要です。</p>
+          <p class="privacy-note">写真はブラウザー内で推定し、サーバーには送信しません。初回のAIモデル読み込みにはインターネット接続が必要です。</p>
         </div>
 
-        <aside class="card result-card" aria-live="polite">
+        <aside class="card result-card" id="resultCard" aria-live="polite">
           <div class="result-top">
-            <h3>AIによる画像推定</h3>
+            <h3>動物の認識結果</h3>
             <span class="status-pill" id="resultStatus">AI認識待機中</span>
           </div>
+          <img class="result-image" id="resultImage" alt="AI認識に使用した写真">
           <div class="result-placeholder">
             <span class="result-animal" aria-hidden="true">🔎</span>
             <strong id="resultTitle">写真を用意してください</strong>
@@ -683,8 +650,18 @@
               <ul class="animal-info-list" id="animalInfoLinks"></ul>
               <a class="jaza-label" id="jazaLink" target="_blank" rel="noopener noreferrer" hidden>JAZA公式サイトで確認 ↗</a>
             </div>
+            <div class="animal-location" id="animalLocation" hidden>
+              <h4 id="locationHeading">園内の場所</h4>
+              <p id="locationCandidates"></p>
+              <p class="location-area" id="locationArea"></p>
+              <p id="locationDirections"></p>
+              <p class="location-status" id="locationStatus"></p>
+            </div>
           </div>
-          <img class="result-image" id="resultImage" alt="確認用の写真">
+          <div class="result-actions" id="resultActions" hidden>
+            <button class="button button-primary" id="retakePhoto" type="button">もう一度撮影</button>
+            <button class="button button-secondary" id="chooseAnotherPhoto" type="button">別の写真を選ぶ</button>
+          </div>
           <div class="result-warning">
             <strong>AIの自動認識について</strong>
             AIが自動認識を行うため、判定が間違っている場合があります。結果は目安としてご利用ください。現在のモデルが判定できる動物は一部に限られ、すべての種には対応していません。
@@ -711,11 +688,11 @@
         </details>
         <details>
           <summary>動物の名前を判定できますか？</summary>
-          <p>カメラ起動中は約1秒ごとに、写真選択時は選択画像を1回、MobileNet V2（ImageNet学習済みモデル）で推定します。候補名は和名表示を優先し、未登録のクラスは英名を使わず「未登録の動物候補」と表示します。福岡市動物園の全種やWikipedia掲載種を判別できるわけではありません。AIによる推定のため、間違っている場合があります。</p>
+          <p>カメラ起動中は約1秒ごとに、写真選択時は選択画像を1回、MobileNet V2（ImageNet学習済みモデル）で推定します。対応する飼育種と照合できた場合は、あおば丘動物園のエリアを案内します。AIは種や亜種まで判別できない場合があり、結果が間違っていることもあります。</p>
         </details>
         <details>
-          <summary>候補の動物は福岡市動物園で展示されていますか？</summary>
-          <p>JAZA公式サイトの動物園種に関する情報を参考先として表示していますが、福岡市動物園での飼育状況や園内展示場所をそのまま確認できるわけではありません。最新情報は園の公式案内で確認してください。</p>
+          <summary>園内の場所はどのように案内されますか？</summary>
+          <p>あおば丘動物園のデモ設定にある飼育種・展示エリアをもとに、場所の目安を表示します。これは架空園の設定であり、実在する動物園の案内ではありません。AIが種を区別できない場合は複数の候補を表示します。</p>
         </details>
       </div>
     </section>
@@ -723,7 +700,7 @@
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <strong>どうぶつ発見 — 福岡市動物園 案内デモ</strong>
+      <strong>どうぶつ発見 — あおば丘動物園 案内デモ</strong>
       <span>AIによる推定結果は参考情報です</span>
     </div>
   </footer>
@@ -742,6 +719,7 @@
       const chooseButton = document.getElementById("choosePhoto");
       const photoInput = document.getElementById("photoInput");
       const resultImage = document.getElementById("resultImage");
+      const resultCard = document.getElementById("resultCard");
       const resultTitle = document.getElementById("resultTitle");
       const resultMessage = document.getElementById("resultMessage");
       const resultStatus = document.getElementById("resultStatus");
@@ -751,6 +729,16 @@
       const animalInfoDescription = document.getElementById("animalInfoDescription");
       const animalInfoLinks = document.getElementById("animalInfoLinks");
       const jazaLink = document.getElementById("jazaLink");
+      const animalLocation = document.getElementById("animalLocation");
+      const locationHeading = document.getElementById("locationHeading");
+      const locationCandidates = document.getElementById("locationCandidates");
+      const locationArea = document.getElementById("locationArea");
+      const locationDirections = document.getElementById("locationDirections");
+      const locationStatus = document.getElementById("locationStatus");
+      const scannerLayout = document.getElementById("scannerLayout");
+      const resultActions = document.getElementById("resultActions");
+      const retakeButton = document.getElementById("retakePhoto");
+      const chooseAnotherButton = document.getElementById("chooseAnotherPhoto");
       const toast = document.getElementById("toast");
       let cameraStream = null;
       let selectedImageUrl = null;
@@ -765,6 +753,16 @@
         [/^(Indian elephant|tusker)\b/i, "ゾウ"],
         [/^(lion|lioness)\b/i, "ライオン"],
         [/^tiger(,|$)/i, "トラ"],
+        [/^(lesser panda|red panda)\b/i, "レッサーパンダ"],
+        [/^ice bear\b/i, "ホッキョクグマ"],
+        [/^pygmy hippopotamus\b/i, "コビトカバ"],
+        [/^ring-tailed lemur\b/i, "ワオキツネザル"],
+        [/^black lemur\b/i, "クロキツネザル"],
+        [/^aye-aye\b/i, "アイアイ"],
+        [/^Pallas's cat\b/i, "マヌルネコ"],
+        [/^naked mole-rat\b/i, "ハダカデバネズミ"],
+        [/^prairie dog\b/i, "プレーリードッグ"],
+        [/^shoebill\b/i, "ハシビロコウ"],
         [/^orangutan\b/i, "オランウータン"],
         [/^(brown bear|American black bear|black bear|ice bear|sloth bear)\b/i, "クマ"],
         [/^giant panda\b/i, "ジャイアントパンダ"],
@@ -774,6 +772,14 @@
         [/^hippopotamus\b/i, "カバ"],
         [/^wild boar\b/i, "イノシシ"],
         [/^red fox\b/i, "アカギツネ"],
+        [/^lesser panda\b/i, "レッサーパンダ"],
+        [/^pygmy hippopotamus\b/i, "コビトカバ"],
+        [/^black rhinoceros\b/i, "クロサイ"],
+        [/^Japanese giant salamander\b/i, "オオサンショウウオ"],
+        [/^Japanese macaque\b/i, "ニホンザル"],
+        [/^ring-tailed lemur\b/i, "ワオキツネザル"],
+        [/^blue-and-yellow macaw\b/i, "コンゴウインコ"],
+        [/^green iguana\b/i, "グリーンイグアナ"],
         [/^(kit fox|Arctic fox|grey fox|gray fox|fox)\b/i, "キツネ"],
         [/^timber wolf\b/i, "ハイイロオオカミ"],
         [/^(wolf|red wolf)\b/i, "オオカミ"],
@@ -804,7 +810,7 @@
         [/^duck\b/i, "カモ"],
         [/^eagle\b/i, "ワシ"],
         [/^hawk\b/i, "タカ"],
-        [/^owl\b/i, "フクロウ"],
+        [/\bowl\b/i, "フクロウ"],
         [/^parrot\b/i, "オウム"],
         [/^macaw\b/i, "コンゴウインコ"],
         [/^toucan\b/i, "オオハシ"],
@@ -905,6 +911,172 @@
         "イグアナ", "コモドオオトカゲ", "ワニ", "アリゲーター", "リクガメ", "カメ"
       ]);
 
+      const zooAreas = {
+        satoyama: {
+          name: "さとやまの森",
+          directions: "正門から入って右手の雑木林エリアです。"
+        },
+        africa: {
+          name: "アフリカ草原",
+          directions: "園の中央にある広い放飼場です。展望デッキを目印にしてください。"
+        },
+        asia: {
+          name: "アジアの森と湿地",
+          directions: "池と水路を巡るエリアです。水辺の展示を目印にしてください。"
+        },
+        tropical: {
+          name: "熱帯館・小獣館",
+          directions: "屋内の展示館です。夜行性動物の区画は撮影禁止です。"
+        },
+        contact: {
+          name: "ふれあい広場",
+          directions: "家畜と小動物のエリアです。餌やり体験は指定場所で行われます。"
+        },
+        predator: {
+          name: "猛獣の丘",
+          directions: "丘の上のエリアです。坂が急なため、歩きやすい迂回路も利用できます。"
+        }
+      };
+
+      const zooAnimals = {
+        "ニホンザル": { area: "satoyama", wiki: "ニホンザル" },
+        "エゾシカ": { area: "satoyama", wiki: "エゾシカ" },
+        "ニホンカモシカ": { area: "satoyama", wiki: "ニホンカモシカ" },
+        "ニホンリス": { area: "satoyama", wiki: "ニホンリス" },
+        "タンチョウ": { area: "satoyama", wiki: "タンチョウ" },
+        "ルリカケス": { area: "satoyama", wiki: "ルリカケス" },
+        "ニホンライチョウ": { area: "satoyama", wiki: "ライチョウ" },
+        "フクロウ": { area: "satoyama", wiki: "フクロウ" },
+        "オオコノハズク": { area: "satoyama", wiki: "オオコノハズク", status: "治療中" },
+        "オオサンショウウオ": { area: "satoyama", wiki: "オオサンショウウオ" },
+        "キリン": { area: "africa", wiki: "キリン" },
+        "ヒガシクロサイ": { area: "africa", wiki: "クロサイ", status: "移動予定" },
+        "カバ": { area: "africa", wiki: "カバ" },
+        "コビトカバ": { area: "africa", wiki: "コビトカバ" },
+        "ミーアキャット": { area: "africa", wiki: "ミーアキャット" },
+        "アメリカバイソン": { area: "africa", wiki: "アメリカバイソン" },
+        "ベニイロフラミンゴ": { area: "africa", wiki: "ベニイロフラミンゴ" },
+        "ヘビクイワシ": { area: "africa", wiki: "ヘビクイワシ" },
+        "ホオアカトキ": { area: "africa", wiki: "ホオアカトキ" },
+        "アジアゾウ": { area: "asia", wiki: "アジアゾウ" },
+        "シセンレッサーパンダ": { area: "asia", wiki: "レッサーパンダ", status: "シセン亜種" },
+        "マレーグマ": { area: "asia", wiki: "マレーグマ" },
+        "コツメカワウソ": { area: "asia", wiki: "コツメカワウソ" },
+        "ユーラシアカワウソ": { area: "asia", wiki: "ユーラシアカワウソ" },
+        "アメリカバク": { area: "asia", wiki: "アメリカバク" },
+        "ケープペンギン": { area: "asia", wiki: "ケープペンギン" },
+        "ニホンイシガメ": { area: "asia", winterArea: "tropical", wiki: "ニホンイシガメ" },
+        "アジアアロワナ": { area: "asia", wiki: "アジアアロワナ" },
+        "アイアイ": { area: "tropical", wiki: "アイアイ", status: "展示休止中" },
+        "ワオキツネザル": { area: "tropical", wiki: "ワオキツネザル" },
+        "クロキツネザル": { area: "tropical", wiki: "クロキツネザル" },
+        "ショウガラゴ": { area: "tropical", wiki: "ショウガラゴ" },
+        "マヌルネコ": { area: "tropical", wiki: "マヌルネコ" },
+        "ハダカデバネズミ": { area: "tropical", wiki: "ハダカデバネズミ" },
+        "イリエワニ": { area: "tropical", wiki: "イリエワニ" },
+        "マレーガビアル": { area: "tropical", wiki: "マレーガビアル" },
+        "ガラパゴスゾウガメ": { area: "tropical", wiki: "ガラパゴスゾウガメ" },
+        "グリーンイグアナ": { area: "tropical", wiki: "グリーンイグアナ" },
+        "カイウサギ": { area: "contact", wiki: "カイウサギ" },
+        "テンジクネズミ": { area: "contact", wiki: "テンジクネズミ" },
+        "トカラウマ": { area: "contact", wiki: "トカラ馬" },
+        "チャボ": { area: "contact", wiki: "チャボ" },
+        "オグロプレーリードッグ": { area: "contact", wiki: "オグロプレーリードッグ" },
+        "スマトラトラ": { area: "predator", wiki: "スマトラトラ" },
+        "ニシローランドゴリラ": { area: "predator", wiki: "ニシローランドゴリラ" },
+        "ホッキョクグマ": { area: "predator", wiki: "ホッキョクグマ" },
+        "ゼニガタアザラシ": { area: "predator", wiki: "ゼニガタアザラシ" },
+        "ハシビロコウ": { area: "predator", wiki: "ハシビロコウ" }
+      };
+
+      const zooClassMatches = [
+        { pattern: /^(Indian elephant|tusker)\b/i, names: ["アジアゾウ"], note: "AIの「ゾウ」判定を、園の飼育種に照合した候補です。種を確定する判定ではありません。" },
+        { pattern: /^black rhinoceros\b/i, names: ["ヒガシクロサイ"], note: "AIはクロサイを推定しています。ヒガシクロサイの亜種判定ではありません。" },
+        { pattern: /^tiger(,|$)/i, names: ["スマトラトラ"], note: "AIはトラの仲間までを推定しています。園の飼育種からご案内しており、亜種を判別した結果ではありません。" },
+        { pattern: /^gorilla\b/i, names: ["ニシローランドゴリラ"], note: "AIはゴリラの仲間までを推定しています。園の飼育種からご案内しており、種・亜種を判別した結果ではありません。" },
+        { pattern: /^(polar bear|ice bear)\b/i, names: ["ホッキョクグマ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^giraffe\b/i, names: ["キリン"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^pygmy hippopotamus\b/i, names: ["コビトカバ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^hippopotamus\b/i, names: ["カバ", "コビトカバ"], note: "AIはカバの仲間までを推定しています。写真だけではカバとコビトカバを区別できない場合があります。" },
+        { pattern: /^meerkat\b/i, names: ["ミーアキャット"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^American bison\b/i, names: ["アメリカバイソン"], note: "AIのクラス名と園の飼育種が一致した候補です。例外配置エリアも反映しています。" },
+        { pattern: /^flamingo\b/i, names: ["ベニイロフラミンゴ"], note: "AIはフラミンゴの仲間までを推定しています。園の飼育種候補を表示しています。" },
+        { pattern: /^secretary bird\b/i, names: ["ヘビクイワシ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^ibis\b/i, names: ["ホオアカトキ"], note: "AIはトキ類までを推定しています。種を確定する判定ではありません。" },
+        { pattern: /^lesser panda\b|^red panda\b/i, names: ["シセンレッサーパンダ"], note: "AIはレッサーパンダを推定しています。シセン亜種の判別までは行っていません。" },
+        { pattern: /^sun bear\b/i, names: ["マレーグマ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^otter\b/i, names: ["コツメカワウソ", "ユーラシアカワウソ"], note: "AIはカワウソの仲間までを推定しています。写真だけでは園内の2種を区別できない場合があります。" },
+        { pattern: /^tapir\b/i, names: ["アメリカバク"], note: "AIはバクの仲間を推定しています。園の飼育種候補を表示しています。" },
+        { pattern: /^penguin\b/i, names: ["ケープペンギン"], note: "AIはペンギンの仲間までを推定しています。園の飼育種候補を表示しています。" },
+        { pattern: /^macaque\b/i, names: ["ニホンザル"], note: "AIはマカク属の仲間までを推定しています。種を確定する判定ではありません。" },
+        { pattern: /^squirrel(,|$)/i, names: ["ニホンリス"], note: "AIはリスの仲間までを推定しています。種を確定する判定ではありません。" },
+        { pattern: /^deer\b/i, names: ["エゾシカ"], note: "AIはシカの仲間までを推定しています。種を確定する判定ではありません。" },
+        { pattern: /^ptarmigan\b/i, names: ["ニホンライチョウ"], note: "AIはライチョウの仲間までを推定しています。種を確定する判定ではありません。" },
+        { pattern: /^jay\b/i, names: ["ルリカケス"], note: "AIはカケスの仲間までを推定しています。種を確定する判定ではありません。" },
+        { pattern: /^Japanese giant salamander\b/i, names: ["オオサンショウウオ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^ring-tailed lemur\b/i, names: ["ワオキツネザル"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^black lemur\b/i, names: ["クロキツネザル"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^aye-aye\b/i, names: ["アイアイ"], note: "AIのクラス名と園の飼育種が一致した候補です。現在は展示休止中の設定です。" },
+        { pattern: /^galago\b/i, names: ["ショウガラゴ"], note: "AIはガラゴの仲間を推定しています。園の飼育種候補を表示しています。" },
+        { pattern: /^Pallas's cat\b/i, names: ["マヌルネコ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^naked mole-rat\b/i, names: ["ハダカデバネズミ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^saltwater crocodile\b/i, names: ["イリエワニ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^Malayan gharial\b/i, names: ["マレーガビアル"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^crocodile\b/i, names: ["イリエワニ", "マレーガビアル"], note: "AIはワニ類までを推定しています。写真だけでは園内の種を区別できない場合があります。" },
+        { pattern: /^Galapagos tortoise\b/i, names: ["ガラパゴスゾウガメ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^green iguana\b/i, names: ["グリーンイグアナ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^terrapin\b/i, names: ["ニホンイシガメ"], note: "AIは淡水ガメの仲間までを推定しています。種を確定する判定ではありません。" },
+        { pattern: /^rabbit\b/i, names: ["カイウサギ"], note: "AIはウサギを推定しています。品種の特定はできません。" },
+        { pattern: /^guinea pig\b/i, names: ["テンジクネズミ"], note: "AIのクラス名と園の飼育種が一致した候補です。結果は参考情報です。" },
+        { pattern: /^horse\b/i, names: ["トカラウマ"], note: "AIはウマを推定しています。品種の特定はできません。" },
+        { pattern: /^chicken\b/i, names: ["チャボ"], note: "AIはニワトリを推定しています。品種の特定はできません。" },
+        { pattern: /^prairie dog\b/i, names: ["オグロプレーリードッグ"], note: "AIはプレーリードッグを推定しています。結果は参考情報です。" },
+        { pattern: /^seal\b|^harbor seal\b/i, names: ["ゼニガタアザラシ"], note: "AIはアザラシの仲間までを推定しています。種を確定する判定ではありません。" },
+        { pattern: /^shoebill\b/i, names: ["ハシビロコウ"], note: "AIのクラス名と園の飼育種が一致した候補です。例外配置エリアも反映しています。" },
+        { pattern: /^crane\b/i, names: ["タンチョウ"], note: "AIはツルの仲間までを推定しています。園の飼育種候補を表示しています。" },
+        { pattern: /\bowl\b/i, names: ["フクロウ", "オオコノハズク"], note: "AIはフクロウの仲間までを推定しています。オオコノハズクは治療中の設定です。" }
+      ];
+
+      function findZooMatch(className) {
+        return zooClassMatches.find((rule) => rule.pattern.test(className)) || null;
+      }
+
+      function getZooAnimalArea(animal) {
+        const month = new Date().getMonth() + 1;
+        const isSummer = month >= 6 && month <= 9;
+        const areaId = animal.winterArea && !isSummer ? animal.winterArea : animal.area;
+        return zooAreas[areaId];
+      }
+
+      function renderZooGuide(className) {
+        const match = findZooMatch(className);
+        animalLocation.hidden = false;
+        if (!match) {
+          locationHeading.textContent = "園内エリアの照合";
+          locationCandidates.textContent = "AIの分類から、あおば丘動物園の設定種を照合できませんでした。";
+          locationArea.textContent = "展示エリアを特定できません";
+          locationDirections.textContent = "AIモデルが別の動物として分類したか、飼育種より大まかな分類までしか推定できていない可能性があります。";
+          locationStatus.textContent = "園にいないと断定する結果ではありません。";
+          return;
+        }
+
+        const animals = match.names.map((name) => zooAnimals[name]).filter(Boolean);
+        const areas = [...new Set(animals.map((animal) => getZooAnimalArea(animal).name))];
+        locationHeading.textContent = "園内の展示候補";
+        locationCandidates.textContent = `${match.names.join("・")}。${match.note}`;
+        locationArea.textContent = areas.length === 1 ? areas[0] : "候補ごとに展示エリアが異なります";
+        locationDirections.textContent = areas.length === 1
+          ? getZooAnimalArea(animals[0]).directions
+          : animals.map((animal, index) => `${match.names[index]}：${getZooAnimalArea(animal).name}。${getZooAnimalArea(animal).directions}`).join(" ");
+        const statuses = animals
+          .filter((animal) => animal.status && animal.status !== "展示中")
+          .map((animal) => `${match.names[animals.indexOf(animal)]}：${animal.status}`);
+        const seasonal = animals.some((animal) => animal.winterArea)
+          ? "ニホンイシガメは夏期と冬期で展示エリアが変わります。"
+          : "";
+        locationStatus.textContent = [...statuses, seasonal, "展示状況は架空園の設定です。"].filter(Boolean).join(" ");
+      }
+
       function loadScript(source) {
         return new Promise((resolve, reject) => {
           const script = document.createElement("script");
@@ -973,17 +1145,22 @@
         probabilityList.hidden = false;
       }
 
-      function renderAnimalInfo(label) {
+      function renderAnimalInfo(label, zooMatch) {
         const info = animalEnrichment[label];
         animalInfoLinks.replaceChildren();
-        if (!info) {
+        if (!info && !zooMatch) {
           animalInfo.hidden = true;
           jazaLink.hidden = true;
           return;
         }
-        animalInfoTitle.textContent = `${label}の説明`;
-        animalInfoDescription.textContent = info.description;
-        info.links.forEach(([name, wikipediaTitle]) => {
+        const links = info
+          ? info.links
+          : zooMatch.names.map((name) => [name, zooAnimals[name].wiki]);
+        animalInfoTitle.textContent = `${zooMatch ? zooMatch.names.join("・") : label}の説明`;
+        animalInfoDescription.textContent = info
+          ? info.description
+          : `${zooMatch.names.join("・")}は、あおば丘動物園の設定上の飼育種です。AIの判定は参考情報で、種や亜種まで特定できない場合があります。`;
+        links.forEach(([name, wikipediaTitle]) => {
           const item = document.createElement("li");
           const link = document.createElement("a");
           link.href = `https://ja.wikipedia.org/wiki/${encodeURIComponent(wikipediaTitle)}`;
@@ -995,7 +1172,7 @@
         });
         animalInfo.hidden = false;
         jazaLink.href = "https://www.jaza.jp/";
-        jazaLink.hidden = !jazaAnimalNames.has(label);
+        jazaLink.hidden = !jazaAnimalNames.has(label) && !zooMatch;
       }
 
       async function classifyImage(image, realtime = false) {
@@ -1022,7 +1199,9 @@
             ? "リアルタイム推定中"
             : "この画像の推定確率です。推定が正しいとは限りません。";
           renderProbabilityList(predictions);
-          renderAnimalInfo(topLabel);
+          const zooMatch = findZooMatch(best.className);
+          renderAnimalInfo(topLabel, zooMatch);
+          renderZooGuide(best.className);
         } catch (error) {
           if (requestId !== recognitionRequestId) return;
           resultStatus.textContent = "認識できません";
@@ -1032,6 +1211,7 @@
             : "AIモデルを利用できません。インターネット接続を確認して、もう一度お試しください。";
           probabilityList.hidden = true;
           animalInfo.hidden = true;
+          animalLocation.hidden = true;
         } finally {
           isClassifying = false;
         }
@@ -1042,6 +1222,7 @@
           window.clearInterval(realtimeTimer);
           realtimeTimer = null;
         }
+        recognitionRequestId += 1;
         isClassifying = false;
       }
 
@@ -1078,8 +1259,14 @@
         selectedImageUrl = url;
         recognitionRequestId += 1;
         stopRealtimeRecognition();
+        document.body.classList.add("showing-result");
+        document.body.classList.remove("camera-active");
+        resultCard.setAttribute("aria-live", "polite");
+        scannerLayout.classList.add("has-result");
+        resultActions.hidden = false;
         probabilityList.hidden = true;
         animalInfo.hidden = true;
+        animalLocation.hidden = true;
         preview.onload = () => classifyImage(preview);
         preview.onerror = () => {
           resultStatus.textContent = "画像エラー";
@@ -1097,6 +1284,7 @@
         resultStatus.textContent = "AI認識待機中";
         resultTitle.textContent = "AIが画像を解析します";
         resultMessage.textContent = "画像はブラウザー内で処理され、サーバーへ送信されません。";
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
       async function startCamera() {
@@ -1105,13 +1293,23 @@
           return;
         }
         try {
-          recognitionRequestId += 1;
-          clearSelectedImage();
-          resultImage.classList.remove("visible");
-          cameraStream = await navigator.mediaDevices.getUserMedia({
+          const stream = await navigator.mediaDevices.getUserMedia({
             audio: false,
             video: { facingMode: { ideal: "environment" } }
           });
+          stopRealtimeRecognition();
+          document.body.classList.remove("showing-result");
+          document.body.classList.add("camera-active");
+          resultCard.setAttribute("aria-live", "off");
+          scannerLayout.classList.remove("has-result");
+          resultActions.hidden = true;
+          resultImage.classList.remove("visible");
+          animalInfo.hidden = true;
+          animalLocation.hidden = true;
+          recognitionRequestId += 1;
+          clearSelectedImage();
+          preview.removeAttribute("src");
+          cameraStream = stream;
           video.srcObject = cameraStream;
           video.hidden = false;
           preview.hidden = true;
@@ -1132,6 +1330,8 @@
 
       function stopCamera() {
         stopRealtimeRecognition();
+        resultCard.setAttribute("aria-live", "polite");
+        document.body.classList.remove("camera-active");
         if (cameraStream) {
           cameraStream.getTracks().forEach((track) => track.stop());
           cameraStream = null;
@@ -1178,6 +1378,8 @@
       captureButton.addEventListener("click", capturePhoto);
       stopButton.addEventListener("click", stopCamera);
       chooseButton.addEventListener("click", () => photoInput.click());
+      retakeButton.addEventListener("click", startCamera);
+      chooseAnotherButton.addEventListener("click", () => photoInput.click());
       photoInput.addEventListener("change", () => {
         const file = photoInput.files && photoInput.files[0];
         if (!file) return;
