@@ -372,6 +372,32 @@
     .result-animal { font-size: 53px; line-height: 1; }
     .result-placeholder strong { margin-top: 13px; font-size: 14px; }
     .result-placeholder p { max-width: 250px; margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .probability-list {
+      width: 100%;
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      text-align: left;
+    }
+    .probability-list[hidden] { display: none; }
+    .probability-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 38px;
+      gap: 9px;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .probability-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .probability-track {
+      grid-column: 1 / -1;
+      height: 5px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #edf0e7;
+    }
+    .probability-track span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+    .probability-value { color: var(--green-dark); font-weight: 800; text-align: right; }
     .result-image {
       display: none;
       width: 100%;
@@ -575,7 +601,7 @@
       <div>
         <p class="section-kicker">ANIMAL FINDER</p>
         <h1 id="camera-page-title">カメラ認識</h1>
-        <p>カメラで撮影するか、写真を選ぶとAIが画像を推定します。</p>
+        <p>カメラ起動後は約1秒ごとにAIがリアルタイムで推定します。写真も選択できます。</p>
       </div>
     </section>
     <section id="find" aria-labelledby="finder-title">
@@ -583,7 +609,7 @@
         <div>
           <p class="section-kicker">ANIMAL FINDER</p>
           <h2 id="finder-title">動物を見つける</h2>
-          <p>カメラで撮影するか、写真を選ぶとAIが画像を推定します。</p>
+          <p>カメラ起動後は約1秒ごとにAIがリアルタイムで推定します。写真も選択できます。</p>
         </div>
       </div>
 
@@ -619,6 +645,7 @@
             <span class="result-animal" aria-hidden="true">🔎</span>
             <strong id="resultTitle">写真を用意してください</strong>
             <p id="resultMessage">写真を選ぶと、AIが画像内のものを推定します。</p>
+            <ul class="probability-list" id="probabilityList" aria-label="AI推定確率" hidden></ul>
           </div>
           <img class="result-image" id="resultImage" alt="確認用の写真">
           <div class="result-warning">
@@ -673,7 +700,7 @@
         </details>
         <details>
           <summary>動物の名前を判定できますか？</summary>
-          <p>写真をMobileNet V2（ImageNet学習済みモデル）で推定します。ImageNetに含まれる一部の動物が対象で、福岡市動物園の全種やWikipedia掲載種を判別できるわけではありません。AIによる推定のため、間違っている場合があります。</p>
+          <p>カメラ起動中は約1秒ごとに、写真選択時は選択画像を1回、MobileNet V2（ImageNet学習済みモデル）で推定します。候補名は和名表示を優先し、未登録のクラスは英名を使わず「未登録の動物候補」と表示します。福岡市動物園の全種やWikipedia掲載種を判別できるわけではありません。AIによる推定のため、間違っている場合があります。</p>
         </details>
         <details>
           <summary>候補の動物は福岡市動物園で展示されていますか？</summary>
@@ -707,6 +734,7 @@
       const resultTitle = document.getElementById("resultTitle");
       const resultMessage = document.getElementById("resultMessage");
       const resultStatus = document.getElementById("resultStatus");
+      const probabilityList = document.getElementById("probabilityList");
       const toast = document.getElementById("toast");
       const candidateButtons = [...document.querySelectorAll(".candidate")];
       const candidateDetail = document.getElementById("candidateDetail");
@@ -718,6 +746,8 @@
       let toastTimer = null;
       let modelPromise = null;
       let recognitionRequestId = 0;
+      let realtimeTimer = null;
+      let isClassifying = false;
 
       const predictionLabels = [
         [/^African elephant\b/i, "アフリカゾウ"],
@@ -823,14 +853,42 @@
 
       function displayLabel(className) {
         const translation = predictionLabels.find(([pattern]) => pattern.test(className));
-        return translation ? translation[1] : className;
+        if (translation) return translation[1];
+        return "未登録の動物候補";
       }
 
-      async function classifyImage(image) {
+      function renderProbabilityList(predictions) {
+        probabilityList.replaceChildren();
+        predictions.slice(0, 3).forEach((item) => {
+          const percent = Math.round(item.probability * 100);
+          const row = document.createElement("li");
+          row.className = "probability-row";
+          const name = document.createElement("span");
+          name.className = "probability-name";
+          name.textContent = displayLabel(item.className);
+          const value = document.createElement("span");
+          value.className = "probability-value";
+          value.textContent = `${percent}%`;
+          const track = document.createElement("span");
+          track.className = "probability-track";
+          const fill = document.createElement("span");
+          fill.style.width = `${percent}%`;
+          track.append(fill);
+          row.append(name, value, track);
+          probabilityList.append(row);
+        });
+        probabilityList.hidden = false;
+      }
+
+      async function classifyImage(image, realtime = false) {
         const requestId = ++recognitionRequestId;
-        resultStatus.textContent = "AI認識中";
-        resultTitle.textContent = "画像を解析しています";
-        resultMessage.textContent = "初回はAIモデルの読み込みに時間がかかることがあります。";
+        if (!realtime) {
+          resultStatus.textContent = "AI認識中";
+          resultTitle.textContent = "画像を解析しています";
+          resultMessage.textContent = "初回はAIモデルの読み込みに時間がかかることがあります。";
+          probabilityList.hidden = true;
+        }
+        isClassifying = true;
         try {
           const model = await loadAnimalModel();
           const predictions = await model.classify(image, 3);
@@ -841,9 +899,10 @@
           const best = predictions[0];
           resultStatus.textContent = "AIによる推定";
           resultTitle.textContent = displayLabel(best.className);
-          resultMessage.textContent = `AIの候補: ${predictions
-            .map((item) => `${displayLabel(item.className)} (${Math.round(item.probability * 100)}%)`)
-            .join("、")}。推定が正しいとは限りません。`;
+          resultMessage.textContent = realtime
+            ? "リアルタイム推定中"
+            : "この画像の推定確率です。推定が正しいとは限りません。";
+          renderProbabilityList(predictions);
         } catch (error) {
           if (requestId !== recognitionRequestId) return;
           resultStatus.textContent = "認識できません";
@@ -851,7 +910,31 @@
           resultMessage.textContent = error instanceof Error
             ? error.message
             : "AIモデルを利用できません。インターネット接続を確認して、もう一度お試しください。";
+          probabilityList.hidden = true;
+        } finally {
+          isClassifying = false;
         }
+      }
+
+      function stopRealtimeRecognition() {
+        if (realtimeTimer) {
+          window.clearInterval(realtimeTimer);
+          realtimeTimer = null;
+        }
+        isClassifying = false;
+      }
+
+      function startRealtimeRecognition() {
+        stopRealtimeRecognition();
+        resultStatus.textContent = "リアルタイムAI待機中";
+        resultTitle.textContent = "カメラを解析します";
+        resultMessage.textContent = "約1秒ごとに推定を更新します";
+        probabilityList.hidden = true;
+        realtimeTimer = window.setInterval(() => {
+          if (document.hidden || isClassifying || !cameraStream) return;
+          if (!video.videoWidth || !video.videoHeight) return;
+          classifyImage(video, true);
+        }, 1000);
       }
 
       const animalDetails = {
@@ -900,6 +983,8 @@
         clearSelectedImage();
         selectedImageUrl = url;
         recognitionRequestId += 1;
+        stopRealtimeRecognition();
+        probabilityList.hidden = true;
         preview.onload = () => classifyImage(preview);
         preview.onerror = () => {
           resultStatus.textContent = "画像エラー";
@@ -941,6 +1026,7 @@
           startButton.disabled = true;
           captureButton.disabled = false;
           stopButton.disabled = false;
+          startRealtimeRecognition();
         } catch (error) {
           const message = error && error.name === "NotAllowedError"
             ? "カメラの使用が許可されませんでした。ブラウザーの設定を確認するか、写真を選んでください。"
@@ -950,6 +1036,7 @@
       }
 
       function stopCamera() {
+        stopRealtimeRecognition();
         if (cameraStream) {
           cameraStream.getTracks().forEach((track) => track.stop());
           cameraStream = null;
