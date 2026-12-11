@@ -4,1424 +4,1274 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f9ed">
-<meta name="description" content="あおば丘動物園の多言語動物案内デモです。AIカメラや動物図鑑で動物について楽しく学べます。" data-i18n-content="description">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232f684d%22/><text x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2238%22 fill=%22white%22>葉</text></svg>">
+<meta name="description" content="あおば丘動物園の多言語動物案内デモです。">
+<title>どうぶつ発見 | あおば丘動物園</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<title data-i18n="pageTitle">どうぶつ発見 | あおば丘動物園</title>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* ========================================
-1. 基本設定
-======================================== */
+
 :root {
-color-scheme: light;
---ink: #20352d;
---muted: #53675b;
+
 --green: #2f684d;
+
 --green-dark: #214e39;
---lime: #dcebbd;
---lime-light: #edf7d8;
+
+--ink: #20352d;
+
 --cream: #f4f9ed;
+
 --paper: #fffefa;
+
 --line: #dce7d5;
---orange: #e99254;
---orange-light: #fff0dc;
---yellow: #ffe7a3;
---pink: #ffe2df;
---blue: #dff2fa;
---shadow: 0 18px 50px rgba(32,53,45,.09);
---font-main:
-"M PLUS Rounded 1c",
-"Hiragino Maru Gothic ProN",
-"Yu Gothic",
-Meiryo,
-sans-serif;
---bottom-nav-height: 92px;
-font-family: var(--font-main);
+
+--muted: #43594c;
+
+--font-main: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+
 }
+
 *,
+
 *::before,
+
 *::after {
+
 box-sizing: border-box;
+
 }
-*,
-button,
-input,
-select,
-textarea,
-summary,
-a,
-option {
-font-family: inherit;
-}
+
 html {
+
+font-family: var(--font-main);
+
 scroll-behavior: smooth;
-scroll-padding-top: 110px;
-font-family: var(--font-main);
+
 }
+
 body {
+
 margin: 0;
-padding-bottom:
-calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+
+padding-bottom: calc(115px + env(safe-area-inset-bottom));
+
 background: var(--cream);
+
 color: var(--ink);
+
 font-family: var(--font-main);
-font-weight: 500;
-line-height: 1.95;
-letter-spacing: .015em;
+
+font-weight: 600;
+
+line-height: 2;
+
 overflow-wrap: anywhere;
+
 }
+
 button,
+
 input,
+
 select,
-textarea {
-font: inherit;
-}
-button,
-a,
-select {
--webkit-tap-highlight-color: transparent;
-}
+
+textarea,
+
+summary,
+
 a {
+
+font-family: inherit;
+
+}
+
+a {
+
 color: inherit;
+
 }
-button:focus-visible,
+
 a:focus-visible,
-select:focus-visible,
-summary:focus-visible {
+
+button:focus-visible,
+
+select:focus-visible {
+
 outline: 3px solid #bd5b19;
-outline-offset: 4px;
+
+outline-offset: 3px;
+
 }
+
 .wrap {
-width: min(1120px, calc(100% - 40px));
+
+width: min(1080px, calc(100% - 28px));
+
 margin-inline: auto;
+
 }
-.visually-hidden {
-position: absolute;
-width: 1px;
-height: 1px;
-padding: 0;
-margin: -1px;
-overflow: hidden;
-clip: rect(0,0,0,0);
-clip-path: inset(50%);
-white-space: nowrap;
-border: 0;
-}
-/* ========================================
-2. 言語別フォント
-======================================== */
-html:lang(ja) {
---font-main:
-"M PLUS Rounded 1c",
-"Hiragino Maru Gothic ProN",
-"Yu Gothic",
-Meiryo,
-sans-serif;
-}
-html:lang(en) {
---font-main:
-"M PLUS Rounded 1c",
-"Trebuchet MS",
-Arial,
-sans-serif;
-}
-html:lang(zh-CN) {
---font-main:
-"Noto Sans SC",
-"Microsoft YaHei",
-"PingFang SC",
-sans-serif;
-}
-html:lang(ko) {
---font-main:
-"Noto Sans KR",
-"Malgun Gothic",
-sans-serif;
-}
-html:lang(th) {
---font-main:
-"Noto Sans Thai",
-Tahoma,
-sans-serif;
-}
-html:lang(vi) {
---font-main:
-"M PLUS Rounded 1c",
-Arial,
-sans-serif;
-}
-html:lang(th) body {
-line-height: 2.15;
-}
-html:lang(th) .hero-copy,
-html:lang(th) .guide-card p,
-html:lang(th) .message-box p {
-line-height: 2.35;
-}
-/* ========================================
-3. ふりがな
-======================================== */
+
 ruby {
+
 ruby-position: over;
-ruby-align: center;
+
 }
+
 rt {
-color: #596c60;
+
 font-size: .5em;
-font-weight: 600;
-line-height: 1;
-letter-spacing: 0;
+
+color: #596c60;
+
 }
-html:not(:lang(ja)) rt {
-display: none;
+
+html:lang(zh-CN) {
+
+--font-main: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+
 }
-h1,
-h2,
-h3 {
-font-weight: 900;
-letter-spacing: .005em;
+
+html:lang(ko) {
+
+--font-main: "Noto Sans KR", "Malgun Gothic", sans-serif;
+
 }
-h1 ruby,
-h2 ruby,
-h3 ruby,
-.button ruby,
-nav ruby {
-white-space: nowrap;
+
+html:lang(th) {
+
+--font-main: "Noto Sans Thai", Tahoma, sans-serif;
+
 }
-.button rt,
-nav rt {
-font-weight: 700;
+
+html:lang(th) body {
+
+line-height: 2.2;
+
 }
-/* ========================================
-4. ヘッダー
-======================================== */
+
 .topbar {
+
 position: sticky;
-z-index: 20;
+
 top: 0;
-border-bottom: 1px solid rgba(220,231,213,.9);
-background: rgba(244,249,237,.97);
-backdrop-filter: blur(14px);
+
+z-index: 20;
+
+background: rgba(244, 249, 237, .97);
+
+border-bottom: 1px solid var(--line);
+
 }
-.topbar-inner {
-min-height: 82px;
+
+.top-inner {
+
 display: flex;
-align-items: center;
+
 justify-content: space-between;
-gap: 20px;
-}
-.brand {
-display: inline-flex;
+
 align-items: center;
+
 gap: 12px;
-min-height: 48px;
-color: var(--ink);
+
+min-height: 76px;
+
+}
+
+.brand {
+
+display: flex;
+
+align-items: center;
+
+gap: 10px;
+
+min-width: 0;
+
 text-decoration: none;
-font-size: 17px;
+
 font-weight: 900;
-letter-spacing: .01em;
-}
-.brand-mark {
-display: grid;
-width: 46px;
-height: 46px;
-flex-shrink: 0;
-place-items: center;
-border-radius: 17px;
-background: var(--green);
-color: white;
-font-size: 25px;
-box-shadow: 0 6px 14px rgba(47,104,77,.18);
-}
-.brand-text {
-display: block;
-min-width: 0;
-}
-.brand-name {
-display: block;
-line-height: 1.6;
-}
-.brand small {
-display: block;
-margin-top: 1px;
-color: var(--muted);
-font-size: 11px;
-font-weight: 700;
-line-height: 1.7;
-letter-spacing: .03em;
-}
-/* ========================================
-5. 言語切替UI
-======================================== */
-.language-control {
-display: flex;
-align-items: center;
-gap: 10px;
-min-width: 0;
-}
-.language-label {
-display: inline-flex;
-align-items: center;
-gap: 6px;
-color: var(--green-dark);
-font-size: 13px;
-font-weight: 900;
-white-space: nowrap;
-}
-.language-select {
-width: 165px;
-max-width: 100%;
-min-height: 48px;
-padding: 9px 12px;
-border: 2px solid #b9d3ac;
-border-radius: 16px;
-background: white;
-color: var(--ink);
-font-size: 14px;
-font-weight: 800;
-cursor: pointer;
-}
-.language-select:hover {
-border-color: var(--green);
-}
-.language-select option {
-color: var(--ink);
-background: white;
-}
-/* ========================================
-6. パンくずリスト
-======================================== */
-.breadcrumb-area {
-padding: 15px 0 0;
-}
-.breadcrumb {
-display: flex;
-align-items: center;
-flex-wrap: wrap;
-gap: 10px;
-color: var(--muted);
-font-size: 12px;
-font-weight: 700;
-}
-.breadcrumb a {
-display: inline-flex;
-align-items: center;
-min-height: 48px;
-text-decoration: none;
-}
-.breadcrumb a:hover {
-color: var(--green);
-text-decoration: underline;
-}
-.breadcrumb-current {
-display: inline-flex;
-align-items: center;
-min-height: 36px;
-padding: 5px 13px;
-border-radius: 999px;
-background: var(--lime);
-color: var(--green-dark);
-font-weight: 900;
-}
-.breadcrumb-separator {
-color: #627769;
-font-size: 16px;
-}
-/* ========================================
-7. ヒーロー
-======================================== */
-.hero {
-position: relative;
-overflow: hidden;
-padding: 58px 0 72px;
-background:
-radial-gradient(
-ellipse at 85% 25%,
-rgba(220,235,189,.9),
-transparent 42%
-),
-radial-gradient(
-ellipse at 5% 95%,
-rgba(255,231,163,.48),
-transparent 36%
-);
-}
-.hero::after {
-position: absolute;
-right: -80px;
-bottom: -155px;
-width: 430px;
-height: 430px;
-border: 2px dashed rgba(47,104,77,.12);
-border-radius: 50%;
-content: "";
-pointer-events: none;
-}
-.hero-grid {
-position: relative;
-z-index: 1;
-display: grid;
-grid-template-columns:
-minmax(0,1.08fr)
-minmax(0,.92fr);
-align-items: center;
-gap: 45px;
-}
-.eyebrow {
-display: inline-flex;
-align-items: center;
-gap: 8px;
-margin: 0 0 20px;
-padding: 8px 15px;
-border: 1px solid #cfe3bd;
-border-radius: 999px;
-background: white;
-color: var(--green-dark);
-font-size: 12px;
-font-weight: 900;
-line-height: 1.9;
-}
-h1 {
-max-width: 650px;
-margin: 0;
-font-size: clamp(36px,5vw,62px);
-line-height: 1.65;
-}
-h1 .highlight {
-color: var(--green);
-}
-.hero-copy {
-max-width: 520px;
-margin: 22px 0 30px;
-color: #43594c;
-font-size: 16px;
-font-weight: 600;
-line-height: 2.25;
-}
-.hero-actions {
-display: flex;
-flex-wrap: wrap;
-gap: 14px;
-}
-/* ========================================
-8. ボタン
-======================================== */
-.button {
-display: inline-flex;
-min-height: 58px;
-align-items: center;
-justify-content: center;
-gap: 10px;
-padding: 12px 23px;
-border: 2px solid transparent;
-border-radius: 20px;
-cursor: pointer;
-font-size: 15px;
-font-weight: 900;
-line-height: 1.9;
-text-align: center;
-text-decoration: none;
-transition:
-transform .18s ease,
-background .18s ease,
-box-shadow .18s ease;
-}
-.button:hover {
-transform: translateY(-2px);
-}
-.button-primary {
-background: var(--green);
-color: white;
-box-shadow: 0 9px 20px rgba(47,104,77,.22);
-}
-.button-primary:hover {
-background: var(--green-dark);
-}
-.button-primary rt {
-color: white;
-}
-.button-secondary {
-border-color: #cfe2c4;
-background: white;
-color: var(--green-dark);
-}
-.button-secondary:hover {
-background: var(--lime-light);
-}
-.button-dark {
-background: var(--ink);
-color: white;
-}
-.button-dark:hover {
-background: #334d40;
-}
-.button-soft {
-border-color: var(--line);
-background: white;
-color: var(--ink);
-}
-.button-stop {
-border-color: #f1d7c8;
-background: #fff8f3;
-color: #965126;
-}
-.button-icon {
-font-size: 21px;
-line-height: 1;
-}
-/* ========================================
-9. AI注意書き
-======================================== */
-.hero-note {
-max-width: 520px;
-margin: 22px 0 0;
-padding: 15px 17px;
-border: 1px solid #e9d9b8;
-border-radius: 16px;
-background: #fff8e9;
-color: #604a27;
-font-size: 12px;
-font-weight: 700;
-line-height: 2.1;
-}
-.hero-note strong {
-display: block;
-margin-bottom: 3px;
-color: #65451c;
-font-size: 13px;
-font-weight: 900;
-}
-/* ========================================
-10. 動物イラスト
-======================================== */
-.hero-art {
-position: relative;
-display: grid;
-min-height: 390px;
-place-items: center;
-}
-.art-circle {
-position: relative;
-display: grid;
-width: min(340px,75vw);
-aspect-ratio: 1;
-place-items: center;
-border: 3px solid rgba(255,255,255,.9);
-border-radius: 50%;
-background:
-linear-gradient(145deg,#e7f3d5,#fff4d6);
-box-shadow: var(--shadow);
-}
-.art-circle-inner {
-position: relative;
-width: 100%;
-height: 100%;
-}
-.animal {
-position: absolute;
-display: grid;
-place-items: center;
-border: 3px solid white;
-border-radius: 50%;
-box-shadow: 0 8px 20px rgba(32,53,45,.12);
-line-height: 1;
-}
-.animal-elephant {
-width: 145px;
-height: 145px;
-top: 19%;
-left: 24%;
-background: #fff1c8;
-font-size: 92px;
-}
-.animal-lion {
-width: 104px;
-height: 104px;
-top: 4%;
-right: -6%;
-background: #ffe2bc;
-font-size: 65px;
-}
-.animal-giraffe {
-width: 110px;
-height: 110px;
-bottom: 1%;
-right: -5%;
-background: #fff0d0;
-font-size: 68px;
-}
-.animal-panda {
-width: 100px;
-height: 100px;
-bottom: 6%;
-left: -9%;
-background: #e3f3f5;
-font-size: 63px;
-}
-.animal-bird {
-width: 75px;
-height: 75px;
-top: 1%;
-left: -10%;
-background: #e3f5df;
-font-size: 46px;
-}
-.art-leaf {
-position: absolute;
-color: var(--green);
-font-size: 35px;
-opacity: .8;
-}
-.leaf-one {
-top: 22px;
-left: 12%;
-transform: rotate(-24deg);
-}
-.leaf-two {
-right: 7%;
-bottom: 36px;
-transform: rotate(38deg);
-}
-.art-caption {
-position: absolute;
-right: 0;
-bottom: 10px;
-padding: 12px 18px;
-border: 1px solid var(--line);
-border-radius: 18px;
-background: var(--paper);
-box-shadow: var(--shadow);
-color: var(--green-dark);
-font-size: 12px;
-font-weight: 900;
-text-align: center;
-}
-/* ========================================
-11. メインコンテンツ
-======================================== */
-main {
-padding: 20px 0 85px;
-}
-.section-heading {
-display: flex;
-align-items: end;
-justify-content: space-between;
-gap: 20px;
-margin-bottom: 25px;
-}
-.section-heading h2 {
-margin: 0;
-font-size: clamp(25px,3.5vw,36px);
-line-height: 1.7;
-}
-.section-heading p {
-max-width: 520px;
-margin: 8px 0 0;
-color: var(--muted);
-font-size: 14px;
-font-weight: 600;
-line-height: 2.1;
-}
-.section-kicker {
-margin: 0 0 7px;
-color: var(--green);
-font-size: 12px;
-font-weight: 900;
-letter-spacing: .08em;
-}
-/* ========================================
-12. 使い方カード
-======================================== */
-.guide-section {
-padding: 45px 0 30px;
-}
-.guide-grid {
-display: grid;
-grid-template-columns:
-repeat(3,minmax(0,1fr));
-gap: 20px;
-}
-.guide-card {
-position: relative;
-display: flex;
-flex-direction: column;
-min-width: 0;
-padding: 28px 24px;
-border: 2px solid var(--line);
-border-radius: 28px;
-background: white;
-box-shadow: 0 10px 30px rgba(32,53,45,.05);
-transition:
-transform .2s ease,
-box-shadow .2s ease;
-}
-.guide-card:hover {
-transform: translateY(-4px);
-box-shadow: 0 16px 36px rgba(32,53,45,.1);
-}
-.guide-number {
-display: inline-flex;
-width: fit-content;
-min-height: 30px;
-align-items: center;
-padding: 4px 12px;
-border-radius: 999px;
-background: var(--lime-light);
-color: var(--green-dark);
-font-size: 12px;
-font-weight: 900;
-}
-.guide-icon {
-display: grid;
-width: 82px;
-height: 82px;
-margin: 18px 0;
-place-items: center;
-border-radius: 25px;
-font-size: 43px;
-}
-.guide-icon-camera {
-background: var(--blue);
-}
-.guide-icon-book {
-background: var(--orange-light);
-}
-.guide-icon-question {
-background: var(--pink);
-}
-.guide-card h3 {
-margin: 0 0 10px;
-font-size: 20px;
-font-weight: 900;
-line-height: 1.8;
-}
-.guide-card p {
-flex: 1;
-margin: 0 0 22px;
-color: var(--muted);
-font-size: 13px;
-font-weight: 600;
-line-height: 2.2;
-}
-.guide-card .button {
-width: 100%;
-min-height: 58px;
-font-size: 14px;
-}
-/* ========================================
-13. メッセージ
-======================================== */
-.message-section {
-margin-top: 45px;
-}
-.message-box {
-display: flex;
-align-items: center;
-gap: 25px;
-padding: 30px;
-border: 2px solid #d7e8c8;
-border-radius: 30px;
-background:
-linear-gradient(120deg,#eaf6d9,#fff9e9);
-}
-.message-icon {
-display: grid;
-width: 90px;
-height: 90px;
-flex-shrink: 0;
-place-items: center;
-border-radius: 25px;
-background: white;
-font-size: 48px;
-}
-.message-box h2 {
-margin: 0 0 8px;
-font-size: 22px;
-font-weight: 900;
-line-height: 1.8;
-}
-.message-box p {
-margin: 0;
-color: #43594c;
-font-size: 14px;
-font-weight: 600;
-line-height: 2.2;
-}
-/* ========================================
-14. 既存scanner CSS
-======================================== */
-.scanner-layout {
-display: grid;
-grid-template-columns:
-minmax(0,1.22fr)
-minmax(275px,.78fr);
-gap: 20px;
-align-items: stretch;
-}
-.card {
-border: 1px solid var(--line);
-border-radius: 22px;
-background: var(--paper);
-box-shadow: 0 10px 32px rgba(32,53,45,.045);
-}
-.scanner-card {
-overflow: hidden;
-padding: 16px;
-}
-.camera-frame {
-position: relative;
-display: grid;
-min-height: 310px;
-overflow: hidden;
-place-items: center;
-border-radius: 15px;
-background:
-radial-gradient(
-ellipse at 50% 30%,
-rgba(79,111,84,.45),
-transparent 42%
-),
-linear-gradient(145deg,#273c32,#15231d);
-color: white;
-}
-.camera-frame video,
-.camera-frame img {
-position: absolute;
-width: 100%;
-height: 100%;
-inset: 0;
-object-fit: cover;
-}
-.camera-frame video[hidden],
-.camera-frame img[hidden] {
-display: none;
-}
-.camera-empty {
-position: relative;
-z-index: 1;
-max-width: 280px;
-padding: 24px;
-text-align: center;
-}
-.camera-empty[hidden] {
-display: none;
-}
-.camera-icon {
-display: grid;
-width: 58px;
-height: 58px;
-margin: 0 auto 13px;
-place-items: center;
-border: 1px solid rgba(255,255,255,.27);
-border-radius: 19px;
-background: rgba(255,255,255,.12);
-font-size: 27px;
-}
-.camera-empty strong {
-display: block;
-font-size: 15px;
-}
-.camera-empty p {
-margin: 6px 0 0;
-color: rgba(255,255,255,.72);
-font-size: 12px;
-}
-.camera-badge {
-position: absolute;
-top: 13px;
-left: 13px;
-z-index: 2;
-display: inline-flex;
-align-items: center;
-gap: 7px;
-padding: 6px 10px;
-border: 1px solid rgba(255,255,255,.2);
-border-radius: 99px;
-background: rgba(14,28,21,.58);
-color: white;
-font-size: 10px;
-font-weight: 700;
-backdrop-filter: blur(8px);
-}
-.live-dot {
-width: 7px;
-height: 7px;
-border-radius: 50%;
-background: #d4ef83;
-}
-.scan-frame {
-position: absolute;
-z-index: 1;
-width: min(48%,210px);
-aspect-ratio: 1;
-border: 1.5px solid rgba(255,255,255,.84);
-border-radius: 26px;
-box-shadow: 0 0 0 999px rgba(10,20,15,.12);
-pointer-events: none;
-}
-.scan-frame::before,
-.scan-frame::after {
-position: absolute;
-width: 22px;
-height: 22px;
-border-color: #d4ef83;
-border-style: solid;
-content: "";
-}
-.scan-frame::before {
-top: -2px;
-left: -2px;
-border-width: 3px 0 0 3px;
-border-radius: 9px 0 0;
-}
-.scan-frame::after {
-right: -2px;
-bottom: -2px;
-border-width: 0 3px 3px 0;
-border-radius: 0 0 9px;
-}
-.camera-controls {
-display: flex;
-flex-wrap: wrap;
-gap: 9px;
-padding: 14px 2px 3px;
-}
-.camera-controls .button {
-min-height: 48px;
-padding-inline: 14px;
-font-size: 12px;
-}
-.camera-controls .button:disabled {
-cursor: not-allowed;
-opacity: .45;
-transform: none;
-}
-.privacy-note {
-margin: 10px 2px 0;
-color: #526458;
-font-size: 11px;
-}
-/* ========================================
-15. 既存result CSS
-======================================== */
-.result-card {
-display: flex;
-flex-direction: column;
-padding: 22px;
-}
-.result-top {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 10px;
-}
-.result-top h3 {
-margin: 0;
-font-size: 17px;
-}
-.status-pill {
-padding: 5px 9px;
-border-radius: 99px;
-background: #f2f1e9;
-color: #625c3d;
-font-size: 10px;
-font-weight: 800;
-white-space: nowrap;
-}
-.result-placeholder {
-display: grid;
-flex: 1;
-min-height: 180px;
-align-content: center;
-justify-items: center;
-padding: 20px 0;
-text-align: center;
-}
-.result-animal {
-font-size: 53px;
-line-height: 1;
-}
-.result-placeholder strong {
-margin-top: 13px;
-font-size: 14px;
-}
-.result-placeholder p {
-max-width: 250px;
-margin: 7px 0 0;
-color: var(--muted);
-font-size: 12px;
-}
-.result-image {
-display: none;
-width: 100%;
-max-height: 180px;
-margin-top: 18px;
-border-radius: 13px;
-object-fit: cover;
-}
-.result-image.visible {
-display: block;
-}
-.result-warning {
-margin: auto 0 0;
-padding: 12px;
-border-radius: 12px;
-background: #f3f6ed;
-color: #435b43;
-font-size: 11px;
-}
-.result-warning strong {
-display: block;
-margin-bottom: 3px;
-color: var(--green-dark);
-}
-/* ========================================
-16. 既存FAQ CSS
-======================================== */
-.faq-section {
-margin-top: 62px;
-}
-.faq-list {
-display: grid;
-gap: 9px;
-margin-top: 18px;
-}
-details {
-padding: 0 18px;
-border: 1px solid var(--line);
-border-radius: 15px;
-background: var(--paper);
-}
-summary {
-position: relative;
-padding: 16px 30px 16px 0;
-cursor: pointer;
-font-size: 13px;
-font-weight: 800;
-list-style: none;
-}
-summary::-webkit-details-marker {
-display: none;
-}
-summary::after {
-position: absolute;
-right: 2px;
-color: var(--green);
-content: "+";
-font-size: 20px;
-line-height: 1;
-}
-details[open] summary::after {
-content: "−";
-}
-details p {
-margin: 0;
-padding: 0 0 16px;
-color: var(--muted);
-font-size: 12px;
-}
-/* ========================================
-17. フッター
-======================================== */
-.footer {
-padding: 35px 0;
-border-top: 1px solid var(--line);
-background: #eaf3e2;
-color: var(--muted);
-font-size: 12px;
-font-weight: 600;
-}
-.footer-inner {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 15px;
-}
-.footer strong {
-color: var(--ink);
-font-weight: 900;
-}
-/* ========================================
-18. トースト
-======================================== */
-.toast {
-position: fixed;
-z-index: 30;
-right: 18px;
-bottom:
-calc(var(--bottom-nav-height) + 20px + env(safe-area-inset-bottom));
-max-width: min(380px,calc(100vw - 36px));
-padding: 13px 16px;
-border: 1px solid rgba(255,255,255,.12);
-border-radius: 13px;
-background: #20352d;
-color: white;
-box-shadow: var(--shadow);
-font-size: 12px;
-opacity: 0;
-pointer-events: none;
-transform: translateY(10px);
-transition:
-opacity .2s ease,
-transform .2s ease;
-}
-.toast.visible {
-opacity: 1;
-transform: translateY(0);
-}
-/* ========================================
-19. 常時表示の下部バー
-======================================== */
-.bottom-nav {
-position: fixed;
-z-index: 25;
-left: 0;
-right: 0;
-bottom: 0;
-display: flex;
-justify-content: center;
-padding:
-8px 12px
-calc(8px + env(safe-area-inset-bottom));
-border-top: 1px solid #d4e4ca;
-background: rgba(255,254,250,.98);
-box-shadow: 0 -6px 24px rgba(32,53,45,.09);
-backdrop-filter: blur(12px);
-}
-.bottom-nav-inner {
-display: grid;
-width: 100%;
-max-width: 760px;
-grid-template-columns:
-repeat(4,minmax(0,1fr));
-gap: 8px;
-}
-.bottom-nav a {
-display: flex;
-min-width: 0;
-min-height: 68px;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-gap: 3px;
-padding: 7px 5px;
-border-radius: 18px;
-color: #405649;
-font-size: 12px;
-font-weight: 900;
+
 line-height: 1.5;
-text-align: center;
-text-decoration: none;
-overflow-wrap: anywhere;
-transition:
-background .2s ease,
-color .2s ease;
+
 }
-.bottom-nav a:hover {
-background: var(--lime-light);
-}
-.bottom-nav a[aria-current="page"] {
-background: var(--green);
-color: white;
-text-decoration: underline;
-text-underline-offset: 4px;
-}
-.bottom-nav a[aria-current="page"] rt {
-color: white;
-}
-.bottom-nav-icon {
-font-size: 24px;
-line-height: 1.2;
-}
-.bottom-nav-label {
+
+.brand small {
+
 display: block;
-max-width: 100%;
-}
-/* ========================================
-20. タブレット 780px
-======================================== */
-@media (max-width:780px) {
-.hero {
-padding: 45px 0;
-}
-.hero-grid {
-grid-template-columns: 1fr;
-gap: 25px;
-}
-.hero-art {
-min-height: 340px;
-}
-.art-circle {
-width: 290px;
-}
-.art-caption {
-right: 10%;
-bottom: 5px;
-}
-.scanner-layout {
-grid-template-columns: 1fr;
-}
-.result-card {
-min-height: 300px;
-}
-.section-heading {
-align-items: start;
-flex-direction: column;
-}
-.guide-grid {
-grid-template-columns:
-repeat(2,minmax(0,1fr));
-}
-.guide-card:last-child {
-grid-column: 1 / -1;
-}
-.bottom-nav-inner {
-max-width: 650px;
-}
-}
-/* ========================================
-21. スマホ 520px
-======================================== */
-@media (max-width:520px) {
-:root {
---bottom-nav-height: 100px;
-}
-.wrap {
-width: min(100% - 28px,1120px);
-}
-.topbar-inner {
-min-height: 72px;
-gap: 8px;
-padding-block: 10px;
-}
-.brand {
-gap: 7px;
-font-size: 13px;
-}
-.brand-mark {
-width: 36px;
-height: 36px;
-border-radius: 12px;
-font-size: 20px;
-}
-.brand small {
-font-size: 9px;
-}
-.language-control {
-gap: 5px;
-}
-.language-label {
+
 font-size: 11px;
+
+color: var(--muted);
+
 }
-.language-select {
-width: 118px;
-min-height: 48px;
-padding: 8px 5px;
-border-radius: 12px;
-font-size: 12px;
-}
-.breadcrumb-area {
-padding-top: 8px;
-}
-.breadcrumb {
-font-size: 11px;
-}
-.hero {
-padding-top: 32px;
-padding-bottom: 40px;
-}
-.eyebrow {
-font-size: 11px;
-}
-h1 {
-font-size: clamp(30px,8vw,42px);
-line-height: 1.75;
-}
-.hero-copy {
-font-size: 14px;
-line-height: 2.3;
-}
-.hero-actions {
-flex-direction: column;
-}
-.hero-actions .button {
-width: 100%;
-}
-.hero-note {
-font-size: 12px;
-}
-.hero-art {
-min-height: 295px;
-}
-.art-circle {
-width: 245px;
-}
-.animal-elephant {
-width: 108px;
-height: 108px;
-font-size: 70px;
-}
-.animal-lion {
-width: 82px;
-height: 82px;
-font-size: 51px;
-}
-.animal-giraffe {
-width: 85px;
-height: 85px;
-font-size: 53px;
-}
-.animal-panda {
-width: 78px;
-height: 78px;
-font-size: 48px;
-}
-.animal-bird {
-width: 60px;
-height: 60px;
-font-size: 36px;
-}
-.art-caption {
-right: 0;
-bottom: 0;
-font-size: 11px;
-}
-.guide-grid {
-grid-template-columns: 1fr;
-}
-.guide-card:last-child {
-grid-column: auto;
-}
-.guide-card {
-padding: 24px;
-}
-.guide-section {
-padding-top: 30px;
-}
-.message-box {
-flex-direction: column;
-align-items: flex-start;
-padding: 24px;
-}
-.message-icon {
-width: 70px;
-height: 70px;
-font-size: 39px;
-}
-.message-box h2 {
-font-size: 20px;
-}
-.footer-inner {
-align-items: flex-start;
-flex-direction: column;
-}
-.bottom-nav {
-padding:
-7px 5px
-calc(7px + env(safe-area-inset-bottom));
-}
-.bottom-nav-inner {
-gap: 3px;
-}
-.bottom-nav a {
-min-height: 78px;
-padding: 6px 2px;
+
+.brand-icon {
+
+display: grid;
+
+place-items: center;
+
+flex-shrink: 0;
+
+width: 44px;
+
+height: 44px;
+
+background: var(--green);
+
+color: white;
+
 border-radius: 15px;
-font-size: 10px;
+
+font-size: 23px;
+
 }
-.bottom-nav-icon {
-font-size: 22px;
+
+.lang-wrap {
+
+display: flex;
+
+align-items: center;
+
+gap: 7px;
+
+font-weight: 900;
+
 }
+
+.lang-wrap select {
+
+max-width: 145px;
+
+min-height: 48px;
+
+border: 2px solid #a4c49b;
+
+border-radius: 14px;
+
+background: white;
+
+padding: 6px;
+
+color: var(--ink);
+
+cursor: pointer;
+
 }
-/* ========================================
-22. 小さいスマホ 360px
-======================================== */
-@media (max-width:360px) {
-.brand {
-font-size: 12px;
+
+.crumb {
+
+padding: 14px 0;
+
+font-size: 13px;
+
+color: var(--muted);
+
 }
-.brand-mark {
-width: 32px;
-height: 32px;
+
+.crumb strong {
+
+background: #dcebbd;
+
+border-radius: 30px;
+
+padding: 6px 13px;
+
 }
-.brand small {
-font-size: 8px;
+
+.hero {
+
+padding: 40px 0 50px;
+
+background: radial-gradient(
+
+ellipse at 80% 20%,
+
+#dcebbd,
+
+transparent 55%
+
+);
+
 }
-.language-label {
-font-size: 10px;
+
+.hero-grid {
+
+display: grid;
+
+grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+
+align-items: center;
+
+gap: 25px;
+
 }
-.language-select {
-width: 104px;
-font-size: 11px;
-}
+
 h1 {
-font-size: 29px;
+
+font-size: clamp(30px, 4.6vw, 58px);
+
+line-height: 1.7;
+
+margin: 10px 0;
+
+color: var(--green);
+
+font-weight: 900;
+
 }
-.hero-art {
-min-height: 280px;
+
+h2 {
+
+font-size: clamp(23px, 3vw, 34px);
+
+line-height: 1.8;
+
+font-weight: 900;
+
 }
-.bottom-nav a {
-font-size: 9px;
-}
-.bottom-nav-icon {
+
+h3 {
+
 font-size: 20px;
+
+line-height: 1.8;
+
+font-weight: 900;
+
 }
+
+.hero p {
+
+max-width: 580px;
+
 }
-/* ========================================
-23. 動きを減らす
-======================================== */
-@media (prefers-reduced-motion:reduce) {
+
+.pill {
+
+display: inline-block;
+
+background: white;
+
+border: 1px solid var(--line);
+
+border-radius: 30px;
+
+padding: 5px 14px;
+
+font-size: 13px;
+
+}
+
+.actions {
+
+display: flex;
+
+flex-wrap: wrap;
+
+gap: 12px;
+
+margin: 25px 0;
+
+}
+
+.btn {
+
+display: inline-flex;
+
+align-items: center;
+
+justify-content: center;
+
+text-align: center;
+
+min-height: 52px;
+
+border-radius: 17px;
+
+padding: 10px 18px;
+
+text-decoration: none;
+
+font-weight: 900;
+
+border: 2px solid #b9d5a9;
+
+background: white;
+
+line-height: 1.8;
+
+}
+
+.btn.primary {
+
+background: var(--green);
+
+border-color: var(--green);
+
+color: white;
+
+}
+
+.btn:hover {
+
+filter: brightness(.96);
+
+}
+
+.warning,
+
+.notice {
+
+background: #fff7e7;
+
+border: 1px solid #e9d9b8;
+
+border-radius: 17px;
+
+padding: 15px;
+
+font-size: 13px;
+
+color: #604a27;
+
+}
+
+.warning strong {
+
+display: block;
+
+}
+
+.animals-art {
+
+position: relative;
+
+display: grid;
+
+place-items: center;
+
+min-height: 300px;
+
+}
+
+.art-circle {
+
+width: min(285px, 72vw);
+
+aspect-ratio: 1;
+
+background: linear-gradient(135deg, #dcebbd, #fff0cc);
+
+border: 5px solid white;
+
+border-radius: 50%;
+
+display: grid;
+
+place-items: center;
+
+font-size: 90px;
+
+box-shadow: 0 15px 40px #20352d18;
+
+}
+
+.art-small {
+
+position: absolute;
+
+font-size: 57px;
+
+background: white;
+
+border-radius: 50%;
+
+width: 85px;
+
+height: 85px;
+
+display: grid;
+
+place-items: center;
+
+box-shadow: 0 6px 18px #20352d18;
+
+}
+
+.a1 { top: 5%; right: 8%; }
+
+.a2 { bottom: 4%; right: 5%; }
+
+.a3 { bottom: 10%; left: 4%; }
+
+.a4 { top: 8%; left: 5%; }
+
+main {
+
+padding: 25px 0 60px;
+
+}
+
+.grid {
+
+display: grid;
+
+grid-template-columns: repeat(3, minmax(0, 1fr));
+
+gap: 18px;
+
+}
+
+.card {
+
+background: var(--paper);
+
+border: 1px solid var(--line);
+
+border-radius: 24px;
+
+padding: 24px;
+
+min-width: 0;
+
+box-shadow: 0 8px 25px #20352d0a;
+
+}
+
+.card .icon {
+
+font-size: 42px;
+
+}
+
+.card p {
+
+color: var(--muted);
+
+}
+
+.card .btn {
+
+width: 100%;
+
+}
+
+.animal-panel {
+
+margin-top: 45px;
+
+}
+
+.animal-grid {
+
+display: grid;
+
+grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+
+gap: 18px;
+
+}
+
+.animal-photo {
+
+width: 100%;
+
+aspect-ratio: 4 / 3;
+
+object-fit: cover;
+
+border-radius: 16px;
+
+background: #e8f1e1;
+
+display: block;
+
+}
+
+.animal-emoji {
+
+display: grid;
+
+place-items: center;
+
+min-height: 180px;
+
+background: #e8f1e1;
+
+border-radius: 16px;
+
+font-size: 75px;
+
+}
+
+.credit {
+
+font-size: 12px;
+
+color: var(--muted);
+
+overflow-wrap: anywhere;
+
+}
+
+.zoo-list {
+
+padding-left: 20px;
+
+}
+
+.zoo-list li {
+
+margin: 4px 0;
+
+}
+
+.footer {
+
+background: #eaf3e2;
+
+padding: 28px 0;
+
+color: var(--muted);
+
+border-top: 1px solid var(--line);
+
+}
+
+.bottom-nav {
+
+position: fixed;
+
+z-index: 30;
+
+bottom: 0;
+
+left: 0;
+
+right: 0;
+
+background: rgba(255, 254, 250, .98);
+
+border-top: 1px solid var(--line);
+
+padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+
+box-shadow: 0 -5px 25px #20352d16;
+
+}
+
+.bottom-inner {
+
+max-width: 760px;
+
+margin: auto;
+
+display: grid;
+
+grid-template-columns: repeat(4, minmax(0, 1fr));
+
+gap: 5px;
+
+}
+
+.bottom-inner a {
+
+display: flex;
+
+flex-direction: column;
+
+align-items: center;
+
+justify-content: center;
+
+text-align: center;
+
+min-height: 66px;
+
+border-radius: 16px;
+
+padding: 5px 3px;
+
+font-weight: 900;
+
+font-size: 12px;
+
+line-height: 1.5;
+
+text-decoration: none;
+
+min-width: 0;
+
+}
+
+.bottom-inner a[aria-current="page"] {
+
+background: var(--green);
+
+color: white;
+
+text-decoration: underline;
+
+text-underline-offset: 3px;
+
+}
+
+.bottom-inner a[aria-current="page"] rt {
+
+color: white;
+
+}
+
+.nav-emoji {
+
+font-size: 22px;
+
+}
+
+.scanner-layout {
+
+display: grid;
+
+grid-template-columns: minmax(0, 1.22fr) minmax(275px, .78fr);
+
+gap: 20px;
+
+}
+
+.scanner-card {
+
+overflow: hidden;
+
+padding: 16px;
+
+}
+
+.camera-frame {
+
+position: relative;
+
+display: grid;
+
+min-height: 310px;
+
+overflow: hidden;
+
+place-items: center;
+
+border-radius: 15px;
+
+background: linear-gradient(145deg, #273c32, #15231d);
+
+color: white;
+
+}
+
+.camera-frame video,
+
+.camera-frame img {
+
+position: absolute;
+
+width: 100%;
+
+height: 100%;
+
+inset: 0;
+
+object-fit: cover;
+
+}
+
+.camera-frame video[hidden],
+
+.camera-frame img[hidden],
+
+.camera-empty[hidden] {
+
+display: none;
+
+}
+
+.camera-empty {
+
+text-align: center;
+
+padding: 24px;
+
+}
+
+.camera-icon {
+
+font-size: 27px;
+
+}
+
+.camera-badge {
+
+position: absolute;
+
+top: 13px;
+
+left: 13px;
+
+background: #14281e99;
+
+color: white;
+
+padding: 6px 10px;
+
+border-radius: 99px;
+
+}
+
+.live-dot {
+
+display: inline-block;
+
+width: 7px;
+
+height: 7px;
+
+border-radius: 50%;
+
+background: #d4ef83;
+
+}
+
+.scan-frame {
+
+position: absolute;
+
+width: min(48%, 210px);
+
+aspect-ratio: 1;
+
+border: 2px solid white;
+
+border-radius: 26px;
+
+pointer-events: none;
+
+}
+
+.scan-frame::before,
+
+.scan-frame::after {
+
+content: "";
+
+position: absolute;
+
+width: 22px;
+
+height: 22px;
+
+border: 3px solid #d4ef83;
+
+}
+
+.scan-frame::before {
+
+top: -2px;
+
+left: -2px;
+
+border-right: 0;
+
+border-bottom: 0;
+
+}
+
+.scan-frame::after {
+
+bottom: -2px;
+
+right: -2px;
+
+border-left: 0;
+
+border-top: 0;
+
+}
+
+.camera-controls {
+
+display: flex;
+
+gap: 9px;
+
+flex-wrap: wrap;
+
+padding: 14px 2px;
+
+}
+
+.camera-controls .btn {
+
+min-height: 48px;
+
+}
+
+.button-dark {
+
+background: var(--ink);
+
+color: white;
+
+}
+
+.button-soft {
+
+background: white;
+
+}
+
+.button-stop {
+
+background: #fff8f3;
+
+color: #965126;
+
+}
+
+.privacy-note {
+
+font-size: 11px;
+
+color: var(--muted);
+
+}
+
+.result-card {
+
+display: flex;
+
+flex-direction: column;
+
+padding: 22px;
+
+}
+
+.result-top {
+
+display: flex;
+
+justify-content: space-between;
+
+align-items: center;
+
+}
+
+.status-pill {
+
+border-radius: 99px;
+
+padding: 5px 9px;
+
+background: #f2f1e9;
+
+}
+
+.result-placeholder {
+
+display: grid;
+
+place-items: center;
+
+min-height: 180px;
+
+text-align: center;
+
+}
+
+.result-animal {
+
+font-size: 53px;
+
+}
+
+.result-image {
+
+display: none;
+
+width: 100%;
+
+max-height: 180px;
+
+object-fit: cover;
+
+}
+
+.result-image.visible {
+
+display: block;
+
+}
+
+.result-warning {
+
+background: #f3f6ed;
+
+padding: 12px;
+
+border-radius: 12px;
+
+}
+
+.faq-section {
+
+margin-top: 62px;
+
+}
+
+.faq-list {
+
+display: grid;
+
+gap: 9px;
+
+}
+
+details {
+
+padding: 0 18px;
+
+border: 1px solid var(--line);
+
+border-radius: 15px;
+
+background: white;
+
+}
+
+summary {
+
+padding: 16px;
+
+cursor: pointer;
+
+font-weight: 800;
+
+}
+
+details p {
+
+color: var(--muted);
+
+}
+
+.toast {
+
+position: fixed;
+
+right: 18px;
+
+bottom: 125px;
+
+background: var(--ink);
+
+color: white;
+
+padding: 13px;
+
+border-radius: 13px;
+
+opacity: 0;
+
+pointer-events: none;
+
+}
+
+.toast.visible {
+
+opacity: 1;
+
+}
+
+@media (max-width: 780px) {
+
+.hero-grid {
+
+grid-template-columns: 1fr;
+
+}
+
+.scanner-layout {
+
+grid-template-columns: 1fr;
+
+}
+
+.grid {
+
+grid-template-columns: 1fr;
+
+}
+
+.animals-art {
+
+min-height: 280px;
+
+}
+
+}
+
+@media (max-width: 520px) {
+
+.wrap {
+
+width: calc(100% - 28px);
+
+}
+
+.top-inner {
+
+min-height: 70px;
+
+gap: 6px;
+
+}
+
+.brand {
+
+font-size: 12px;
+
+gap: 6px;
+
+}
+
+.brand small {
+
+font-size: 9px;
+
+}
+
+.brand-icon {
+
+width: 35px;
+
+height: 35px;
+
+}
+
+.lang-wrap {
+
+font-size: 11px;
+
+}
+
+.lang-wrap select {
+
+max-width: 112px;
+
+font-size: 12px;
+
+padding: 5px;
+
+}
+
+.hero {
+
+padding: 25px 0;
+
+}
+
+.bottom-inner a {
+
+font-size: 10px;
+
+min-height: 74px;
+
+}
+
+.nav-emoji {
+
+font-size: 21px;
+
+}
+
+.art-circle {
+
+width: 230px;
+
+}
+
+.art-small {
+
+font-size: 40px;
+
+width: 65px;
+
+height: 65px;
+
+}
+
+}
+
+@media (max-width: 360px) {
+
+.bottom-inner a {
+
+font-size: 9px;
+
+}
+
+.brand small {
+
+display: none;
+
+}
+
+.lang-wrap select {
+
+max-width: 100px;
+
+}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
 *,
+
 *::before,
+
 *::after {
+
 scroll-behavior: auto !important;
-animation-duration: .01ms !important;
-animation-iteration-count: 1 !important;
+
 transition-duration: .01ms !important;
+
+animation-duration: .01ms !important;
+
 }
+
 }
 </style>
 </head>
 <body>
-<!-- ======================================
-ヘッダー
-====================================== -->
 <header class="topbar">
-<div class="wrap topbar-inner">
-<a
-class="brand"
-href="index.html"
-aria-label="どうぶつ発見 ホーム"
-data-i18n-aria="brandAria"
->
-<span class="brand-mark" aria-hidden="true">🌿</span>
-<span class="brand-text">
-<span class="brand-name" data-i18n="brandName">
-どうぶつ<ruby>発見<rt>はっけん</rt></ruby>
-</span>
-<small data-i18n="brandSub">
-あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby> デモ
-</small>
+<div class="wrap top-inner">
+<a class="brand" href="index.html" data-i18n-aria="brandAria">
+<span class="brand-icon" aria-hidden="true">🌿</span>
+<span>
+<span data-i18n="brand">どうぶつ発見</span>
+<small data-i18n="brandSub">あおば丘動物園 デモ</small>
 </span>
 </a>
-<!-- 言語切替 -->
-<div class="language-control">
-<label
-class="language-label"
-for="languageSelect"
-data-i18n="languageLabel"
->
-🌐 言語
+<div class="lang-wrap">
+<label for="languageSelect">
+<span aria-hidden="true">🌐</span>
+<span data-i18n="language">言語</span>
 </label>
 <select
+
 id="languageSelect"
-class="language-select"
+
 aria-label="表示言語を選択"
+
 data-i18n-aria="languageAria"
-title="表示言語を選択"
-data-i18n-title="languageAria"
 >
 <option value="ja">日本語</option>
 <option value="en">English</option>
@@ -1433,1147 +1283,229 @@ data-i18n-title="languageAria"
 </div>
 </div>
 </header>
-<!-- ======================================
-パンくず
-====================================== -->
-<div class="breadcrumb-area">
-<div class="wrap">
-<nav
-class="breadcrumb"
-aria-label="パンくずリスト"
-data-i18n-aria="breadcrumbAria"
->
-<a
-href="index.html"
-aria-label="ホーム"
-data-i18n-aria="home"
->
-<span aria-hidden="true">🏠</span>
+<div class="wrap crumb">
 <span data-i18n="home">ホーム</span>
-</a>
-<span class="breadcrumb-separator" aria-hidden="true">›</span>
-<span
-class="breadcrumb-current"
-aria-current="page"
-data-i18n="youAreHere"
->
-いまここ
-</span>
-</nav>
+<span aria-hidden="true"> › </span>
+<strong data-i18n="here" aria-current="page">いまここ</strong>
 </div>
-</div>
-<!-- ======================================
-ヒーロー
-====================================== -->
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero">
 <div class="wrap hero-grid">
 <div>
-<p class="eyebrow">
-<span aria-hidden="true">🐾</span>
-<span data-i18n="eyebrow">
-あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby>・デモページ
+<span class="pill" data-i18n="brandSub">
+
+あおば丘動物園 デモ
 </span>
-</p>
-<h1 id="hero-title" data-i18n="heroTitle">
-<ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、<br>
-<span class="highlight">もっと<ruby>知<rt>し</rt></ruby>ろう！</span>
-</h1>
-<p class="hero-copy" data-i18n="heroCopy">
-カメラで<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけて、
-<ruby>名前<rt>なまえ</rt></ruby>や<ruby>展示場所<rt>てんじばしょ</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べよう！
-<br>
-あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby>の
-<ruby>動物<rt>どうぶつ</rt></ruby>たちとの<ruby>出会<rt>であ</rt></ruby>いを、
-もっと<ruby>楽<rt>たの</rt></ruby>しくする<ruby>案内<rt>あんない</rt></ruby>ページです。
-</p>
-<div class="hero-actions">
-<a
-class="button button-primary"
-href="camera.html"
-aria-label="AIカメラで動物を探す"
-data-i18n-aria="cameraAction"
-title="AIカメラで動物を探す"
-data-i18n-title="cameraAction"
->
-<span class="button-icon" aria-hidden="true">📷</span>
-<span data-i18n="cameraAction">
-AIカメラで<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>す
-</span>
-<span aria-hidden="true">→</span>
-</a>
-<a
-class="button button-secondary"
-href="encyclopedia.html"
-aria-label="動物図鑑を見る"
-data-i18n-aria="bookAction"
-title="動物図鑑を見る"
-data-i18n-title="bookAction"
->
-<span class="button-icon" aria-hidden="true">📖</span>
-<span data-i18n="bookAction">
-<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る
-</span>
-</a>
-</div>
-<!-- AI注意書き -->
-<div
-class="hero-note"
-role="note"
-aria-label="AIカメラについての注意"
-data-i18n-aria="warningAria"
->
-<strong>
-<span aria-hidden="true">⚠️</span>
-<span data-i18n="warningTitle">
-AIカメラについて
-</span>
-</strong>
-<span data-i18n="warningText">
-AIの<ruby>推定結果<rt>すいていけっか</rt></ruby>は
-<ruby>参考情報<rt>さんこうじょうほう</rt></ruby>です。
-<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>を
-<ruby>誤認<rt>ごにん</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>があります。
-</span>
-</div>
-</div>
-<!-- 動物イラスト -->
-<div class="hero-art">
-<span class="art-leaf leaf-one" aria-hidden="true">❧</span>
-<div class="art-circle" aria-hidden="true">
-<div class="art-circle-inner">
-<span class="animal animal-elephant">🐘</span>
-<span class="animal animal-lion">🦁</span>
-<span class="animal animal-giraffe">🦒</span>
-<span class="animal animal-panda">🐼</span>
-<span class="animal animal-bird">🐦</span>
-</div>
-</div>
-<span class="art-leaf leaf-two" aria-hidden="true">❧</span>
-<div class="art-caption">
-<span aria-hidden="true">🐾</span>
-<span data-i18n="artCaption">
-どうぶつとの<ruby>出会<rt>であ</rt></ruby>いを<ruby>楽<rt>たの</rt></ruby>しもう！
-</span>
-</div>
-</div>
-</div>
-</section>
-<!-- ======================================
-メイン
-====================================== -->
-<main id="main-content">
-<div class="wrap">
-<section class="guide-section" aria-labelledby="guide-title">
-<div class="section-heading">
-<div>
-<p class="section-kicker">
-HOW TO ENJOY
-</p>
-<h2 id="guide-title">
-<span aria-hidden="true">🌱</span>
-<span data-i18n="guideTitle">
-どうやって<ruby>使<rt>つか</rt></ruby>うの？
-</span>
-</h2>
-<p data-i18n="guideIntro">
-<ruby>気<rt>き</rt></ruby>になる<ruby>動物<rt>どうぶつ</rt></ruby>を
-<ruby>見<rt>み</rt></ruby>つけたら、
-3つの<ruby>機能<rt>きのう</rt></ruby>を<ruby>使<rt>つか</rt></ruby>って
+<h1 data-i18n="hero">
+<ruby>目<rt>め</rt></ruby>の
+<ruby>前<rt>まえ</rt></ruby>の
+<ruby>動物<rt>どうぶつ</rt></ruby>を、
+
 もっと<ruby>知<rt>し</rt></ruby>ろう！
+</h1>
+<p data-i18n="intro">
+
+カメラで動物を探したり、図鑑で特徴や展示場所を調べたりできます。
 </p>
-</div>
-</div>
-<div class="guide-grid">
-<!-- STEP 1 -->
-<article class="guide-card">
-<span class="guide-number">STEP 01</span>
-<div class="guide-icon guide-icon-camera" aria-hidden="true">
-📷
-</div>
-<h3 data-i18n="step1Title">
-カメラで<ruby>探<rt>さが</rt></ruby>そう！
-</h3>
-<p data-i18n="step1Text">
-<ruby>気<rt>き</rt></ruby>になる<ruby>動物<rt>どうぶつ</rt></ruby>に
-カメラを<ruby>向<rt>む</rt></ruby>けてみよう。
-AIが<ruby>動物<rt>どうぶつ</rt></ruby>の
-<ruby>種類<rt>しゅるい</rt></ruby>を<ruby>推定<rt>すいてい</rt></ruby>するよ。
-</p>
+<div class="actions">
 <a
-class="button button-primary"
+
+class="btn primary"
+
 href="camera.html"
-aria-label="AIカメラを開く"
-data-i18n-aria="step1Button"
-title="AIカメラを開く"
-data-i18n-title="step1Button"
+
+data-i18n="cameraCta"
+
+data-i18n-aria="cameraCta"
 >
-<span data-i18n="step1Button">
-AIカメラを<ruby>開<rt>ひら</rt></ruby>く
-</span>
-<span aria-hidden="true">→</span>
+
+AIカメラで探す
 </a>
-</article>
-<!-- STEP 2 -->
-<article class="guide-card">
-<span class="guide-number">STEP 02</span>
-<div class="guide-icon guide-icon-book" aria-hidden="true">
-📖
-</div>
-<h3 data-i18n="step2Title">
-<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べよう！
-</h3>
-<p data-i18n="step2Text">
-<ruby>動物<rt>どうぶつ</rt></ruby>の
-<ruby>名前<rt>なまえ</rt></ruby>や<ruby>特徴<rt>とくちょう</rt></ruby>、
-<ruby>展示場所<rt>てんじばしょ</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べよう。
-<ruby>新<rt>あたら</rt></ruby>しい<ruby>発見<rt>はっけん</rt></ruby>があるかも！
-</p>
 <a
-class="button button-secondary"
+
+class="btn"
+
 href="encyclopedia.html"
-aria-label="動物図鑑を開く"
-data-i18n-aria="step2Button"
-title="動物図鑑を開く"
-data-i18n-title="step2Button"
+
+data-i18n="bookCta"
+
+data-i18n-aria="bookCta"
 >
-<span data-i18n="step2Button">
-<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>く
-</span>
-<span aria-hidden="true">→</span>
+
+動物図鑑を見る
 </a>
-</article>
-<!-- STEP 3 -->
-<article class="guide-card">
-<span class="guide-number">STEP 03</span>
-<div class="guide-icon guide-icon-question" aria-hidden="true">
-💬
 </div>
-<h3 data-i18n="step3Title">
-<ruby>質問<rt>しつもん</rt></ruby>してみよう！
-</h3>
-<p data-i18n="step3Text">
-<ruby>動物<rt>どうぶつ</rt></ruby>について
-<ruby>気<rt>き</rt></ruby>になることを、
-<ruby>飼育員<rt>しいくいん</rt></ruby>への
-<ruby>質問<rt>しつもん</rt></ruby>ページで
-<ruby>確認<rt>かくにん</rt></ruby>してみよう。
-</p>
-<a
-class="button button-secondary"
-href="questions.html"
-aria-label="飼育員への質問ページを開く"
-data-i18n-aria="step3ButtonAria"
-title="飼育員への質問ページを開く"
-data-i18n-title="step3ButtonAria"
->
-<span data-i18n="step3Button">
-<ruby>質問<rt>しつもん</rt></ruby>ページへ
-</span>
-<span aria-hidden="true">→</span>
-</a>
-</article>
-</div>
-</section>
-<!-- メッセージ -->
-<section class="message-section" aria-labelledby="message-title">
-<div class="message-box">
-<div class="message-icon" aria-hidden="true">
-🐾
-</div>
-<div>
-<h2 id="message-title" data-i18n="messageTitle">
-<ruby>動物<rt>どうぶつ</rt></ruby>の「ふしぎ」を<ruby>見<rt>み</rt></ruby>つけよう！
-</h2>
-<p data-i18n="messageText">
-「どうしてこんな<ruby>形<rt>かたち</rt></ruby>なの？」
-「なにを<ruby>食<rt>た</rt></ruby>べるの？」
-<br>
-そんな<ruby>小<rt>ちい</rt></ruby>さな<ruby>疑問<rt>ぎもん</rt></ruby>から、
-<ruby>動物<rt>どうぶつ</rt></ruby>たちの
-<ruby>世界<rt>せかい</rt></ruby>をもっと<ruby>知<rt>し</rt></ruby>ってみよう。
-</p>
-</div>
-</div>
-</section>
-</div>
-</main>
-<!-- ======================================
-フッター
-====================================== -->
-<footer class="footer">
-<div class="wrap footer-inner">
-<strong>
-<span aria-hidden="true">🌿</span>
-<span data-i18n="footerBrand">
-どうぶつ<ruby>発見<rt>はっけん</rt></ruby> ―
-あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby>
-<ruby>案内<rt>あんない</rt></ruby>デモ
-</span>
+<aside class="warning" role="note">
+<strong data-i18n="warningTitle">
+
+AIカメラについて
 </strong>
-<span data-i18n="footerInfo">
-<ruby>多言語<rt>たげんご</rt></ruby><ruby>動物案内<rt>どうぶつあんない</rt></ruby>・<ruby>検証用<rt>けんしょうよう</rt></ruby>
+<span data-i18n="warning">
+
+AIの推定結果は参考情報です。動物の種類を誤認する場合があります。
 </span>
+</aside>
+</div>
+<div class="animals-art" aria-hidden="true">
+<div class="art-circle">🐘</div>
+<span class="art-small a1">🦁</span>
+<span class="art-small a2">🦒</span>
+<span class="art-small a3">🐼</span>
+<span class="art-small a4">🐦</span>
+</div>
+</div>
+</section>
+<main class="wrap">
+<section aria-labelledby="howTitle">
+<h2 id="howTitle" data-i18n="how">
+
+使い方
+</h2>
+<div class="grid">
+<article class="card">
+<div class="icon" aria-hidden="true">📷</div>
+<h3 data-i18n="step1">カメラで探す</h3>
+<a class="btn primary" href="camera.html" data-i18n="cameraCta">
+
+AIカメラで探す
+</a>
+</article>
+<article class="card">
+<div class="icon" aria-hidden="true">📖</div>
+<h3 data-i18n="step2">図鑑で調べる</h3>
+<a class="btn" href="encyclopedia.html" data-i18n="bookCta">
+
+動物図鑑を見る
+</a>
+</article>
+<article class="card">
+<div class="icon" aria-hidden="true">💬</div>
+<h3 data-i18n="step3">飼育員に質問する</h3>
+<a class="btn" href="questions.html" data-i18n="questions">
+
+飼育員に質問
+</a>
+</article>
+</div>
+</section>
+<section class="animal-panel" aria-labelledby="animalTitle">
+<h2 id="animalTitle" data-i18n="photosTitle">
+
+動物の写真と飼育園館情報
+</h2>
+<p data-i18n="photoHelp">
+
+動物データに画像の相対パスを登録すると、ここに写真が表示されます。
+
+未設定の場合は絵文字を表示します。
+</p>
+<div class="animal-grid" id="animalGrid"></div>
+<p class="notice" data-i18n="zooDisclaimer">
+
+飼育情報は確認日時点のものです。
+
+展示されていない場合があります。
+
+最新情報は各園館の公式サイトでご確認ください。
+</p>
+</section>
+</main>
+<footer class="footer">
+<div class="wrap">
+<strong data-i18n="brand">どうぶつ発見</strong>
+<span aria-hidden="true"> · </span>
+<span data-i18n="footer">多言語動物案内・検証用</span>
 </div>
 </footer>
-<!-- ======================================
-常時表示の下部ナビゲーション
-====================================== -->
 <nav
+
 class="bottom-nav"
+
 aria-label="ページメニュー"
+
 data-i18n-aria="bottomNavAria"
 >
-<div class="bottom-nav-inner">
-<!-- ホーム -->
+<div class="bottom-inner">
 <a
+
 href="index.html"
+
 aria-current="page"
-aria-label="ホーム 現在のページ"
+
 data-i18n-aria="homeCurrent"
-title="ホーム"
-data-i18n-title="home"
 >
-<span class="bottom-nav-icon" aria-hidden="true">
-🏠
-</span>
-<span class="bottom-nav-label" data-i18n="home">
-ホーム
-</span>
+<span class="nav-emoji" aria-hidden="true">🏠</span>
+<span data-i18n="home">ホーム</span>
 </a>
-<!-- AIカメラ -->
-<a
-href="camera.html"
-aria-label="AIカメラ"
-data-i18n-aria="cameraNav"
-title="AIカメラ"
-data-i18n-title="cameraNav"
->
-<span class="bottom-nav-icon" aria-hidden="true">
-📷
-</span>
-<span class="bottom-nav-label" data-i18n="cameraNav">
-AIカメラ
-</span>
+<a href="camera.html" data-i18n-aria="camera">
+<span class="nav-emoji" aria-hidden="true">📷</span>
+<span data-i18n="camera">AIカメラ</span>
 </a>
-<!-- 動物図鑑 -->
-<a
-href="encyclopedia.html"
-aria-label="動物図鑑"
-data-i18n-aria="bookNav"
-title="動物図鑑"
-data-i18n-title="bookNav"
->
-<span class="bottom-nav-icon" aria-hidden="true">
-📖
-</span>
-<span class="bottom-nav-label" data-i18n="bookNav">
-<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>
-</span>
+<a href="encyclopedia.html" data-i18n-aria="book">
+<span class="nav-emoji" aria-hidden="true">📖</span>
+<span data-i18n="book">動物図鑑</span>
 </a>
-<!-- 飼育員に質問 -->
-<a
-href="questions.html"
-aria-label="飼育員に質問"
-data-i18n-aria="questionNav"
-title="飼育員に質問"
-data-i18n-title="questionNav"
->
-<span class="bottom-nav-icon" aria-hidden="true">
-💬
-</span>
-<span class="bottom-nav-label" data-i18n="questionNav">
-<ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>
-</span>
+<a href="questions.html" data-i18n-aria="questions">
+<span class="nav-emoji" aria-hidden="true">💬</span>
+<span data-i18n="questions">飼育員に質問</span>
 </a>
 </div>
 </nav>
-<!-- 通知 -->
-<div
-class="toast"
-id="toast"
-role="status"
-aria-live="polite"
-></div>
-<!-- ======================================
-多言語切替 JavaScript
-====================================== -->
 <script>
+
 "use strict";
-/*
-対応言語
-ja 日本語
-en English
-zh-CN 简体中文
-ko 한국어
-th ไทย
-vi Tiếng Việt
-日本語にはrubyを含める。
-その他の言語にはrubyを含めない。
-辞書のHTMLは、このファイル内で管理する
-信頼済みの固定文字列のみを使用する。
-*/
+
+/* =========================================
+
+6言語翻訳辞書
+
+========================================= */
+
 const translations = {
-/* =====================================
-日本語
-===================================== */
+
 ja: {
-pageTitle:
-"どうぶつ発見 | あおば丘動物園",
-description:
-"あおば丘動物園の多言語動物案内デモです。AIカメラや動物図鑑で動物について楽しく学べます。",
-brandName:
-"どうぶつ<ruby>発見<rt>はっけん</rt></ruby>",
-brandSub:
-"あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby> デモ",
-brandAria:
-"どうぶつ発見 ホーム",
-languageLabel:
-"🌐 言語",
-languageAria:
-"表示言語を選択",
-breadcrumbAria:
-"パンくずリスト",
-home:
-"ホーム",
-homeCurrent:
-"ホーム 現在のページ",
-youAreHere:
-"いまここ",
-eyebrow:
-"あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby>・デモページ",
-heroTitle:
-"<ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、<br><span class='highlight'>もっと<ruby>知<rt>し</rt></ruby>ろう！</span>",
-heroCopy:
-"カメラで<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけて、<ruby>名前<rt>なまえ</rt></ruby>や<ruby>展示場所<rt>てんじばしょ</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べよう！<br>あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>たちとの<ruby>出会<rt>であ</rt></ruby>いを、もっと<ruby>楽<rt>たの</rt></ruby>しくする<ruby>案内<rt>あんない</rt></ruby>ページです。",
-cameraAction:
-"AIカメラで<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>す",
-bookAction:
-"<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る",
-warningAria:
-"AIカメラについての注意",
-warningTitle:
-"AIカメラについて",
-warningText:
-"AIの<ruby>推定結果<rt>すいていけっか</rt></ruby>は<ruby>参考情報<rt>さんこうじょうほう</rt></ruby>です。<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>を<ruby>誤認<rt>ごにん</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>があります。",
-artCaption:
-"どうぶつとの<ruby>出会<rt>であ</rt></ruby>いを<ruby>楽<rt>たの</rt></ruby>しもう！",
-guideTitle:
-"どうやって<ruby>使<rt>つか</rt></ruby>うの？",
-guideIntro:
-"<ruby>気<rt>き</rt></ruby>になる<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけたら、3つの<ruby>機能<rt>きのう</rt></ruby>を<ruby>使<rt>つか</rt></ruby>ってもっと<ruby>知<rt>し</rt></ruby>ろう！",
-step1Title:
-"カメラで<ruby>探<rt>さが</rt></ruby>そう！",
-step1Text:
-"<ruby>気<rt>き</rt></ruby>になる<ruby>動物<rt>どうぶつ</rt></ruby>にカメラを<ruby>向<rt>む</rt></ruby>けてみよう。AIが<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>を<ruby>推定<rt>すいてい</rt></ruby>するよ。",
-step1Button:
-"AIカメラを<ruby>開<rt>ひら</rt></ruby>く",
-step2Title:
-"<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べよう！",
-step2Text:
-"<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>や<ruby>特徴<rt>とくちょう</rt></ruby>、<ruby>展示場所<rt>てんじばしょ</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べよう。<ruby>新<rt>あたら</rt></ruby>しい<ruby>発見<rt>はっけん</rt></ruby>があるかも！",
-step2Button:
-"<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>く",
-step3Title:
-"<ruby>質問<rt>しつもん</rt></ruby>してみよう！",
-step3Text:
-"<ruby>動物<rt>どうぶつ</rt></ruby>について<ruby>気<rt>き</rt></ruby>になることを、<ruby>飼育員<rt>しいくいん</rt></ruby>への<ruby>質問<rt>しつもん</rt></ruby>ページで<ruby>確認<rt>かくにん</rt></ruby>してみよう。",
-step3Button:
-"<ruby>質問<rt>しつもん</rt></ruby>ページへ",
-step3ButtonAria:
-"飼育員への質問ページを開く",
-messageTitle:
-"<ruby>動物<rt>どうぶつ</rt></ruby>の「ふしぎ」を<ruby>見<rt>み</rt></ruby>つけよう！",
-messageText:
-"「どうしてこんな<ruby>形<rt>かたち</rt></ruby>なの？」「なにを<ruby>食<rt>た</rt></ruby>べるの？」<br>そんな<ruby>小<rt>ちい</rt></ruby>さな<ruby>疑問<rt>ぎもん</rt></ruby>から、<ruby>動物<rt>どうぶつ</rt></ruby>たちの<ruby>世界<rt>せかい</rt></ruby>をもっと<ruby>知<rt>し</rt></ruby>ってみよう。",
-footerBrand:
-"どうぶつ<ruby>発見<rt>はっけん</rt></ruby> ― あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby> <ruby>案内<rt>あんない</rt></ruby>デモ",
-footerInfo:
-"<ruby>多言語<rt>たげんご</rt></ruby><ruby>動物案内<rt>どうぶつあんない</rt></ruby>・<ruby>検証用<rt>けんしょうよう</rt></ruby>",
-bottomNavAria:
-"ページメニュー",
-cameraNav:
-"AIカメラ",
-bookNav:
-"<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>",
-questionNav:
-"<ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>"
-},
-/* =====================================
-English
-===================================== */
-en: {
-pageTitle:
-"Discover Animals | Aoba Hill Zoo",
-description:
-"A multilingual animal guide demo for Aoba Hill Zoo. Explore animals with the AI camera and animal encyclopedia.",
-brandName:
-"Discover Animals",
-brandSub:
-"Aoba Hill Zoo Demo",
-brandAria:
-"Discover Animals Home",
-languageLabel:
-"🌐 Language",
-languageAria:
-"Select display language",
-breadcrumbAria:
-"Breadcrumb navigation",
-home:
-"Home",
-homeCurrent:
-"Home, current page",
-youAreHere:
-"You are here",
-eyebrow:
-"Aoba Hill Zoo · Demo",
-heroTitle:
-"Discover the animals<br><span class='highlight'>right in front of you!</span>",
-heroCopy:
-"Use the camera to identify animals and find information about their names and exhibit locations.<br>This guide helps make your encounters with the animals at Aoba Hill Zoo even more enjoyable.",
-cameraAction:
-"Find animals with AI Camera",
-bookAction:
-"Explore Animal Encyclopedia",
-warningAria:
-"Important notice about the AI camera",
-warningTitle:
-"About the AI Camera",
-warningText:
-"AI identification results are for reference only. The AI may incorrectly identify an animal's species.",
-artCaption:
-"Enjoy discovering animals!",
-guideTitle:
-"How does it work?",
-guideIntro:
-"Found an animal that interests you? Use these three features to learn more!",
-step1Title:
-"Explore with the camera!",
-step1Text:
-"Point your camera at an animal you are curious about. The AI will estimate which species it may be.",
-step1Button:
-"Open AI Camera",
-step2Title:
-"Learn about animals!",
-step2Text:
-"Explore animal names, characteristics, and exhibit locations. You might discover something new!",
-step2Button:
-"Open Animal Encyclopedia",
-step3Title:
-"Ask a question!",
-step3Text:
-"Have a question about an animal? Visit the keeper questions page to find out more.",
-step3Button:
-"Go to Questions",
-step3ButtonAria:
-"Open the questions for animal keepers page",
-messageTitle:
-"Discover the wonders of animals!",
-messageText:
-"Why does this animal look like that? What does it eat?<br>Even small questions can lead to exciting discoveries about the animal world.",
-footerBrand:
-"Discover Animals — Aoba Hill Zoo Guide Demo",
-footerInfo:
-"Multilingual Animal Guide · Demo for Testing",
-bottomNavAria:
-"Page navigation",
-cameraNav:
-"AI Camera",
-bookNav:
-"Animal Encyclopedia",
-questionNav:
-"Ask a Keeper"
-},
-/* =====================================
-简体中文
-===================================== */
-"zh-CN": {
-pageTitle:
-"发现动物 | 青叶丘动物园",
-description:
-"青叶丘动物园多语言动物导览演示页面。通过AI相机和动物图鉴了解动物。",
-brandName:
-"发现动物",
-brandSub:
-"青叶丘动物园 演示版",
-brandAria:
-"发现动物 首页",
-languageLabel:
-"🌐 语言",
-languageAria:
-"选择显示语言",
-breadcrumbAria:
-"面包屑导航",
-home:
-"首页",
-homeCurrent:
-"首页，当前页面",
-youAreHere:
-"当前位置",
-eyebrow:
-"青叶丘动物园 · 演示页面",
-heroTitle:
-"发现眼前的动物，<br><span class='highlight'>了解更多知识！</span>",
-heroCopy:
-"使用相机识别动物，查询动物名称和展区位置。<br>本导览页面希望让您在青叶丘动物园与动物的相遇更加有趣。",
-cameraAction:
-"使用AI相机寻找动物",
-bookAction:
-"查看动物图鉴",
-warningAria:
-"关于AI相机的重要提示",
-warningTitle:
-"关于AI相机",
-warningText:
-"AI的识别结果仅供参考。AI可能会错误识别动物的种类。",
-artCaption:
-"享受发现动物的乐趣！",
-guideTitle:
-"如何使用？",
-guideIntro:
-"发现感兴趣的动物了吗？使用以下三个功能了解更多吧！",
-step1Title:
-"用相机寻找动物！",
-step1Text:
-"将相机对准您感兴趣的动物。AI会尝试推测动物的种类。",
-step1Button:
-"打开AI相机",
-step2Title:
-"了解动物！",
-step2Text:
-"查询动物的名称、特征和展区位置。也许会有新的发现！",
-step2Button:
-"打开动物图鉴",
-step3Title:
-"提出问题！",
-step3Text:
-"如果您对动物有疑问，可以前往饲养员问答页面了解更多。",
-step3Button:
-"前往问答页面",
-step3ButtonAria:
-"打开饲养员问答页面",
-messageTitle:
-"发现动物的奇妙之处！",
-messageText:
-"“为什么它长成这样？”“它吃什么？”<br>从这些小小的疑问开始，一起探索动物的世界吧！",
-footerBrand:
-"发现动物 — 青叶丘动物园导览演示版",
-footerInfo:
-"多语言动物导览 · 测试演示版",
-bottomNavAria:
-"页面导航",
-cameraNav:
-"AI相机",
-bookNav:
-"动物图鉴",
-questionNav:
-"向饲养员提问"
-},
-/* =====================================
-한국어
-===================================== */
-ko: {
-pageTitle:
-"동물 발견 | 아오바 언덕 동물원",
-description:
-"아오바 언덕 동물원의 다국어 동물 안내 데모입니다. AI 카메라와 동물 도감으로 동물에 대해 알아보세요.",
-brandName:
-"동물 발견",
-brandSub:
-"아오바 언덕 동물원 데모",
-brandAria:
-"동물 발견 홈",
-languageLabel:
-"🌐 언어",
-languageAria:
-"표시 언어 선택",
-breadcrumbAria:
-"현재 위치 안내",
-home:
-"홈",
-homeCurrent:
-"홈, 현재 페이지",
-youAreHere:
-"현재 위치",
-eyebrow:
-"아오바 언덕 동물원 · 데모 페이지",
-heroTitle:
-"눈앞의 동물을<br><span class='highlight'>더 자세히 알아보세요!</span>",
-heroCopy:
-"카메라로 동물을 찾아 이름과 전시 위치를 알아보세요.<br>아오바 언덕 동물원에서 동물들과 만나는 시간을 더욱 즐겁게 만들어 주는 안내 페이지입니다.",
-cameraAction:
-"AI 카메라로 동물 찾기",
-bookAction:
-"동물 도감 보기",
-warningAria:
-"AI 카메라 사용 시 주의사항",
-warningTitle:
-"AI 카메라 안내",
-warningText:
-"AI의 추정 결과는 참고용 정보입니다. AI가 동물의 종류를 잘못 식별할 수 있습니다.",
-artCaption:
-"동물과의 만남을 즐겨 보세요!",
-guideTitle:
-"어떻게 사용하나요?",
-guideIntro:
-"궁금한 동물을 발견했다면 세 가지 기능을 이용해 더 자세히 알아보세요!",
-step1Title:
-"카메라로 찾아보세요!",
-step1Text:
-"궁금한 동물에게 카메라를 향해 보세요. AI가 동물의 종류를 추정합니다.",
-step1Button:
-"AI 카메라 열기",
-step2Title:
-"동물을 알아보세요!",
-step2Text:
-"동물의 이름과 특징, 전시 위치를 알아보세요. 새로운 사실을 발견할 수도 있어요!",
-step2Button:
-"동물 도감 열기",
-step3Title:
-"질문해 보세요!",
-step3Text:
-"동물에 대해 궁금한 점이 있다면 사육사 질문 페이지에서 확인해 보세요.",
-step3Button:
-"질문 페이지로 이동",
-step3ButtonAria:
-"사육사 질문 페이지 열기",
-messageTitle:
-"동물의 신비를 발견해 보세요!",
-messageText:
-"“왜 이런 모습일까?” “무엇을 먹을까?”<br>작은 궁금증에서 시작해 동물의 세계를 더 깊이 알아보세요.",
-footerBrand:
-"동물 발견 — 아오바 언덕 동물원 안내 데모",
-footerInfo:
-"다국어 동물 안내 · 테스트용 데모",
-bottomNavAria:
-"페이지 메뉴",
-cameraNav:
-"AI 카메라",
-bookNav:
-"동물 도감",
-questionNav:
-"사육사에게 질문"
-},
-/* =====================================
-ภาษาไทย
-===================================== */
-th: {
-pageTitle:
-"ค้นพบสัตว์ | สวนสัตว์อาโอบะฮิลล์",
-description:
-"หน้าสาธิตคู่มือแนะนำสัตว์หลายภาษาของสวนสัตว์อาโอบะฮิลล์ เรียนรู้เกี่ยวกับสัตว์ผ่านกล้อง AI และสารานุกรมสัตว์",
-brandName:
-"ค้นพบสัตว์",
-brandSub:
-"สวนสัตว์อาโอบะฮิลล์ · สาธิต",
-brandAria:
-"ค้นพบสัตว์ หน้าหลัก",
-languageLabel:
-"🌐 ภาษา",
-languageAria:
-"เลือกภาษาที่แสดง",
-breadcrumbAria:
-"เส้นทางนำทาง",
-home:
-"หน้าหลัก",
-homeCurrent:
-"หน้าหลัก หน้าปัจจุบัน",
-youAreHere:
-"คุณอยู่ที่นี่",
-eyebrow:
-"สวนสัตว์อาโอบะฮิลล์ · หน้าสาธิต",
-heroTitle:
-"มาทำความรู้จักสัตว์<br><span class='highlight'>ที่อยู่ตรงหน้ากันเถอะ!</span>",
-heroCopy:
-"ใช้กล้องเพื่อช่วยระบุสัตว์ และค้นหาชื่อกับตำแหน่งส่วนจัดแสดง<br>คู่มือนี้จะช่วยให้การพบสัตว์ต่าง ๆ ที่สวนสัตว์อาโอบะฮิลล์สนุกยิ่งขึ้น",
-cameraAction:
-"ค้นหาสัตว์ด้วยกล้อง AI",
-bookAction:
-"ดูสารานุกรมสัตว์",
-warningAria:
-"ข้อควรระวังเกี่ยวกับกล้อง AI",
-warningTitle:
-"เกี่ยวกับกล้อง AI",
-warningText:
-"ผลการคาดคะเนของ AI เป็นเพียงข้อมูลสำหรับใช้อ้างอิงเท่านั้น AI อาจระบุชนิดของสัตว์ผิดพลาดได้",
-artCaption:
-"สนุกกับการค้นพบสัตว์!",
-guideTitle:
-"ใช้งานอย่างไร?",
-guideIntro:
-"พบสัตว์ที่สนใจแล้วใช่ไหม? ลองใช้สามฟังก์ชันนี้เพื่อเรียนรู้เพิ่มเติม!",
-step1Title:
-"ค้นหาด้วยกล้อง!",
-step1Text:
-"หันกล้องไปทางสัตว์ที่คุณสนใจ AI จะคาดคะเนว่าสัตว์นั้นเป็นชนิดใด",
-step1Button:
-"เปิดกล้อง AI",
-step2Title:
-"เรียนรู้เกี่ยวกับสัตว์!",
-step2Text:
-"ค้นหาชื่อ ลักษณะเด่น และตำแหน่งส่วนจัดแสดงของสัตว์ คุณอาจได้ค้นพบสิ่งใหม่ ๆ!",
-step2Button:
-"เปิดสารานุกรมสัตว์",
-step3Title:
-"ลองถามคำถาม!",
-step3Text:
-"หากมีข้อสงสัยเกี่ยวกับสัตว์ ลองเข้าไปดูข้อมูลเพิ่มเติมในหน้าคำถามถึงผู้ดูแลสัตว์",
-step3Button:
-"ไปหน้าคำถาม",
-step3ButtonAria:
-"เปิดหน้าคำถามถึงผู้ดูแลสัตว์",
-messageTitle:
-"ค้นพบความมหัศจรรย์ของสัตว์!",
-messageText:
-"“ทำไมสัตว์ตัวนี้ถึงมีรูปร่างแบบนี้?” “มันกินอะไร?”<br>คำถามเล็ก ๆ อาจนำไปสู่การค้นพบเรื่องราวที่น่าตื่นเต้นของสัตว์",
-footerBrand:
-"ค้นพบสัตว์ — คู่มือสวนสัตว์อาโอบะฮิลล์ฉบับสาธิต",
-footerInfo:
-"คู่มือแนะนำสัตว์หลายภาษา · สำหรับทดสอบ",
-bottomNavAria:
-"เมนูนำทาง",
-cameraNav:
-"กล้อง AI",
-bookNav:
-"สารานุกรมสัตว์",
-questionNav:
-"ถามผู้ดูแลสัตว์"
-},
-/* =====================================
-Tiếng Việt
-===================================== */
-vi: {
-pageTitle:
-"Khám phá động vật | Vườn thú Đồi Aoba",
-description:
-"Trang giới thiệu thử nghiệm hướng dẫn động vật đa ngôn ngữ tại Vườn thú Đồi Aoba. Tìm hiểu về động vật bằng camera AI và bách khoa toàn thư động vật.",
-brandName:
-"Khám phá động vật",
-brandSub:
-"Vườn thú Đồi Aoba · Bản thử nghiệm",
-brandAria:
-"Khám phá động vật Trang chủ",
-languageLabel:
-"🌐 Ngôn ngữ",
-languageAria:
-"Chọn ngôn ngữ hiển thị",
-breadcrumbAria:
-"Đường dẫn điều hướng",
-home:
-"Trang chủ",
-homeCurrent:
-"Trang chủ, trang hiện tại",
-youAreHere:
-"Bạn đang ở đây",
-eyebrow:
-"Vườn thú Đồi Aoba · Trang thử nghiệm",
-heroTitle:
-"Khám phá thêm về<br><span class='highlight'>những con vật trước mắt bạn!</span>",
-heroCopy:
-"Sử dụng camera để nhận diện động vật, tìm tên và vị trí khu trưng bày.<br>Trang hướng dẫn này giúp chuyến tham quan và gặp gỡ các loài động vật tại Vườn thú Đồi Aoba thêm thú vị.",
-cameraAction:
-"Tìm động vật bằng camera AI",
-bookAction:
-"Xem bách khoa động vật",
-warningAria:
-"Lưu ý quan trọng về camera AI",
-warningTitle:
-"Lưu ý về camera AI",
-warningText:
-"Kết quả nhận diện do AI ước đoán chỉ mang tính chất tham khảo. AI có thể nhận diện sai loài động vật.",
-artCaption:
-"Hãy tận hưởng niềm vui khám phá động vật!",
-guideTitle:
-"Sử dụng như thế nào?",
-guideIntro:
-"Bạn đã tìm thấy con vật mình quan tâm chưa? Hãy dùng ba tính năng sau để tìm hiểu thêm!",
-step1Title:
-"Tìm kiếm bằng camera!",
-step1Text:
-"Hướng camera về phía con vật mà bạn quan tâm. AI sẽ ước đoán đó là loài động vật nào.",
-step1Button:
-"Mở camera AI",
-step2Title:
-"Tìm hiểu về động vật!",
-step2Text:
-"Khám phá tên gọi, đặc điểm và vị trí khu trưng bày của các loài động vật. Bạn có thể tìm thấy những điều mới mẻ!",
-step2Button:
-"Mở bách khoa động vật",
-step3Title:
-"Đặt câu hỏi!",
-step3Text:
-"Nếu có điều gì thắc mắc về động vật, hãy truy cập trang hỏi đáp dành cho người chăm sóc động vật để tìm hiểu thêm.",
-step3Button:
-"Đến trang câu hỏi",
-step3ButtonAria:
-"Mở trang câu hỏi dành cho người chăm sóc động vật",
-messageTitle:
-"Khám phá những điều kỳ diệu về động vật!",
-messageText:
-"“Tại sao con vật này có hình dáng như vậy?” “Nó ăn gì?”<br>Những câu hỏi nhỏ có thể mở ra nhiều khám phá thú vị về thế giới động vật.",
-footerBrand:
-"Khám phá động vật — Hướng dẫn Vườn thú Đồi Aoba",
-footerInfo:
-"Hướng dẫn động vật đa ngôn ngữ · Bản thử nghiệm",
-bottomNavAria:
-"Menu điều hướng",
-cameraNav:
-"Camera AI",
-bookNav:
-"Bách khoa động vật",
-questionNav:
-"Hỏi người chăm sóc"
-}
-};
-/* ========================================
-言語切替処理
-======================================== */
-const STORAGE_KEY = "aoba-zoo-language";
-const languageSelect =
-document.getElementById("languageSelect");
-/*
-localStorageが使えない場合も
-ページが停止しないようにする。
-*/
-function getSavedLanguage() {
-try {
-return localStorage.getItem(STORAGE_KEY);
-} catch (error) {
-return null;
-}
-}
-function saveLanguage(language) {
-try {
-localStorage.setItem(STORAGE_KEY, language);
-} catch (error) {
-// 保存できない環境でも言語切替は継続する。
-}
-}
-/*
-aria-labelやtitleにはHTMLを入れない。
-rubyなどのタグを取り除く。
-*/
-function stripHTML(html) {
-const temp = document.createElement("div");
-temp.innerHTML = html;
-temp.querySelectorAll("rt").forEach(function(rt) {
-rt.remove();
-});
-return temp.textContent || "";
-}
-/*
-選択言語の辞書を取得する。
-不明な言語は日本語に戻す。
-*/
-function normalizeLanguage(language) {
-if (
-typeof language === "string" &&
-Object.prototype.hasOwnProperty.call(
-translations,
-language
-)
-) {
-return language;
-}
-return "ja";
-}
-/*
-表示文言の変更
-*/
-function applyLanguage(language) {
-const selectedLanguage =
-normalizeLanguage(language);
-const dictionary =
-translations[selectedLanguage];
-/*
-html lang を更新
-*/
-document.documentElement.lang =
-selectedLanguage;
-/*
-通常の表示文言を更新
-*/
-document.querySelectorAll(
-"[data-i18n]"
-).forEach(function(element) {
-const key =
-element.getAttribute("data-i18n");
-if (
-Object.prototype.hasOwnProperty.call(
-dictionary,
-key
-)
-) {
-/*
-翻訳辞書は開発者がHTML内に記述した
-固定文字列のみを使用する。
-ユーザー入力をinnerHTMLへ渡さない。
-*/
-element.innerHTML =
-dictionary[key];
-}
-});
-/*
-aria-label を更新
-*/
-document.querySelectorAll(
-"[data-i18n-aria]"
-).forEach(function(element) {
-const key =
-element.getAttribute("data-i18n-aria");
-if (
-Object.prototype.hasOwnProperty.call(
-dictionary,
-key
-)
-) {
-element.setAttribute(
-"aria-label",
-stripHTML(dictionary[key])
-);
-}
-});
-/*
-title属性を更新
-*/
-document.querySelectorAll(
-"[data-i18n-title]"
-).forEach(function(element) {
-const key =
-element.getAttribute("data-i18n-title");
-if (
-Object.prototype.hasOwnProperty.call(
-dictionary,
-key
-)
-) {
-element.setAttribute(
-"title",
-stripHTML(dictionary[key])
-);
-}
-});
-/*
-meta descriptionを更新
-*/
-document.querySelectorAll(
-"[data-i18n-content]"
-).forEach(function(element) {
-const key =
-element.getAttribute("data-i18n-content");
-if (
-Object.prototype.hasOwnProperty.call(
-dictionary,
-key
-)
-) {
-element.setAttribute(
-"content",
-stripHTML(dictionary[key])
-);
-}
-});
-/*
-セレクトボックスの表示を更新
-*/
-languageSelect.value =
-selectedLanguage;
-/*
-選択言語を保存
-*/
-saveLanguage(selectedLanguage);
-/*
-言語切替後のバーの実際の高さを反映する。
-長い翻訳が折り返されても本文を隠さない。
-*/
-updateBottomNavSpace();
-}
-/* ========================================
-下部バーの高さ調整
-======================================== */
-function updateBottomNavSpace() {
-const bottomNav =
-document.querySelector(".bottom-nav");
-if (!bottomNav) {
-return;
-}
-/*
-getBoundingClientRect().heightには
-safe-area-inset-bottomを含む実際の高さが入る。
-*/
-const height =
-Math.ceil(
-bottomNav.getBoundingClientRect().height
-);
-if (!Number.isFinite(height) || height <= 0) {
-return;
-}
-/*
-bodyとtoastに余白を設定する。
-*/
-document.body.style.paddingBottom =
-"calc(" + height + "px + 16px)";
-const toast =
-document.getElementById("toast");
-if (toast) {
-toast.style.bottom =
-"calc(" + height + "px + 18px)";
-}
-}
-/* ========================================
-初期表示
-======================================== */
-function initializeLanguage() {
-const savedLanguage =
-getSavedLanguage();
-const initialLanguage =
-normalizeLanguage(savedLanguage);
-applyLanguage(initialLanguage);
-}
-/* ========================================
-言語変更イベント
-======================================== */
-languageSelect.addEventListener(
-"change",
-function(event) {
-applyLanguage(event.target.value);
-}
-);
-/* ========================================
-画面サイズ変更
-======================================== */
-window.addEventListener(
-"resize",
-updateBottomNavSpace
-);
-/*
-フォント読み込み後にも再計算する。
-*/
-if (document.fonts && document.fonts.ready) {
-document.fonts.ready.then(function() {
-updateBottomNavSpace();
-}).catch(function() {
-updateBottomNavSpace();
-});
-}
-/*
-ResizeObserverが利用できる場合は
-下部バーの高さの変化を監視する。
-*/
-if ("ResizeObserver" in window) {
-const bottomNav =
-document.querySelector(".bottom-nav");
-if (bottomNav) {
-const observer =
-new ResizeObserver(function() {
-updateBottomNavSpace();
-});
-observer.observe(bottomNav);
-}
-}
-/* ========================================
-実行
-======================================== */
-initializeLanguage();
-</script>
-</body>
-</html>
+
+brand: "どうぶつ<ruby>発見<rt>はっけん</rt></ruby>",
+
+brandSub: "あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby> デモ",
+
+brandAria: "どうぶつ発見 ホーム",
+
+language: "言語",
+
+languageAria: "表示言語を選択",
+
+home: "ホーム",
+
+homeCurrent: "ホーム 現在のページ",
+
+camera: "AIカメラ",
+
+book: "<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>",
+
+questions: "<ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>",
+
+here: "いまここ",
+
+hero: "<ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、もっと<ruby>知<rt>し</rt></ruby>ろう！",
+
+intro: "カメラで<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>したり、<ruby>図鑑<rt>ずかん</rt></ruby>で<ruby>特徴<rt>とくちょう</rt></ruby>や<ruby>展示場所<rt>てんじばしょ</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べたりできます。",
+
+cameraCta: "AIカメラで<ruby>探<rt>さが</rt></ruby>す",
+
+bookCta: "<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る",
+
+warningTitle: "AIカメラについて",
+
+warning: "AIの<ruby>推定結果<rt>すいていけっか</rt></ruby>は<ruby>参考情報<rt>さんこうじょうほう</rt></ruby>です。<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>を<ruby>誤認<rt>ごにん</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>があります。",
+
+how: "<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>",
+
+step1: "カメラで<ruby>探<rt>さが</rt></ruby>す",
+
+step2: "<ruby>図鑑<rt>ずかん</rt></ruby>で<ruby>調<rt>しら</rt></ruby>べる",
+
+step3: "<ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>する",
+
+photosTitle: "<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>写真<rt>しゃしん</rt></ruby>と<ruby>飼育園館情報<rt>しいくえんかんじょうほ
+
+ 
