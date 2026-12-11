@@ -575,7 +575,7 @@
       <div>
         <p class="section-kicker">ANIMAL FINDER</p>
         <h1 id="camera-page-title">カメラ認識</h1>
-        <p>カメラを起動するか、撮影済みの写真を選んでください。</p>
+        <p>カメラで撮影するか、写真を選ぶとAIが画像を推定します。</p>
       </div>
     </section>
     <section id="find" aria-labelledby="finder-title">
@@ -583,7 +583,7 @@
         <div>
           <p class="section-kicker">ANIMAL FINDER</p>
           <h2 id="finder-title">動物を見つける</h2>
-          <p>カメラを起動するか、撮影済みの写真を選んでください。</p>
+          <p>カメラで撮影するか、写真を選ぶとAIが画像を推定します。</p>
         </div>
       </div>
 
@@ -602,28 +602,28 @@
           </div>
           <div class="camera-controls">
             <button class="button button-dark" id="startCamera" type="button">◎ カメラを起動</button>
-            <button class="button button-primary" id="capturePhoto" type="button" disabled>写真を確認</button>
+            <button class="button button-primary" id="capturePhoto" type="button" disabled>撮影してAI認識</button>
             <button class="button button-soft" id="choosePhoto" type="button">写真を選ぶ</button>
             <button class="button button-stop" id="stopCamera" type="button" disabled>カメラを停止</button>
             <input class="visually-hidden" id="photoInput" type="file" accept="image/*" aria-label="端末から写真を選択">
           </div>
-          <p class="privacy-note">この試作版は写真をサーバーへ送信・保存しません。選んだ画像はこの画面内だけに表示されます。</p>
+          <p class="privacy-note">画像はこのブラウザー内で推定し、サーバーへ送信しません。AIモデルの初回読み込みにはインターネット接続が必要です。</p>
         </div>
 
         <aside class="card result-card" aria-live="polite">
           <div class="result-top">
-            <h3>動物案内</h3>
-            <span class="status-pill" id="resultStatus">認識機能は未接続</span>
+            <h3>AIによる画像推定</h3>
+            <span class="status-pill" id="resultStatus">AI認識待機中</span>
           </div>
           <div class="result-placeholder">
-            <span class="result-animal" aria-hidden="true">🦓</span>
+            <span class="result-animal" aria-hidden="true">🔎</span>
             <strong id="resultTitle">写真を用意してください</strong>
-            <p id="resultMessage">写真を選ぶと、この画面にプレビューを表示します。動物の自動判定は次の開発工程で追加します。</p>
+            <p id="resultMessage">写真を選ぶと、AIが画像内のものを推定します。</p>
           </div>
           <img class="result-image" id="resultImage" alt="確認用の写真">
           <div class="result-warning">
-            <strong>このページについて</strong>
-            画像を表示するところまでの試作です。動物名を自動で判定したり、展示情報を検索したりする機能はまだありません。
+            <strong>AIの自動認識について</strong>
+            AIが自動認識を行うため、判定が間違っている場合があります。結果は目安としてご利用ください。現在のモデルが判定できる動物は一部に限られ、すべての種には対応していません。
           </div>
         </aside>
       </div>
@@ -669,11 +669,11 @@
         </details>
         <details>
           <summary>写真やカメラ映像は保存されますか？</summary>
-          <p>この試作ページは写真をサーバーへ送信せず、保存もしません。選択した写真はページを開いている間だけ端末のブラウザー内に表示されます。</p>
+          <p>選択した写真はブラウザー内で処理し、サーバーへ送信・保存しません。AIモデルのファイルは初回利用時に外部から読み込まれます。</p>
         </details>
         <details>
           <summary>動物の名前を判定できますか？</summary>
-          <p>まだ自動判定機能はありません。動物認識サービスと確認済み動物一覧表を接続した後に、この案内を更新します。</p>
+          <p>写真をMobileNet V2（ImageNet学習済みモデル）で推定します。ImageNetに含まれる一部の動物が対象で、福岡市動物園の全種やWikipedia掲載種を判別できるわけではありません。AIによる推定のため、間違っている場合があります。</p>
         </details>
         <details>
           <summary>候補の動物は福岡市動物園で展示されていますか？</summary>
@@ -686,7 +686,7 @@
   <footer class="footer">
     <div class="wrap footer-inner">
       <strong>どうぶつ発見 — 福岡市動物園 案内デモ</strong>
-      <span>検証用ページ・動物認識機能は未接続</span>
+      <span>AIによる推定結果は参考情報です</span>
     </div>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -716,6 +716,143 @@
       let cameraStream = null;
       let selectedImageUrl = null;
       let toastTimer = null;
+      let modelPromise = null;
+      let recognitionRequestId = 0;
+
+      const predictionLabels = [
+        [/^African elephant\b/i, "アフリカゾウ"],
+        [/^(Indian elephant|tusker)\b/i, "ゾウ"],
+        [/^(lion|lioness)\b/i, "ライオン"],
+        [/^tiger(,|$)/i, "トラ"],
+        [/^orangutan\b/i, "オランウータン"],
+        [/^(brown bear|American black bear|black bear|ice bear|sloth bear)\b/i, "クマ"],
+        [/^giant panda\b/i, "ジャイアントパンダ"],
+        [/^koala\b/i, "コアラ"],
+        [/^zebra\b/i, "シマウマ"],
+        [/^giraffe\b/i, "キリン"],
+        [/^hippopotamus\b/i, "カバ"],
+        [/^wild boar\b/i, "イノシシ"],
+        [/^red fox\b/i, "アカギツネ"],
+        [/^(kit fox|Arctic fox|grey fox|gray fox|fox)\b/i, "キツネ"],
+        [/^timber wolf\b/i, "ハイイロオオカミ"],
+        [/^(wolf|red wolf)\b/i, "オオカミ"],
+        [/^snow leopard\b/i, "ユキヒョウ"],
+        [/^leopard\b/i, "ヒョウ"],
+        [/^cheetah\b/i, "チーター"],
+        [/^jaguar\b/i, "ジャガー"],
+        [/^lynx\b/i, "オオヤマネコ"],
+        [/^cougar\b/i, "ピューマ"],
+        [/^sea lion\b/i, "アシカ"],
+        [/^otter\b/i, "カワウソ"],
+        [/^beaver\b/i, "ビーバー"],
+        [/^rhinoceros\b/i, "サイ"],
+        [/^camel\b/i, "ラクダ"],
+        [/^llama\b/i, "ラマ"],
+        [/^(deer|elk|moose|reindeer)\b/i, "シカ"],
+        [/^(hare|rabbit)\b/i, "ウサギ"],
+        [/^squirrel\b/i, "リス"],
+        [/^porcupine\b/i, "ヤマアラシ"],
+        [/^monkey\b/i, "サル"],
+        [/^baboon\b/i, "ヒヒ"],
+        [/^chimpanzee\b/i, "チンパンジー"],
+        [/^gorilla\b/i, "ゴリラ"],
+        [/^crane\b/i, "ツル"],
+        [/^stork\b/i, "コウノトリ"],
+        [/^swan\b/i, "ハクチョウ"],
+        [/^goose\b/i, "ガチョウ"],
+        [/^duck\b/i, "カモ"],
+        [/^eagle\b/i, "ワシ"],
+        [/^hawk\b/i, "タカ"],
+        [/^owl\b/i, "フクロウ"],
+        [/^parrot\b/i, "オウム"],
+        [/^macaw\b/i, "コンゴウインコ"],
+        [/^toucan\b/i, "オオハシ"],
+        [/^penguin\b/i, "ペンギン"],
+        [/^flamingo\b/i, "フラミンゴ"],
+        [/^peacock\b/i, "クジャク"],
+        [/^(hen|cock)\b/i, "ニワトリ"],
+        [/^(tree frog|tailed frog|bullfrog|frog)\b/i, "カエル"],
+        [/^toad\b/i, "ヒキガエル"],
+        [/^green lizard\b/i, "トカゲ"],
+        [/^iguana\b/i, "イグアナ"],
+        [/^Komodo dragon\b/i, "コモドオオトカゲ"],
+        [/^American alligator\b/i, "アリゲーター"],
+        [/^crocodile\b/i, "ワニ"],
+        [/^tortoise\b/i, "リクガメ"],
+        [/^terrapin\b/i, "カメ"]
+      ];
+
+      function loadScript(source) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = source;
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = () => {
+            script.remove();
+            reject(new Error("AIモデルのライブラリを読み込めませんでした。インターネット接続を確認してください。"));
+          };
+          document.head.append(script);
+        });
+      }
+
+      function loadAnimalModel() {
+        if (!modelPromise) {
+          const libraryLoad = window.mobilenet
+            ? Promise.resolve()
+            : (window.tf
+              ? Promise.resolve()
+              : loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"))
+              .then(() => window.mobilenet
+                ? undefined
+                : loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"));
+          modelPromise = libraryLoad
+            .then(() => {
+              if (!window.mobilenet || typeof window.mobilenet.load !== "function") {
+                throw new Error("AIモデルを初期化できませんでした。時間をおいて再度お試しください。");
+              }
+              return window.mobilenet.load({ version: 2, alpha: 1.0 });
+            })
+            .catch((error) => {
+              modelPromise = null;
+              throw error;
+            });
+        }
+        return modelPromise;
+      }
+
+      function displayLabel(className) {
+        const translation = predictionLabels.find(([pattern]) => pattern.test(className));
+        return translation ? translation[1] : className;
+      }
+
+      async function classifyImage(image) {
+        const requestId = ++recognitionRequestId;
+        resultStatus.textContent = "AI認識中";
+        resultTitle.textContent = "画像を解析しています";
+        resultMessage.textContent = "初回はAIモデルの読み込みに時間がかかることがあります。";
+        try {
+          const model = await loadAnimalModel();
+          const predictions = await model.classify(image, 3);
+          if (requestId !== recognitionRequestId) return;
+          if (!predictions.length) {
+            throw new Error("画像から候補を取得できませんでした。別の写真をお試しください。");
+          }
+          const best = predictions[0];
+          resultStatus.textContent = "AIによる推定";
+          resultTitle.textContent = displayLabel(best.className);
+          resultMessage.textContent = `AIの候補: ${predictions
+            .map((item) => `${displayLabel(item.className)} (${Math.round(item.probability * 100)}%)`)
+            .join("、")}。推定が正しいとは限りません。`;
+        } catch (error) {
+          if (requestId !== recognitionRequestId) return;
+          resultStatus.textContent = "認識できません";
+          resultTitle.textContent = "AI認識に失敗しました";
+          resultMessage.textContent = error instanceof Error
+            ? error.message
+            : "AIモデルを利用できません。インターネット接続を確認して、もう一度お試しください。";
+        }
+      }
 
       const animalDetails = {
         elephant: {
@@ -762,6 +899,13 @@
       function showSelectedImage(url) {
         clearSelectedImage();
         selectedImageUrl = url;
+        recognitionRequestId += 1;
+        preview.onload = () => classifyImage(preview);
+        preview.onerror = () => {
+          resultStatus.textContent = "画像エラー";
+          resultTitle.textContent = "画像を表示できません";
+          resultMessage.textContent = "別の画像ファイルを選択してください。";
+        };
         preview.src = url;
         preview.hidden = false;
         video.hidden = true;
@@ -770,9 +914,9 @@
         resultImage.src = url;
         resultImage.classList.add("visible");
         cameraStatus.textContent = "写真を表示中";
-        resultStatus.textContent = "認識機能は未接続";
-        resultTitle.textContent = "写真を表示しました";
-        resultMessage.textContent = "画像はこの画面に表示しているだけです。動物の自動判定はまだ行っていません。";
+        resultStatus.textContent = "AI認識待機中";
+        resultTitle.textContent = "AIが画像を解析します";
+        resultMessage.textContent = "画像はブラウザー内で処理され、サーバーへ送信されません。";
       }
 
       async function startCamera() {
@@ -781,6 +925,7 @@
           return;
         }
         try {
+          recognitionRequestId += 1;
           clearSelectedImage();
           resultImage.classList.remove("visible");
           cameraStream = await navigator.mediaDevices.getUserMedia({
