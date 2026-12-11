@@ -347,7 +347,8 @@
     .button-stop { border-color: #f1d7c8; background: #fff8f3; color: #965126; }
     .home-links {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 560px);
+      justify-content: center;
       gap: 16px;
       padding-bottom: 70px;
     }
@@ -585,7 +586,6 @@
       <nav aria-label="メインメニュー">
         <a href="index.html" aria-current="page">ホーム</a>
         <a href="camera.html">カメラ認識</a>
-        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
       </nav>
     </div>
   </header>
@@ -601,7 +601,6 @@
         </p>
         <div class="hero-actions">
           <a class="button button-primary" href="camera.html">カメラ認識を試す <span aria-hidden="true">→</span></a>
-          <a class="button button-secondary" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagramを見る ↗</a>
         </div>
         <p class="hero-note">試作ページです。動物の自動判定機能はまだ接続されていません。</p>
       </div>
@@ -621,14 +620,6 @@
         <h2>カメラ認識</h2>
         <p>カメラや写真を使って、動物案内の試作機能を確認できます。</p>
         <span class="button button-primary">カメラ認識へ <span aria-hidden="true">→</span></span>
-      </div>
-    </a>
-    <a class="card home-link-card" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
-      <span class="home-link-icon" aria-hidden="true">◎</span>
-      <div>
-        <h2>Instagram</h2>
-        <p>Instagramを開きます。公式アカウントのリンクは確認後に設定できます。</p>
-        <span class="button button-secondary">Instagramを見る ↗</span>
       </div>
     </a>
   </main>
