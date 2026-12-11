@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7ef">
   <meta name="description" content="福岡市動物園の多言語動物案内を目指す検証用ページです。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232f684d%22/><text x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2238%22 fill=%22white%22>葉</text></svg>">
   <title>どうぶつ発見 | 福岡市動物園 案内デモ</title>
   <style>
     :root {
@@ -407,10 +408,38 @@
       border-radius: 17px;
       background: rgba(255, 254, 250, .76);
       text-align: center;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
     }
+    .candidate:hover { transform: translateY(-3px); border-color: #aabda2; background: white; }
+    .candidate:focus-visible { outline: 3px solid #e99254; outline-offset: 3px; }
+    .candidate.is-active { border-color: var(--green); background: #edf4e8; box-shadow: 0 8px 22px rgba(47, 104, 77, .09); }
     .candidate span { font-size: 30px; }
     .candidate strong { font-size: 12px; }
     .candidate-note { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
+    .candidate-detail {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-top: 14px;
+      padding: 16px;
+    }
+    .candidate-detail[hidden] { display: none; }
+    .candidate-detail-icon {
+      display: grid;
+      width: 82px;
+      height: 82px;
+      place-items: center;
+      border-radius: 18px;
+      background: #edf4e8;
+      font-size: 42px;
+    }
+    .candidate-detail h3 { margin: 0 0 5px; font-size: 16px; }
+    .candidate-detail p { margin: 0; color: var(--muted); font-size: 12px; }
+    .candidate-detail small { display: block; margin-top: 7px; color: #8a6348; font-size: 10px; }
 
     .how-section { margin-top: 62px; }
     .steps {
@@ -632,12 +661,20 @@
         </div>
       </div>
       <div class="candidate-grid">
-        <div class="candidate"><span aria-hidden="true">🐘</span><strong>アジアゾウ</strong></div>
-        <div class="candidate"><span aria-hidden="true">🦁</span><strong>ライオン</strong></div>
-        <div class="candidate"><span aria-hidden="true">🐅</span><strong>スマトラトラ</strong></div>
-        <div class="candidate"><span aria-hidden="true">🐻</span><strong>マレーグマ</strong></div>
-        <div class="candidate"><span aria-hidden="true">🦧</span><strong>オランウータン</strong></div>
+        <button class="candidate" type="button" data-animal="elephant" aria-pressed="false"><span aria-hidden="true">🐘</span><strong>アジアゾウ</strong></button>
+        <button class="candidate" type="button" data-animal="lion" aria-pressed="false"><span aria-hidden="true">🦁</span><strong>ライオン</strong></button>
+        <button class="candidate" type="button" data-animal="tiger" aria-pressed="false"><span aria-hidden="true">🐅</span><strong>スマトラトラ</strong></button>
+        <button class="candidate" type="button" data-animal="bear" aria-pressed="false"><span aria-hidden="true">🐻</span><strong>マレーグマ</strong></button>
+        <button class="candidate" type="button" data-animal="orangutan" aria-pressed="false"><span aria-hidden="true">🦧</span><strong>オランウータン</strong></button>
       </div>
+      <article class="card candidate-detail" id="candidateDetail" hidden>
+        <div class="candidate-detail-icon" id="candidateDetailIcon" aria-hidden="true">🐘</div>
+        <div>
+          <h3 id="candidateDetailTitle">アジアゾウ</h3>
+          <p id="candidateDetailText"></p>
+          <small>検証用の候補案内です。園内の現行展示場所とは異なる場合があります。</small>
+        </div>
+      </article>
       <p class="candidate-note">掲載候補は今後、園の公式情報と担当者の確認後に確定します。</p>
     </section>
 
@@ -721,9 +758,42 @@
       const resultMessage = document.getElementById("resultMessage");
       const resultStatus = document.getElementById("resultStatus");
       const toast = document.getElementById("toast");
+      const candidateButtons = [...document.querySelectorAll(".candidate")];
+      const candidateDetail = document.getElementById("candidateDetail");
+      const candidateDetailIcon = document.getElementById("candidateDetailIcon");
+      const candidateDetailTitle = document.getElementById("candidateDetailTitle");
+      const candidateDetailText = document.getElementById("candidateDetailText");
       let cameraStream = null;
       let selectedImageUrl = null;
       let toastTimer = null;
+
+      const animalDetails = {
+        elephant: {
+          icon: "🐘",
+          title: "アジアゾウ",
+          text: "四肢が太く耳が小さく、鼻を使って餌や水を操作します。アジアゾウはゾウ科の動物です。"
+        },
+        lion: {
+          icon: "🦁",
+          title: "ライオン",
+          text: "短い体毛と力強い四肢が特徴です。オスはたてがみを持つ個体が多く、ねこ科の動物です。"
+        },
+        tiger: {
+          icon: "🐅",
+          title: "スマトラトラ",
+          text: "縞模様のないトラはいないと言われるほど、個体ごとに模様が異なります。ねこ科の動物です。"
+        },
+        bear: {
+          icon: "🐻",
+          title: "マレーグマ",
+          text: "胸に明るい模様を持つ小型のクマです。木登りを得意とし、果実などを食べることがあります。"
+        },
+        orangutan: {
+          icon: "🦧",
+          title: "オランウータン",
+          text: "長い腕と赤褐色の体毛が特徴です。主に樹上で生活し、手で物をつかむことに適しています。"
+        }
+      };
 
       function showToast(message) {
         toast.textContent = message;
@@ -839,9 +909,30 @@
           photoInput.value = "";
           return;
         }
+        if (file.size > 15 * 1024 * 1024) {
+          showToast("画像は15MB以下のファイルを選択してください。");
+          photoInput.value = "";
+          return;
+        }
         stopCamera();
         showSelectedImage(URL.createObjectURL(file));
         photoInput.value = "";
+      });
+      candidateButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          candidateButtons.forEach((item) => {
+            item.classList.remove("is-active");
+            item.setAttribute("aria-pressed", "false");
+          });
+          button.classList.add("is-active");
+          button.setAttribute("aria-pressed", "true");
+          const detail = animalDetails[button.dataset.animal];
+          candidateDetailIcon.textContent = detail.icon;
+          candidateDetailTitle.textContent = detail.title;
+          candidateDetailText.textContent = detail.text;
+          candidateDetail.hidden = false;
+          candidateDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
       });
       document.addEventListener("visibilitychange", () => {
         if (document.hidden && cameraStream) stopCamera();
