@@ -398,6 +398,37 @@
     }
     .probability-track span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
     .probability-value { color: var(--green-dark); font-weight: 800; text-align: right; }
+    .animal-info {
+      width: 100%;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      text-align: left;
+    }
+    .animal-info[hidden] { display: none; }
+    .animal-info h4 { margin: 0 0 5px; font-size: 13px; }
+    .animal-info p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .animal-info-list { display: grid; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+    .animal-info-list a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 750;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .jaza-label {
+      display: inline-block;
+      margin-top: 9px;
+      padding: 4px 7px;
+      border-radius: 99px;
+      background: #edf4e8;
+      color: var(--green-dark);
+      font-size: 10px;
+      font-weight: 800;
+    }
     .result-image {
       display: none;
       width: 100%;
@@ -646,6 +677,12 @@
             <strong id="resultTitle">写真を用意してください</strong>
             <p id="resultMessage">写真を選ぶと、AIが画像内のものを推定します。</p>
             <ul class="probability-list" id="probabilityList" aria-label="AI推定確率" hidden></ul>
+            <div class="animal-info" id="animalInfo" hidden>
+              <h4 id="animalInfoTitle"></h4>
+              <p id="animalInfoDescription"></p>
+              <ul class="animal-info-list" id="animalInfoLinks"></ul>
+              <a class="jaza-label" id="jazaLink" target="_blank" rel="noopener noreferrer" hidden>JAZA公式サイトで確認 ↗</a>
+            </div>
           </div>
           <img class="result-image" id="resultImage" alt="確認用の写真">
           <div class="result-warning">
@@ -654,32 +691,6 @@
           </div>
         </aside>
       </div>
-    </section>
-
-    <section class="candidates" aria-labelledby="candidates-title">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker">検証する動物の候補</p>
-          <h2 id="candidates-title">まずは、この5種類から</h2>
-          <p>動物の候補です。園での現在の展示状況は確認前のため、認識対象として確定していません。</p>
-        </div>
-      </div>
-      <div class="candidate-grid">
-        <button class="candidate" type="button" data-animal="elephant" aria-pressed="false"><span aria-hidden="true">🐘</span><strong>アジアゾウ</strong></button>
-        <button class="candidate" type="button" data-animal="lion" aria-pressed="false"><span aria-hidden="true">🦁</span><strong>ライオン</strong></button>
-        <button class="candidate" type="button" data-animal="tiger" aria-pressed="false"><span aria-hidden="true">🐅</span><strong>スマトラトラ</strong></button>
-        <button class="candidate" type="button" data-animal="bear" aria-pressed="false"><span aria-hidden="true">🐻</span><strong>マレーグマ</strong></button>
-        <button class="candidate" type="button" data-animal="orangutan" aria-pressed="false"><span aria-hidden="true">🦧</span><strong>オランウータン</strong></button>
-      </div>
-      <article class="card candidate-detail" id="candidateDetail" hidden>
-        <div class="candidate-detail-icon" id="candidateDetailIcon" aria-hidden="true">🐘</div>
-        <div>
-          <h3 id="candidateDetailTitle">アジアゾウ</h3>
-          <p id="candidateDetailText"></p>
-          <small>検証用の候補案内です。園内の現行展示場所とは異なる場合があります。</small>
-        </div>
-      </article>
-      <p class="candidate-note">掲載候補は今後、園の公式情報と担当者の確認後に確定します。</p>
     </section>
 
     <section class="faq-section" id="faq" aria-labelledby="faq-title">
@@ -704,7 +715,7 @@
         </details>
         <details>
           <summary>候補の動物は福岡市動物園で展示されていますか？</summary>
-          <p>現在の展示状況は確認中です。園の公式情報を確認し、担当者の承認を得てから認識対象を確定します。</p>
+          <p>JAZA公式サイトの動物園種に関する情報を参考先として表示していますが、福岡市動物園での飼育状況や園内展示場所をそのまま確認できるわけではありません。最新情報は園の公式案内で確認してください。</p>
         </details>
       </div>
     </section>
@@ -735,12 +746,12 @@
       const resultMessage = document.getElementById("resultMessage");
       const resultStatus = document.getElementById("resultStatus");
       const probabilityList = document.getElementById("probabilityList");
+      const animalInfo = document.getElementById("animalInfo");
+      const animalInfoTitle = document.getElementById("animalInfoTitle");
+      const animalInfoDescription = document.getElementById("animalInfoDescription");
+      const animalInfoLinks = document.getElementById("animalInfoLinks");
+      const jazaLink = document.getElementById("jazaLink");
       const toast = document.getElementById("toast");
-      const candidateButtons = [...document.querySelectorAll(".candidate")];
-      const candidateDetail = document.getElementById("candidateDetail");
-      const candidateDetailIcon = document.getElementById("candidateDetailIcon");
-      const candidateDetailTitle = document.getElementById("candidateDetailTitle");
-      const candidateDetailText = document.getElementById("candidateDetailText");
       let cameraStream = null;
       let selectedImageUrl = null;
       let toastTimer = null;
@@ -812,6 +823,88 @@
         [/^terrapin\b/i, "カメ"]
       ];
 
+      const animalEnrichment = {
+        "アフリカゾウ": {
+          description: "ゾウ科アフリカゾウ属の大型哺乳類。耳が大きく、背中は中央がややくぼむのが特徴です。",
+          links: [
+            ["アフリカゾウ", "アフリカゾウ"],
+            ["キタアフリカゾウ", "アフリカゾウ#亜種"],
+            ["ミナミアフリカゾウ", "アフリカゾウ#亜種"],
+            ["近縁種・アジアゾウ", "アジアゾウ"]
+          ]
+        },
+        "ゾウ": {
+          description: "ゾウ科の大型哺乳類。アフリカゾウとアジアゾウは近縁ですが、耳・背中・牙などで区別できます。",
+          links: [
+            ["ゾウ", "ゾウ"],
+            ["アジアゾウ", "アジアゾウ"],
+            ["アフリカゾウ", "アフリカゾウ"],
+            ["マルミミゾウ", "マルミミゾウ"]
+          ]
+        },
+        "ライオン": {
+          description: "ネコ科ライオン属の肉食哺乳類。主にアフリカとインドのごく一部に分布します。",
+          links: [
+            ["ライオン", "ライオン"],
+            ["バーバリライオン", "バーバリライオン"],
+            ["ケープライオン", "ケープライオン"],
+            ["近縁種・トラ", "トラ"]
+          ]
+        },
+        "トラ": {
+          description: "ネコ科トラ属の大型肉食獣。地理的な集団ごとに体格や模様が異なります。",
+          links: [
+            ["トラ", "トラ"],
+            ["スマトラトラ", "スマトラトラ"],
+            ["ベンガルトラ", "ベンガルトラ"],
+            ["近縁種・ライオン", "ライオン"]
+          ]
+        },
+        "クマ": {
+          description: "クマ科の哺乳類。種類によって食性や体格が異なり、肉食寄りの種と植物食寄りの種があります。",
+          links: [
+            ["クマ", "クマ"],
+            ["ヒグマ", "ヒグマ"],
+            ["ツキノワグマ", "ツキノワグマ"],
+            ["近縁種・マレーグマ", "マレーグマ"]
+          ]
+        },
+        "マレーグマ": {
+          description: "クマ科の小型のクマ。胸部に明瞭な淡色模様を持ち、熱帯林の樹上で生活します。",
+          links: [
+            ["マレーグマ", "マレーグマ"],
+            ["クマ科の近縁種", "クマ"],
+            ["ツキノワグマ", "ツキノワグマ"]
+          ]
+        },
+        "オランウータン": {
+          description: "大型類人猿の一種。長い腕と赤褐色の体毛を持ち、主に樹上で生活します。",
+          links: [
+            ["オランウータン", "オランウータン"],
+            ["ボルネオオランウータン", "ボルネオオランウータン"],
+            ["スマトラオランウータン", "スマトラオランウータン"],
+            ["近縁種・チンパンジー", "チンパンジー"]
+          ]
+        },
+        "ジャイアントパンダ": {
+          description: "クマ科ジャイアントパンダ属の哺乳類。竹を主に食べ、黒と白の体毛が特徴です。",
+          links: [
+            ["ジャイアントパンダ", "ジャイアントパンダ"],
+            ["レッサーパンダ", "レッサーパンダ"],
+            ["近縁種・クマ", "クマ"]
+          ]
+        }
+      };
+
+      const jazaAnimalNames = new Set([
+        "アフリカゾウ", "ゾウ", "ライオン", "トラ", "スマトラトラ", "マレーグマ",
+        "ジャイアントパンダ", "オランウータン", "チンパンジー", "ゴリラ", "シマウマ",
+        "キリン", "カバ", "サイ", "ラクダ", "ラマ", "シカ", "ウサギ", "リス",
+        "キツネ", "オオカミ", "ヒョウ", "ユキヒョウ", "チーター", "ジャガー",
+        "ペンギン", "フラミンゴ", "クジャク", "ニワトリ", "カエル", "トカゲ",
+        "イグアナ", "コモドオオトカゲ", "ワニ", "アリゲーター", "リクガメ", "カメ"
+      ]);
+
       function loadScript(source) {
         return new Promise((resolve, reject) => {
           const script = document.createElement("script");
@@ -880,6 +973,31 @@
         probabilityList.hidden = false;
       }
 
+      function renderAnimalInfo(label) {
+        const info = animalEnrichment[label];
+        animalInfoLinks.replaceChildren();
+        if (!info) {
+          animalInfo.hidden = true;
+          jazaLink.hidden = true;
+          return;
+        }
+        animalInfoTitle.textContent = `${label}の説明`;
+        animalInfoDescription.textContent = info.description;
+        info.links.forEach(([name, wikipediaTitle]) => {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = `https://ja.wikipedia.org/wiki/${encodeURIComponent(wikipediaTitle)}`;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = `${name} — Wikipedia ↗`;
+          item.append(link);
+          animalInfoLinks.append(item);
+        });
+        animalInfo.hidden = false;
+        jazaLink.href = "https://www.jaza.jp/";
+        jazaLink.hidden = !jazaAnimalNames.has(label);
+      }
+
       async function classifyImage(image, realtime = false) {
         const requestId = ++recognitionRequestId;
         if (!realtime) {
@@ -898,11 +1016,13 @@
           }
           const best = predictions[0];
           resultStatus.textContent = "AIによる推定";
-          resultTitle.textContent = displayLabel(best.className);
+          const topLabel = displayLabel(best.className);
+          resultTitle.textContent = topLabel;
           resultMessage.textContent = realtime
             ? "リアルタイム推定中"
             : "この画像の推定確率です。推定が正しいとは限りません。";
           renderProbabilityList(predictions);
+          renderAnimalInfo(topLabel);
         } catch (error) {
           if (requestId !== recognitionRequestId) return;
           resultStatus.textContent = "認識できません";
@@ -911,6 +1031,7 @@
             ? error.message
             : "AIモデルを利用できません。インターネット接続を確認して、もう一度お試しください。";
           probabilityList.hidden = true;
+          animalInfo.hidden = true;
         } finally {
           isClassifying = false;
         }
@@ -930,40 +1051,13 @@
         resultTitle.textContent = "カメラを解析します";
         resultMessage.textContent = "約1秒ごとに推定を更新します";
         probabilityList.hidden = true;
+        animalInfo.hidden = true;
         realtimeTimer = window.setInterval(() => {
           if (document.hidden || isClassifying || !cameraStream) return;
           if (!video.videoWidth || !video.videoHeight) return;
           classifyImage(video, true);
         }, 1000);
       }
-
-      const animalDetails = {
-        elephant: {
-          icon: "🐘",
-          title: "アジアゾウ",
-          text: "四肢が太く耳が小さく、鼻を使って餌や水を操作します。アジアゾウはゾウ科の動物です。"
-        },
-        lion: {
-          icon: "🦁",
-          title: "ライオン",
-          text: "短い体毛と力強い四肢が特徴です。オスはたてがみを持つ個体が多く、ねこ科の動物です。"
-        },
-        tiger: {
-          icon: "🐅",
-          title: "スマトラトラ",
-          text: "縞模様のないトラはいないと言われるほど、個体ごとに模様が異なります。ねこ科の動物です。"
-        },
-        bear: {
-          icon: "🐻",
-          title: "マレーグマ",
-          text: "胸に明るい模様を持つ小型のクマです。木登りを得意とし、果実などを食べることがあります。"
-        },
-        orangutan: {
-          icon: "🦧",
-          title: "オランウータン",
-          text: "長い腕と赤褐色の体毛が特徴です。主に樹上で生活し、手で物をつかむことに適しています。"
-        }
-      };
 
       function showToast(message) {
         toast.textContent = message;
@@ -985,6 +1079,7 @@
         recognitionRequestId += 1;
         stopRealtimeRecognition();
         probabilityList.hidden = true;
+        animalInfo.hidden = true;
         preview.onload = () => classifyImage(preview);
         preview.onerror = () => {
           resultStatus.textContent = "画像エラー";
@@ -1099,22 +1194,6 @@
         stopCamera();
         showSelectedImage(URL.createObjectURL(file));
         photoInput.value = "";
-      });
-      candidateButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-          candidateButtons.forEach((item) => {
-            item.classList.remove("is-active");
-            item.setAttribute("aria-pressed", "false");
-          });
-          button.classList.add("is-active");
-          button.setAttribute("aria-pressed", "true");
-          const detail = animalDetails[button.dataset.animal];
-          candidateDetailIcon.textContent = detail.icon;
-          candidateDetailTitle.textContent = detail.title;
-          candidateDetailText.textContent = detail.text;
-          candidateDetail.hidden = false;
-          candidateDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
       });
       document.addEventListener("visibilitychange", () => {
         if (document.hidden && cameraStream) stopCamera();
