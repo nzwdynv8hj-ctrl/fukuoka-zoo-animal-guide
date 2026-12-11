@@ -345,6 +345,26 @@
     .button-dark:hover { background: #334d40; }
     .button-soft { border-color: var(--line); background: white; color: var(--ink); }
     .button-stop { border-color: #f1d7c8; background: #fff8f3; color: #965126; }
+    .home-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding-bottom: 70px;
+    }
+    .home-link-card {
+      display: flex;
+      min-height: 180px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 24px;
+      text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .home-link-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .home-link-card h2 { margin: 0; font-size: 21px; }
+    .home-link-card p { margin: 7px 0 15px; color: var(--muted); font-size: 13px; }
+    .home-link-icon { font-size: 28px; }
     .camera-controls .button:disabled { cursor: not-allowed; opacity: .45; transform: none; }
     .privacy-note { margin: 10px 2px 0; color: #748077; font-size: 11px; }
 
@@ -541,19 +561,13 @@
     }
     @media (max-width: 520px) {
       .wrap { width: min(100% - 28px, 1120px); }
-      .topbar-inner { min-height: 62px; }
-      nav { gap: 13px; }
+      .topbar-inner { min-height: 62px; flex-wrap: wrap; padding-block: 9px; }
+      nav { width: 100%; justify-content: space-between; gap: 8px; }
       nav a { font-size: 11px; }
-      nav a:last-child { display: none; }
       .brand-mark { width: 34px; height: 34px; }
       .hero { padding-top: 43px; }
       .hero-copy { font-size: 14px; }
-      .hero-art { min-height: 220px; }
-      .art-circle { width: 205px; }
-      .camera-frame { min-height: 250px; }
-      .camera-controls .button { flex: 1 1 42%; }
-      .candidate-grid { grid-template-columns: repeat(2, 1fr); }
-      .steps { grid-template-columns: 1fr; }
+      .home-links { grid-template-columns: 1fr; padding-bottom: 45px; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -564,14 +578,14 @@
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="#" aria-label="どうぶつ発見 ホーム">
+      <a class="brand" href="index.html" aria-label="どうぶつ発見 ホーム">
         <span class="brand-mark" aria-hidden="true">葉</span>
         <span>どうぶつ発見<small>福岡市動物園 案内デモ</small></span>
       </a>
-      <nav aria-label="ページ内メニュー">
-        <a href="#find">動物を探す</a>
-        <a href="#how">使い方</a>
-        <a href="#faq">よくある質問</a>
+      <nav aria-label="メインメニュー">
+        <a href="index.html" aria-current="page">ホーム</a>
+        <a href="camera.html">カメラ認識</a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
       </nav>
     </div>
   </header>
@@ -586,8 +600,8 @@
           まずはカメラを試してみましょう。
         </p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#find">カメラを試す <span aria-hidden="true">→</span></a>
-          <a class="button button-secondary" href="#how">使い方を見る</a>
+          <a class="button button-primary" href="camera.html">カメラ認識を試す <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagramを見る ↗</a>
         </div>
         <p class="hero-note">試作ページです。動物の自動判定機能はまだ接続されていません。</p>
       </div>
@@ -600,345 +614,32 @@
     </div>
   </section>
 
-  <main class="wrap">
-    <section id="find" aria-labelledby="find-title">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker">ANIMAL FINDER</p>
-          <h2 id="find-title">動物を見つける</h2>
-          <p>カメラを起動するか、撮影済みの写真を選んでください。</p>
-        </div>
+  <main class="wrap home-links" aria-label="コンテンツ">
+    <a class="card home-link-card" href="camera.html">
+      <span class="home-link-icon" aria-hidden="true">📷</span>
+      <div>
+        <h2>カメラ認識</h2>
+        <p>カメラや写真を使って、動物案内の試作機能を確認できます。</p>
+        <span class="button button-primary">カメラ認識へ <span aria-hidden="true">→</span></span>
       </div>
-
-      <div class="scanner-layout">
-        <div class="card scanner-card">
-          <div class="camera-frame" id="cameraFrame">
-            <video id="cameraVideo" autoplay playsinline muted hidden aria-label="カメラ映像"></video>
-            <img id="photoPreview" alt="選択した写真のプレビュー" hidden>
-            <div class="camera-empty" id="cameraEmpty">
-              <span class="camera-icon" aria-hidden="true">◎</span>
-              <strong>カメラ映像がここに表示されます</strong>
-              <p>カメラを使うには、ブラウザーの許可が必要です。</p>
-            </div>
-            <div class="camera-badge"><span class="live-dot"></span><span id="cameraStatus">カメラ未起動</span></div>
-            <div class="scan-frame" id="scanFrame" hidden aria-hidden="true"></div>
-          </div>
-          <div class="camera-controls">
-            <button class="button button-dark" id="startCamera" type="button">◎ カメラを起動</button>
-            <button class="button button-primary" id="capturePhoto" type="button" disabled>写真を確認</button>
-            <button class="button button-soft" id="choosePhoto" type="button">写真を選ぶ</button>
-            <button class="button button-stop" id="stopCamera" type="button" disabled>カメラを停止</button>
-            <input class="visually-hidden" id="photoInput" type="file" accept="image/*" aria-label="端末から写真を選択">
-          </div>
-          <p class="privacy-note">この試作版は写真をサーバーへ送信・保存しません。選んだ画像はこの画面内だけに表示されます。</p>
-        </div>
-
-        <aside class="card result-card" aria-live="polite">
-          <div class="result-top">
-            <h3>動物案内</h3>
-            <span class="status-pill" id="resultStatus">認識機能は未接続</span>
-          </div>
-          <div class="result-placeholder">
-            <span class="result-animal" aria-hidden="true">🦓</span>
-            <strong id="resultTitle">写真を用意してください</strong>
-            <p id="resultMessage">写真を選ぶと、この画面にプレビューを表示します。動物の自動判定は次の開発工程で追加します。</p>
-          </div>
-          <img class="result-image" id="resultImage" alt="確認用の写真">
-          <div class="result-warning">
-            <strong>このページについて</strong>
-            画像を表示するところまでの試作です。動物名を自動で判定したり、展示情報を検索したりする機能はまだありません。
-          </div>
-        </aside>
+    </a>
+    <a class="card home-link-card" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+      <span class="home-link-icon" aria-hidden="true">◎</span>
+      <div>
+        <h2>Instagram</h2>
+        <p>Instagramを開きます。公式アカウントのリンクは確認後に設定できます。</p>
+        <span class="button button-secondary">Instagramを見る ↗</span>
       </div>
-    </section>
-
-    <section class="candidates" aria-labelledby="candidates-title">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker">検証する動物の候補</p>
-          <h2 id="candidates-title">まずは、この5種類から</h2>
-          <p>動物の候補です。園での現在の展示状況は確認前のため、認識対象として確定していません。</p>
-        </div>
-      </div>
-      <div class="candidate-grid">
-        <button class="candidate" type="button" data-animal="elephant" aria-pressed="false"><span aria-hidden="true">🐘</span><strong>アジアゾウ</strong></button>
-        <button class="candidate" type="button" data-animal="lion" aria-pressed="false"><span aria-hidden="true">🦁</span><strong>ライオン</strong></button>
-        <button class="candidate" type="button" data-animal="tiger" aria-pressed="false"><span aria-hidden="true">🐅</span><strong>スマトラトラ</strong></button>
-        <button class="candidate" type="button" data-animal="bear" aria-pressed="false"><span aria-hidden="true">🐻</span><strong>マレーグマ</strong></button>
-        <button class="candidate" type="button" data-animal="orangutan" aria-pressed="false"><span aria-hidden="true">🦧</span><strong>オランウータン</strong></button>
-      </div>
-      <article class="card candidate-detail" id="candidateDetail" hidden>
-        <div class="candidate-detail-icon" id="candidateDetailIcon" aria-hidden="true">🐘</div>
-        <div>
-          <h3 id="candidateDetailTitle">アジアゾウ</h3>
-          <p id="candidateDetailText"></p>
-          <small>検証用の候補案内です。園内の現行展示場所とは異なる場合があります。</small>
-        </div>
-      </article>
-      <p class="candidate-note">掲載候補は今後、園の公式情報と担当者の確認後に確定します。</p>
-    </section>
-
-    <section class="how-section" id="how" aria-labelledby="how-title">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker">HOW TO USE</p>
-          <h2 id="how-title">使い方</h2>
-          <p>この試作ページでは、カメラや写真の表示までをお試しいただけます。</p>
-        </div>
-      </div>
-      <div class="steps">
-        <article class="card step">
-          <span class="step-number">01</span>
-          <h3>カメラを起動</h3>
-          <p>「カメラを起動」を押し、ブラウザーにカメラの使用を許可します。許可しない場合は写真を選べます。</p>
-        </article>
-        <article class="card step">
-          <span class="step-number">02</span>
-          <h3>動物を画面に映す</h3>
-          <p>動物が見えるようにカメラを向けます。「写真を確認」を押すと、現在の映像を画面内に表示します。</p>
-        </article>
-        <article class="card step">
-          <span class="step-number">03</span>
-          <h3>認識機能はこれから追加</h3>
-          <p>現段階では動物名の自動判定は行いません。今後、確認済みの動物情報と認識機能を接続します。</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="faq-section" id="faq" aria-labelledby="faq-title">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker">HELP</p>
-          <h2 id="faq-title">よくある質問</h2>
-        </div>
-      </div>
-      <div class="faq-list">
-        <details>
-          <summary>カメラが起動しないときは？</summary>
-          <p>このページを開いたブラウザーのカメラ使用許可を確認してください。カメラを使えない場合は「写真を選ぶ」から端末内の画像を選べます。カメラ機能はHTTPS接続、または端末内での試験環境で動作します。</p>
-        </details>
-        <details>
-          <summary>写真やカメラ映像は保存されますか？</summary>
-          <p>この試作ページは写真をサーバーへ送信せず、保存もしません。選択した写真はページを開いている間だけ端末のブラウザー内に表示されます。</p>
-        </details>
-        <details>
-          <summary>動物の名前を判定できますか？</summary>
-          <p>まだ自動判定機能はありません。動物認識サービスと確認済み動物一覧表を接続した後に、この案内を更新します。</p>
-        </details>
-        <details>
-          <summary>候補の動物は福岡市動物園で展示されていますか？</summary>
-          <p>現在の展示状況は確認中です。園の公式情報を確認し、担当者の承認を得てから認識対象を確定します。</p>
-        </details>
-      </div>
-    </section>
+    </a>
   </main>
 
   <footer class="footer">
     <div class="wrap footer-inner">
       <strong>どうぶつ発見 — 福岡市動物園 案内デモ</strong>
-      <span>検証用ページ・動物認識機能は未接続</span>
+      <span>福岡市動物園 案内デモ</span>
     </div>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    (() => {
-      const video = document.getElementById("cameraVideo");
-      const preview = document.getElementById("photoPreview");
-      const emptyState = document.getElementById("cameraEmpty");
-      const scanFrame = document.getElementById("scanFrame");
-      const cameraStatus = document.getElementById("cameraStatus");
-      const startButton = document.getElementById("startCamera");
-      const captureButton = document.getElementById("capturePhoto");
-      const stopButton = document.getElementById("stopCamera");
-      const chooseButton = document.getElementById("choosePhoto");
-      const photoInput = document.getElementById("photoInput");
-      const resultImage = document.getElementById("resultImage");
-      const resultTitle = document.getElementById("resultTitle");
-      const resultMessage = document.getElementById("resultMessage");
-      const resultStatus = document.getElementById("resultStatus");
-      const toast = document.getElementById("toast");
-      const candidateButtons = [...document.querySelectorAll(".candidate")];
-      const candidateDetail = document.getElementById("candidateDetail");
-      const candidateDetailIcon = document.getElementById("candidateDetailIcon");
-      const candidateDetailTitle = document.getElementById("candidateDetailTitle");
-      const candidateDetailText = document.getElementById("candidateDetailText");
-      let cameraStream = null;
-      let selectedImageUrl = null;
-      let toastTimer = null;
-
-      const animalDetails = {
-        elephant: {
-          icon: "🐘",
-          title: "アジアゾウ",
-          text: "四肢が太く耳が小さく、鼻を使って餌や水を操作します。アジアゾウはゾウ科の動物です。"
-        },
-        lion: {
-          icon: "🦁",
-          title: "ライオン",
-          text: "短い体毛と力強い四肢が特徴です。オスはたてがみを持つ個体が多く、ねこ科の動物です。"
-        },
-        tiger: {
-          icon: "🐅",
-          title: "スマトラトラ",
-          text: "縞模様のないトラはいないと言われるほど、個体ごとに模様が異なります。ねこ科の動物です。"
-        },
-        bear: {
-          icon: "🐻",
-          title: "マレーグマ",
-          text: "胸に明るい模様を持つ小型のクマです。木登りを得意とし、果実などを食べることがあります。"
-        },
-        orangutan: {
-          icon: "🦧",
-          title: "オランウータン",
-          text: "長い腕と赤褐色の体毛が特徴です。主に樹上で生活し、手で物をつかむことに適しています。"
-        }
-      };
-
-      function showToast(message) {
-        toast.textContent = message;
-        toast.classList.add("visible");
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 4200);
-      }
-
-      function clearSelectedImage() {
-        if (selectedImageUrl) {
-          URL.revokeObjectURL(selectedImageUrl);
-          selectedImageUrl = null;
-        }
-      }
-
-      function showSelectedImage(url) {
-        clearSelectedImage();
-        selectedImageUrl = url;
-        preview.src = url;
-        preview.hidden = false;
-        video.hidden = true;
-        emptyState.hidden = true;
-        scanFrame.hidden = true;
-        resultImage.src = url;
-        resultImage.classList.add("visible");
-        cameraStatus.textContent = "写真を表示中";
-        resultStatus.textContent = "認識機能は未接続";
-        resultTitle.textContent = "写真を表示しました";
-        resultMessage.textContent = "画像はこの画面に表示しているだけです。動物の自動判定はまだ行っていません。";
-      }
-
-      async function startCamera() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast("この環境ではカメラを利用できません。HTTPSで開くか、写真を選んでください。");
-          return;
-        }
-        try {
-          clearSelectedImage();
-          resultImage.classList.remove("visible");
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            audio: false,
-            video: { facingMode: { ideal: "environment" } }
-          });
-          video.srcObject = cameraStream;
-          video.hidden = false;
-          preview.hidden = true;
-          emptyState.hidden = true;
-          scanFrame.hidden = false;
-          cameraStatus.textContent = "カメラ起動中";
-          startButton.disabled = true;
-          captureButton.disabled = false;
-          stopButton.disabled = false;
-        } catch (error) {
-          const message = error && error.name === "NotAllowedError"
-            ? "カメラの使用が許可されませんでした。ブラウザーの設定を確認するか、写真を選んでください。"
-            : "カメラを起動できませんでした。ほかのアプリが使用中でないか確認するか、写真を選んでください。";
-          showToast(message);
-        }
-      }
-
-      function stopCamera() {
-        if (cameraStream) {
-          cameraStream.getTracks().forEach((track) => track.stop());
-          cameraStream = null;
-        }
-        video.srcObject = null;
-        video.hidden = true;
-        scanFrame.hidden = true;
-        startButton.disabled = false;
-        captureButton.disabled = true;
-        stopButton.disabled = true;
-        if (!preview.hidden) {
-          cameraStatus.textContent = "写真を表示中";
-        } else {
-          emptyState.hidden = false;
-          cameraStatus.textContent = "カメラ未起動";
-        }
-      }
-
-      function capturePhoto() {
-        if (!cameraStream || !video.videoWidth || !video.videoHeight) {
-          showToast("カメラ映像を準備できません。少し待ってからもう一度お試しください。");
-          return;
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const context = canvas.getContext("2d");
-        if (!context) {
-          showToast("写真を表示できませんでした。");
-          return;
-        }
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob((blob) => {
-          if (!blob) {
-            showToast("写真を作成できませんでした。");
-            return;
-          }
-          stopCamera();
-          showSelectedImage(URL.createObjectURL(blob));
-        }, "image/jpeg", .88);
-      }
-
-      startButton.addEventListener("click", startCamera);
-      captureButton.addEventListener("click", capturePhoto);
-      stopButton.addEventListener("click", stopCamera);
-      chooseButton.addEventListener("click", () => photoInput.click());
-      photoInput.addEventListener("change", () => {
-        const file = photoInput.files && photoInput.files[0];
-        if (!file) return;
-        if (!file.type.startsWith("image/")) {
-          showToast("画像ファイルを選択してください。");
-          photoInput.value = "";
-          return;
-        }
-        if (file.size > 15 * 1024 * 1024) {
-          showToast("画像は15MB以下のファイルを選択してください。");
-          photoInput.value = "";
-          return;
-        }
-        stopCamera();
-        showSelectedImage(URL.createObjectURL(file));
-        photoInput.value = "";
-      });
-      candidateButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-          candidateButtons.forEach((item) => {
-            item.classList.remove("is-active");
-            item.setAttribute("aria-pressed", "false");
-          });
-          button.classList.add("is-active");
-          button.setAttribute("aria-pressed", "true");
-          const detail = animalDetails[button.dataset.animal];
-          candidateDetailIcon.textContent = detail.icon;
-          candidateDetailTitle.textContent = detail.title;
-          candidateDetailText.textContent = detail.text;
-          candidateDetail.hidden = false;
-          candidateDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-      });
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden && cameraStream) stopCamera();
-      });
-      window.addEventListener("pagehide", stopCamera);
-    })();
-  </script>
 </body>
 </html>
