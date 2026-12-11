@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7ef">
+  <meta name="description" content="あおば丘動物園デモの飼育員への質問フォームです。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232f684d%22/><text x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2238%22 fill=%22white%22>葉</text></svg>">
+  <title>飼育員に質問 | どうぶつ発見</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20352d;
+      --muted: #64736a;
+      --green: #2f684d;
+      --green-dark: #214e39;
+      --cream: #f5f7ef;
+      --paper: #fffefa;
+      --line: #e2e8dc;
+      --red: #7d302b;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--cream); line-height: 1.65; }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #e99254; outline-offset: 2px; }
+    .wrap { width: min(940px, calc(100% - 32px)); margin-inline: auto; }
+    .topbar { position: sticky; z-index: 2; top: 0; border-bottom: 1px solid var(--line); background: rgba(245,247,239,.95); backdrop-filter: blur(14px); }
+    .topbar-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 14px; background: var(--green); color: white; }
+    .brand small { display: block; color: var(--muted); font-size: 10px; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    nav a { color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: none; }
+    nav a[aria-current="page"] { color: var(--green); }
+    main { padding-block: 42px 76px; }
+    .kicker { margin: 0 0 8px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 44px); line-height: 1.2; }
+    h2 { margin: 0; font-size: 22px; }
+    .intro { color: var(--muted); }
+    .card { margin-top: 20px; padding: clamp(17px, 4vw, 26px); border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
+    .strong-note { border: 2px solid #be7771; background: #fff8f6; color: #512622; }
+    .strong-note h2 { color: var(--red); }
+    .strong-note p { margin: 10px 0 0; font-size: 13px; }
+    .strong-note ul { margin: 8px 0 0; padding-left: 1.3em; font-size: 13px; }
+    .form-grid { display: grid; gap: 15px; }
+    label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 750; }
+    input, select, textarea { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #cbd6c8; border-radius: 10px; background: white; color: var(--ink); }
+    textarea { min-height: 140px; resize: vertical; }
+    .help, .muted { color: var(--muted); font-size: 12px; }
+    .consent { display: flex; align-items: start; gap: 9px; font-size: 12px; font-weight: 500; }
+    .consent input { width: 18px; min-height: 18px; flex: 0 0 auto; margin: 2px 0 0; }
+    .button { min-height: 46px; padding: 9px 17px; border: 0; border-radius: 12px; background: var(--green); color: white; cursor: pointer; font-weight: 750; }
+    .button:hover { background: var(--green-dark); }
+    .button:disabled { opacity: .5; cursor: not-allowed; }
+    .button-secondary { border: 1px solid var(--line); background: white; color: var(--ink); }
+    .button-secondary:hover { background: #f3f5ef; }
+    .status { min-height: 1.5em; margin: 10px 0 0; color: var(--green-dark); font-size: 13px; }
+    .status.error { color: var(--red); }
+    .answer-list { display: grid; gap: 12px; margin-top: 16px; }
+    .answer-item { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .answer-item h3 { margin: 0 0 8px; font-size: 15px; }
+    .answer-item p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+    .answer-item .muted { font-size: 11px; }
+    .staff-toggle { margin-top: 28px; }
+    .staff-panel[hidden], .staff-login[hidden], .staff-dashboard[hidden] { display: none; }
+    .staff-panel { margin-top: 12px; padding: 16px; border: 1px dashed #b9c9b5; border-radius: 14px; background: #f8faf5; }
+    .pending-list { display: grid; gap: 12px; margin-top: 14px; }
+    .pending-item { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .pending-item h3 { margin: 0 0 6px; font-size: 14px; }
+    .pending-item p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+    .pending-item textarea { min-height: 95px; margin: 8px 0; }
+    .honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    .footer { padding: 24px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 12px; }
+    @media (max-width: 620px) {
+      .topbar-inner { align-items: flex-start; flex-direction: column; padding-block: 10px; gap: 8px; }
+      nav { justify-content: space-between; width: 100%; gap: 7px; }
+      nav a { font-size: 11px; }
+      main { padding-top: 30px; }
+      .footer-inner { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">葉</span><span>どうぶつ発見<small>あおば丘動物園 デモ</small></span></a>
+      <nav aria-label="メインメニュー">
+        <a href="index.html">ホーム</a>
+        <a href="camera.html">AIカメラ</a>
+        <a href="encyclopedia.html">動物図鑑</a>
+        <a href="questions.html" aria-current="page">飼育員に質問</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="kicker">ASK A KEEPER</p>
+    <h1>飼育員に質問</h1>
+    <p class="intro">動物について知りたいことをお送りください。担当分野に詳しい飼育員を選べます。回答が公開された質問は、このページに掲載します。</p>
+
+    <section class="card strong-note" aria-labelledby="conduct-title">
+      <h2 id="conduct-title">投稿前に必ずお読みください</h2>
+      <p><strong>この窓口は動物に関する質問専用です。飼育員や他のお客様、特定の個人・団体への誹謗中傷、差別的・威圧的な表現、脅迫、性的・暴力的な内容、広告・宣伝、無関係な投稿は禁止します。</strong></p>
+      <ul>
+        <li>禁止内容や不適切と判断した投稿は、回答・公開せず非公開または削除します。繰り返しの投稿は受付を制限する場合があります。</li>
+        <li>投稿は飼育員が確認してから回答・公開します。送信しても回答を約束するものではありません。</li>
+        <li>名前、住所、電話番号、メールアドレス、学校名、SNSアカウントなど、本人や他人が特定できる情報は絶対に書かないでください。</li>
+        <li>公開された質問と回答は、他のお客様にも表示されます。個人情報や個別の相談は送らないでください。</li>
+        <li>このページは架空の動物園のデモです。実際の飼育員から回答が届くものではありません。</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="ask-title">
+      <h2 id="ask-title">質問を送る</h2>
+      <p class="muted">連絡先や氏名は入力しません。質問と選んだ担当候補のみを保存します。</p>
+      <form class="form-grid" id="questionForm">
+        <div>
+          <label for="animalName">関連する動物（任意）</label>
+          <select id="animalName"><option value="">動物を選択しない</option></select>
+        </div>
+        <div>
+          <label for="keeperId">回答を希望する担当候補</label>
+          <select id="keeperId" required><option value="">担当候補を読み込み中…</option></select>
+          <p class="help">担当候補の氏名・分野は、このデモ用の架空設定です。</p>
+        </div>
+        <div>
+          <label for="questionText">質問内容（3〜1000文字）</label>
+          <textarea id="questionText" minlength="3" maxlength="1000" required placeholder="動物について知りたいことを書いてください。"></textarea>
+        </div>
+        <label class="consent"><input id="publicConsent" type="checkbox" required><span>不適切な内容は公開されないこと、採用された質問と回答は誰でも閲覧できることを理解しました。個人情報は記入していません。</span></label>
+        <div class="honeypot" aria-hidden="true"><label for="website">ウェブサイト</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="button" id="submitQuestion" type="submit">質問を送信</button>
+      </form>
+      <p class="status" id="questionStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="answers-title">
+      <h2 id="answers-title">飼育員からの回答</h2>
+      <p class="muted">確認・回答が完了し、公開された質問のみ表示します。</p>
+      <div class="answer-list" id="answerList" aria-live="polite"></div>
+      <p class="status" id="answerStatus" role="status"></p>
+    </section>
+
+    <button class="button button-secondary staff-toggle" id="staffToggle" type="button" aria-expanded="false" aria-controls="staffPanel">飼育員ログイン</button>
+    <section class="staff-panel" id="staffPanel" hidden aria-label="飼育員専用">
+      <form class="form-grid staff-login" id="staffLogin">
+        <p><strong>飼育員専用</strong> — 登録済みの担当アカウントでログインしてください。</p>
+        <div><label for="staffEmail">登録メールアドレス</label><input id="staffEmail" type="email" autocomplete="username" required></div>
+        <div><label for="staffPassword">パスワード</label><input id="staffPassword" type="password" autocomplete="current-password" required></div>
+        <button class="button" type="submit">ログイン</button>
+        <p class="status" id="staffLoginStatus" role="status" aria-live="polite"></p>
+      </form>
+      <div class="staff-dashboard" id="staffDashboard" hidden>
+        <p><strong id="staffWelcome"></strong> — 担当質問への返信</p>
+        <button class="button button-secondary" id="staffSignOut" type="button">ログアウト</button>
+        <p class="status" id="staffStatus" role="status" aria-live="polite"></p>
+        <div class="pending-list" id="pendingList"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><strong>どうぶつ発見 — あおば丘動物園 案内デモ</strong><span>質問・回答は公開前に飼育員が確認します</span></div></footer>
+  <script src="supabase-config.js"></script>
+  <script type="module" src="questions.js"></script>
+</body>
+</html>
