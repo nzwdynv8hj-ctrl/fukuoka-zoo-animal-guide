@@ -5,669 +5,582 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f9ed">
 <meta name="description" content="あおば丘動物園の多言語動物案内デモです。">
-
 <title>どうぶつ発見 | あおば丘動物園</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
-
 <style>
-:root {
-  --green: #2f684d;
-  --green-dark: #214e39;
-  --ink: #20352d;
-  --cream: #f4f9ed;
-  --paper: #fffefa;
-  --line: #dce7d5;
-  --muted: #43594c;
-  --font-main: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  font-family: var(--font-main);
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  padding-bottom: calc(115px + env(safe-area-inset-bottom));
-  background: var(--cream);
-  color: var(--ink);
-  font-family: var(--font-main);
-  font-weight: 600;
-  line-height: 2;
-  overflow-wrap: anywhere;
-}
-
-button,
-input,
-select,
-textarea,
-summary,
-a {
-  font-family: inherit;
-}
-
-a {
-  color: inherit;
-}
-
-a:focus-visible,
-button:focus-visible,
-select:focus-visible {
-  outline: 3px solid #bd5b19;
-  outline-offset: 3px;
-}
-
-.wrap {
-  width: min(1080px, calc(100% - 28px));
-  margin-inline: auto;
-}
-
-ruby {
-  ruby-position: over;
-}
-
-rt {
-  font-size: .5em;
-  color: #596c60;
-}
-
-html:lang(zh-CN) {
-  --font-main: "Noto Sans SC", "Microsoft YaHei", sans-serif;
-}
-
-html:lang(ko) {
-  --font-main: "Noto Sans KR", "Malgun Gothic", sans-serif;
-}
-
-html:lang(th) {
-  --font-main: "Noto Sans Thai", Tahoma, sans-serif;
-}
-
-html:lang(th) body {
-  line-height: 2.2;
-}
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: rgba(244, 249, 237, .97);
-  border-bottom: 1px solid var(--line);
-}
-
-.top-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-height: 76px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  text-decoration: none;
-  font-weight: 900;
-  line-height: 1.5;
-}
-
-.brand small {
-  display: block;
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.brand-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  background: var(--green);
-  color: white;
-  border-radius: 15px;
-  font-size: 23px;
-}
-
-.lang-wrap {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 900;
-}
-
-.lang-wrap select {
-  max-width: 145px;
-  min-height: 48px;
-  border: 2px solid #a4c49b;
-  border-radius: 14px;
-  background: white;
-  padding: 6px;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.crumb {
-  padding: 14px 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.crumb strong {
-  background: #dcebbd;
-  border-radius: 30px;
-  padding: 6px 13px;
-}
-
-.hero {
-  padding: 40px 0 50px;
-  background: radial-gradient(
-    ellipse at 80% 20%,
-    #dcebbd,
-    transparent 55%
-  );
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
-  align-items: center;
-  gap: 25px;
-}
-
-h1 {
-  font-size: clamp(30px, 4.6vw, 58px);
-  line-height: 1.7;
-  margin: 10px 0;
-  color: var(--green);
-  font-weight: 900;
-}
-
-h2 {
-  font-size: clamp(23px, 3vw, 34px);
-  line-height: 1.8;
-  font-weight: 900;
-}
-
-h3 {
-  font-size: 20px;
-  line-height: 1.8;
-  font-weight: 900;
-}
-
-.hero p {
-  max-width: 580px;
-}
-
-.pill {
-  display: inline-block;
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  padding: 5px 14px;
-  font-size: 13px;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 25px 0;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-height: 52px;
-  border-radius: 17px;
-  padding: 10px 18px;
-  text-decoration: none;
-  font-weight: 900;
-  border: 2px solid #b9d5a9;
-  background: white;
-  line-height: 1.8;
-}
-
-.btn.primary {
-  background: var(--green);
-  border-color: var(--green);
-  color: white;
-}
-
-.btn:hover {
-  filter: brightness(.96);
-}
-
-.warning,
-.notice {
-  background: #fff7e7;
-  border: 1px solid #e9d9b8;
-  border-radius: 17px;
-  padding: 15px;
-  font-size: 13px;
-  color: #604a27;
-}
-
-.warning strong {
-  display: block;
-}
-
-.animals-art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 300px;
-}
-
-.art-circle {
-  width: min(285px, 72vw);
-  aspect-ratio: 1;
-  background: linear-gradient(135deg, #dcebbd, #fff0cc);
-  border: 5px solid white;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 90px;
-  box-shadow: 0 15px 40px #20352d18;
-}
-
-.art-small {
-  position: absolute;
-  font-size: 57px;
-  background: white;
-  border-radius: 50%;
-  width: 85px;
-  height: 85px;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 6px 18px #20352d18;
-}
-
-.a1 { top: 5%; right: 8%; }
-.a2 { bottom: 4%; right: 5%; }
-.a3 { bottom: 10%; left: 4%; }
-.a4 { top: 8%; left: 5%; }
-
-main {
-  padding: 25px 0 60px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.card {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: 24px;
-  min-width: 0;
-  box-shadow: 0 8px 25px #20352d0a;
-}
-
-.card .icon {
-  font-size: 42px;
-}
-
-.card p {
-  color: var(--muted);
-}
-
-.card .btn {
-  width: 100%;
-}
-
-.animal-panel {
-  margin-top: 45px;
-}
-
-.animal-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  gap: 18px;
-}
-
-.animal-photo {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 16px;
-  background: #e8f1e1;
-  display: block;
-}
-
-.animal-emoji {
-  display: grid;
-  place-items: center;
-  min-height: 180px;
-  background: #e8f1e1;
-  border-radius: 16px;
-  font-size: 75px;
-}
-
-.credit {
-  font-size: 12px;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.zoo-list {
-  padding-left: 20px;
-}
-
-.zoo-list li {
-  margin: 4px 0;
-}
-
-.footer {
-  background: #eaf3e2;
-  padding: 28px 0;
-  color: var(--muted);
-  border-top: 1px solid var(--line);
-}
-
-.bottom-nav {
-  position: fixed;
-  z-index: 30;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: rgba(255, 254, 250, .98);
-  border-top: 1px solid var(--line);
-  padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
-  box-shadow: 0 -5px 25px #20352d16;
-}
-
-.bottom-inner {
-  max-width: 760px;
-  margin: auto;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.bottom-inner a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-height: 66px;
-  border-radius: 16px;
-  padding: 5px 3px;
-  font-weight: 900;
-  font-size: 12px;
-  line-height: 1.5;
-  text-decoration: none;
-  min-width: 0;
-}
-
-.bottom-inner a[aria-current="page"] {
-  background: var(--green);
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.bottom-inner a[aria-current="page"] rt {
-  color: white;
-}
-
-.nav-emoji {
-  font-size: 22px;
-}
-
-.scanner-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.22fr) minmax(275px, .78fr);
-  gap: 20px;
-}
-
-.scanner-card {
-  overflow: hidden;
-  padding: 16px;
-}
-
-.camera-frame {
-  position: relative;
-  display: grid;
-  min-height: 310px;
-  overflow: hidden;
-  place-items: center;
-  border-radius: 15px;
-  background: linear-gradient(145deg, #273c32, #15231d);
-  color: white;
-}
-
-.camera-frame video,
-.camera-frame img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  object-fit: cover;
-}
-
-.camera-frame video[hidden],
-.camera-frame img[hidden],
-.camera-empty[hidden] {
-  display: none;
-}
-
-.camera-empty {
-  text-align: center;
-  padding: 24px;
-}
-
-.camera-icon {
-  font-size: 27px;
-}
-
-.camera-badge {
-  position: absolute;
-  top: 13px;
-  left: 13px;
-  background: #14281e99;
-  color: white;
-  padding: 6px 10px;
-  border-radius: 99px;
-}
-
-.live-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #d4ef83;
-}
-
-.scan-frame {
-  position: absolute;
-  width: min(48%, 210px);
-  aspect-ratio: 1;
-  border: 2px solid white;
-  border-radius: 26px;
-  pointer-events: none;
-}
-
-.scan-frame::before,
-.scan-frame::after {
-  content: "";
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  border: 3px solid #d4ef83;
-}
-
-.scan-frame::before {
-  top: -2px;
-  left: -2px;
-  border-right: 0;
-  border-bottom: 0;
-}
-
-.scan-frame::after {
-  bottom: -2px;
-  right: -2px;
-  border-left: 0;
-  border-top: 0;
-}
-
-.camera-controls {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-  padding: 14px 2px;
-}
-
-.camera-controls .btn {
-  min-height: 48px;
-}
-
-.button-dark {
-  background: var(--ink);
-  color: white;
-}
-
-.button-soft {
-  background: white;
-}
-
-.button-stop {
-  background: #fff8f3;
-  color: #965126;
-}
-
-.privacy-note {
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.result-card {
-  display: flex;
-  flex-direction: column;
-  padding: 22px;
-}
-
-.result-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.status-pill {
-  border-radius: 99px;
-  padding: 5px 9px;
-  background: #f2f1e9;
-}
-
-.result-placeholder {
-  display: grid;
-  place-items: center;
-  min-height: 180px;
-  text-align: center;
-}
-
-.result-animal {
-  font-size: 53px;
-}
-
-.result-image {
-  display: none;
-  width: 100%;
-  max-height: 180px;
-  object-fit: cover;
-}
-
-.result-image.visible {
-  display: block;
-}
-
-.result-warning {
-  background: #f3f6ed;
-  padding: 12px;
-  border-radius: 12px;
-}
-
-.faq-section {
-  margin-top: 62px;
-}
-
-.faq-list {
-  display: grid;
-  gap: 9px;
-}
-
-details {
-  padding: 0 18px;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  background: white;
-}
-
-summary {
-  padding: 16px;
-  cursor: pointer;
-  font-weight: 800;
-}
-
-details p {
-  color: var(--muted);
-}
-
-.toast {
-  position: fixed;
-  right: 18px;
-  bottom: 125px;
-  background: var(--ink);
-  color: white;
-  padding: 13px;
-  border-radius: 13px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.toast.visible {
-  opacity: 1;
-}
-
-@media (max-width: 780px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
+:root{
+  --green:#2f684d; --green-dark:#214e39; --ink:#20352d; --cream:#f4f9ed;
+  --paper:#fffefa; --line:#dce7d5; --muted:#43594c;
+  --font-main:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-family:var(--font-main);scroll-behavior:smooth}
+body{
+  margin:0; padding-bottom:calc(115px + env(safe-area-inset-bottom));
+  background:var(--cream); color:var(--ink); font-family:var(--font-main);
+  font-weight:600; line-height:2; overflow-wrap:anywhere;
+}
+button,input,select,textarea,summary,a{font-family:inherit}
+a{color:inherit}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #bd5b19;outline-offset:3px}
+.wrap{width:min(1080px,calc(100% - 28px));margin-inline:auto}
+ruby{ruby-position:over}
+rt{font-size:.5em;color:#596c60}
+html:not(:lang(ja)) rt{display:none}
+html:lang(zh-CN){--font-main:"Noto Sans SC","Microsoft YaHei",sans-serif}
+html:lang(ko){--font-main:"Noto Sans KR","Malgun Gothic",sans-serif}
+html:lang(th){--font-main:"Noto Sans Thai",Tahoma,sans-serif}
+html:lang(th) body{line-height:2.2}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,249,237,.97);border-bottom:1px solid var(--line)}
+.top-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:76px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;font-weight:900;line-height:1.5}
+.brand small{display:block;font-size:11px;color:var(--muted)}
+.brand-icon{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;background:var(--green);color:#fff;border-radius:15px;font-size:23px}
+.lang-wrap{display:flex;align-items:center;gap:7px;font-weight:900}
+.lang-wrap select{max-width:145px;min-height:48px;border:2px solid #a4c49b;border-radius:14px;background:#fff;padding:6px;color:var(--ink);cursor:pointer;font-weight:700}
+.crumb{padding:14px 0;font-size:13px;color:var(--muted)}
+.crumb strong{background:#dcebbd;border-radius:30px;padding:6px 13px}
+.hero{padding:40px 0 50px;background:radial-gradient(ellipse at 80% 20%,#dcebbd,transparent 55%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:25px}
+h1{font-size:clamp(30px,4.6vw,58px);line-height:1.7;margin:10px 0;color:var(--green);font-weight:900}
+h2{font-size:clamp(23px,3vw,34px);line-height:1.8;font-weight:900}
+h3{font-size:20px;line-height:1.8;font-weight:900;margin:10px 0 4px}
+.hero p{max-width:580px}
+.pill{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:30px;padding:5px 14px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:25px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:52px;border-radius:17px;padding:10px 18px;text-decoration:none;font-weight:900;border:2px solid #b9d5a9;background:#fff;line-height:1.8}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn:hover{filter:brightness(.96)}
+.warning{background:#fff7e7;border:1px solid #e9d9b8;border-radius:17px;padding:15px;font-size:13px;color:#604a27}
+.warning strong{display:block}
+.animals-art{position:relative;display:grid;place-items:center;min-height:300px}
+.art-circle{width:min(285px,72vw);aspect-ratio:1;background:linear-gradient(135deg,#dcebbd,#fff0cc);border:5px solid #fff;border-radius:50%;display:grid;place-items:center;font-size:90px;box-shadow:0 15px 40px #20352d18}
+.art-small{position:absolute;font-size:57px;background:#fff;border-radius:50%;width:85px;height:85px;display:grid;place-items:center;box-shadow:0 6px 18px #20352d18}
+.a1{top:5%;right:8%}.a2{bottom:4%;right:5%}.a3{bottom:10%;left:4%}.a4{top:8%;left:5%}
+main{padding:25px 0 60px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:24px;min-width:0;box-shadow:0 8px 25px #20352d0a}
+.card .icon{font-size:42px}
+.card p{color:var(--muted)}
+.card .btn{width:100%}
+.animal-panel{margin-top:45px}
+.animal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}
+.animal-photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#e8f1e1;display:block}
+.animal-emoji{display:none;place-items:center;min-height:180px;background:#e8f1e1;border-radius:16px;font-size:75px}
+.credit{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.area{font-size:13px;color:var(--green-dark);font-weight:800}
+.zoo-box{margin-top:12px;background:#f3f8ec;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px}
+.zoo-box a{font-weight:900;color:var(--green-dark)}
+.footer{background:#eaf3e2;padding:28px 0;color:var(--muted);border-top:1px solid var(--line)}
+.bottom-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;background:rgba(255,254,250,.98);border-top:1px solid var(--line);padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -5px 25px #20352d16}
+.bottom-inner{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.bottom-inner a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:66px;border-radius:16px;padding:5px 3px;font-weight:900;font-size:12px;line-height:1.5;text-decoration:none;min-width:0}
+.bottom-inner a[aria-current="page"]{background:var(--green);color:#fff;text-decoration:underline;text-underline-offset:3px}
+.bottom-inner a[aria-current="page"] rt{color:#fff}
+.nav-emoji{font-size:22px}
+@media (max-width:760px){
+  .hero-grid{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .animals-art{min-height:240px}
+  .brand small{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-icon" aria-hidden="true">🐾</span>
+      <span><span data-i18n="brand_name">どうぶつ<ruby>発見<rt>はっけん</rt></ruby></span>
+      <small data-i18n="brand_sub">あおば<ruby>丘動物園<rt>おかどうぶつえん</rt></ruby> デモ</small></span>
+    </a>
+    <div class="lang-wrap">
+      <label for="languageSelect" data-i18n="lang_label"><ruby>言語<rt>げんご</rt></ruby></label>
+      <select id="languageSelect" aria-label="言語を選ぶ">
+        <option value="ja">日本語</option>
+        <option value="en">English</option>
+        <option value="zh-CN">中文（简体）</option>
+        <option value="ko">한국어</option>
+        <option value="th">ไทย</option>
+        <option value="vi">Tiếng Việt</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<div class="wrap crumb" aria-label="breadcrumb">
+  <span data-i18n="crumb_home">ホーム</span> &gt; <strong data-i18n="crumb_here">いまここ</strong>
+</div>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="pill" data-i18n="hero_badge">あおば<ruby>丘動物園<rt>おかどうぶつえん</rt></ruby> デモ</span>
+      <h1 data-i18n="hero_title"><ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、もっと<ruby>知<rt>し</rt></ruby>ろう！</h1>
+      <p data-i18n="hero_text">カメラを<ruby>向<rt>む</rt></ruby>けるだけで、<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>や<ruby>特徴<rt>とくちょう</rt></ruby>、<ruby>見<rt>み</rt></ruby>どころがわかります。<ruby>子<rt>こ</rt></ruby>どもも<ruby>大人<rt>おとな</rt></ruby>も、<ruby>動物園<rt>どうぶつえん</rt></ruby>をもっと<ruby>楽<rt>たの</rt></ruby>しめます。</p>
+      <div class="actions">
+        <a class="btn primary" href="camera.html" data-i18n="btn_camera">AIカメラで<ruby>探<rt>さが</rt></ruby>す</a>
+        <a class="btn" href="encyclopedia.html" data-i18n="btn_encyclopedia"><ruby>動物図鑑<rt>どうぶつずかん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る</a>
+      </div>
+      <div class="warning">
+        <strong data-i18n="warning_title">AIカメラについて</strong>
+        <span data-i18n="warning_text">AIの<ruby>推定結果<rt>すいていけっか</rt></ruby>は<ruby>参考情報<rt>さんこうじょうほう</rt></ruby>です。<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>を<ruby>誤認<rt>ごにん</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>があります。</span>
+      </div>
+    </div>
+    <div class="animals-art" aria-hidden="true">
+      <div class="art-circle">🦒</div>
+      <div class="art-small a1">🦉</div>
+      <div class="art-small a2">🐢</div>
+      <div class="art-small a3">🦩</div>
+      <div class="art-small a4">🐒</div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <div class="icon" aria-hidden="true">📷</div>
+      <h2 data-i18n="card1_title">AIカメラ</h2>
+      <p data-i18n="card1_text"><ruby>写真<rt>しゃしん</rt></ruby>を<ruby>撮<rt>と</rt></ruby>ると、<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>候補<rt>こうほ</rt></ruby>と<ruby>展示<rt>てんじ</rt></ruby>エリアがわかります。</p>
+      <a class="btn primary" href="camera.html" data-i18n="card1_btn">カメラを<ruby>開<rt>ひら</rt></ruby>く</a>
+    </section>
+    <section class="card">
+      <div class="icon" aria-hidden="true">📖</div>
+      <h2 data-i18n="card2_title"><ruby>動物図鑑<rt>どうぶつずかん</rt></ruby></h2>
+      <p data-i18n="card2_text">この<ruby>園<rt>えん</rt></ruby>にいる<ruby>動物<rt>どうぶつ</rt></ruby>を、エリアごとに<ruby>探<rt>さが</rt></ruby>せます。</p>
+      <a class="btn" href="encyclopedia.html" data-i18n="card2_btn"><ruby>図鑑<rt>ずかん</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>く</a>
+    </section>
+    <section class="card">
+      <div class="icon" aria-hidden="true">💬</div>
+      <h2 data-i18n="card3_title"><ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby></h2>
+      <p data-i18n="card3_text">よくある<ruby>質問<rt>しつもん</rt></ruby>への<ruby>答<rt>こた</rt></ruby>えと、<ruby>飼育員<rt>しいくいん</rt></ruby>への<ruby>質問<rt>しつもん</rt></ruby>の<ruby>送<rt>おく</rt></ruby>り<ruby>方<rt>かた</rt></ruby>を<ruby>案内<rt>あんない</rt></ruby>します。</p>
+      <a class="btn" href="questions.html" data-i18n="card3_btn"><ruby>質問<rt>しつもん</rt></ruby>ページへ</a>
+    </section>
+  </div>
+
+  <section class="animal-panel">
+    <h2 data-i18n="animals_title">この<ruby>園<rt>えん</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>たち</h2>
+    <p data-i18n="animals_text">あおば<ruby>丘動物園<rt>おかどうぶつえん</rt></ruby>で<ruby>会<rt>あ</rt></ruby>える<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>例<rt>れい</rt></ruby>です。</p>
+    <div class="animal-grid">
+      <article class="card">
+        <img class="animal-photo" src="images/red-panda.jpg" alt="レッサーパンダ" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+        <div class="animal-emoji" aria-hidden="true">🦊</div>
+        <p class="credit" data-i18n="credit_unset"><ruby>写真<rt>しゃしん</rt></ruby>: <ruby>未設定<rt>みせってい</rt></ruby>（<ruby>設定後<rt>せっていご</rt></ruby>にクレジットを<ruby>表示<rt>ひょうじ</rt></ruby>）</p>
+        <h3 data-i18n="animal1_name">レッサーパンダ</h3>
+        <p class="area" data-i18n="animal1_area"><ruby>展示<rt>てんじ</rt></ruby>エリア: アジアの<ruby>森<rt>もり</rt></ruby>と<ruby>湿地<rt>しっち</rt></ruby></p>
+        <p data-i18n="animal1_text"><ruby>木登<rt>きのぼ</rt></ruby>りが<ruby>得意<rt>とくい</rt></ruby>で、<ruby>長<rt>なが</rt></ruby>いしっぽが<ruby>目印<rt>めじるし</rt></ruby>です。</p>
+        <div class="zoo-box">
+          <strong data-i18n="zoos_title">この<ruby>動物<rt>どうぶつ</rt></ruby>に<ruby>会<rt>あ</rt></ruby>える<ruby>園館<rt>えんかん</rt></ruby></strong>
+          <p data-i18n="zoos_text"><ruby>飼育<rt>しいく</rt></ruby>している<ruby>園館<rt>えんかん</rt></ruby>は、JAZAの<ruby>公式<rt>こうしき</rt></ruby>ページで<ruby>確認<rt>かくにん</rt></ruby>できます。</p>
+          <a href="https://www.jaza.jp/animal/search" target="_blank" rel="noopener" data-i18n="zoos_link">JAZAで<ruby>調<rt>しら</rt></ruby>べる</a>
+          <p class="credit" data-i18n="zoos_source"><ruby>出典<rt>しゅってん</rt></ruby>: JAZA「<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>す」 / <ruby>確認日<rt>かくにんび</rt></ruby>: <ruby>未確認<rt>みかくにん</rt></ruby></p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="animal-photo" src="images/asian-elephant.jpg" alt="アジアゾウ" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+        <div class="animal-emoji" aria-hidden="true">🐘</div>
+        <p class="credit" data-i18n="credit_unset"><ruby>写真<rt>しゃしん</rt></ruby>: <ruby>未設定<rt>みせってい</rt></ruby>（<ruby>設定後<rt>せっていご</rt></ruby>にクレジットを<ruby>表示<rt>ひょうじ</rt></ruby>）</p>
+        <h3 data-i18n="animal2_name">アジアゾウ</h3>
+        <p class="area" data-i18n="animal2_area"><ruby>展示<rt>てんじ</rt></ruby>エリア: アジアの<ruby>森<rt>もり</rt></ruby>と<ruby>湿地<rt>しっち</rt></ruby></p>
+        <p data-i18n="animal2_text"><ruby>長<rt>なが</rt></ruby>い<ruby>鼻<rt>はな</rt></ruby>を<ruby>使<rt>つか</rt></ruby>って、<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>を<ruby>上手<rt>じょうず</rt></ruby>につかみます。</p>
+        <div class="zoo-box">
+          <strong data-i18n="zoos_title">この<ruby>動物<rt>どうぶつ</rt></ruby>に<ruby>会<rt>あ</rt></ruby>える<ruby>園館<rt>えんかん</rt></ruby></strong>
+          <p data-i18n="zoos_text"><ruby>飼育<rt>しいく</rt></ruby>している<ruby>園館<rt>えんかん</rt></ruby>は、JAZAの<ruby>公式<rt>こうしき</rt></ruby>ページで<ruby>確認<rt>かくにん</rt></ruby>できます。</p>
+          <a href="https://www.jaza.jp/animal/search" target="_blank" rel="noopener" data-i18n="zoos_link">JAZAで<ruby>調<rt>しら</rt></ruby>べる</a>
+          <p class="credit" data-i18n="zoos_source"><ruby>出典<rt>しゅってん</rt></ruby>: JAZA「<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>す」 / <ruby>確認日<rt>かくにんび</rt></ruby>: <ruby>未確認<rt>みかくにん</rt></ruby></p>
+        </div>
+      </article>
+      <article class="card">
+        <img class="animal-photo" src="images/western-lowland-gorilla.jpg" alt="ニシローランドゴリラ" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+        <div class="animal-emoji" aria-hidden="true">🦍</div>
+        <p class="credit" data-i18n="credit_unset"><ruby>写真<rt>しゃしん</rt></ruby>: <ruby>未設定<rt>みせってい</rt></ruby>（<ruby>設定後<rt>せっていご</rt></ruby>にクレジットを<ruby>表示<rt>ひょうじ</rt></ruby>）</p>
+        <h3 data-i18n="animal3_name">ニシローランドゴリラ</h3>
+        <p class="area" data-i18n="animal3_area"><ruby>展示<rt>てんじ</rt></ruby>エリア: アフリカ<ruby>草原<rt>そうげん</rt></ruby></p>
+        <p data-i18n="animal3_text"><ruby>力強<rt>ちからづよ</rt></ruby>い<ruby>体<rt>からだ</rt></ruby>と、<ruby>仲間<rt>なかま</rt></ruby>を<ruby>思<rt>おも</rt></ruby>いやる<ruby>行動<rt>こうどう</rt></ruby>が<ruby>見<rt>み</rt></ruby>どころです。</p>
+        <div class="zoo-box">
+          <strong data-i18n="zoos_title">この<ruby>動物<rt>どうぶつ</rt></ruby>に<ruby>会<rt>あ</rt></ruby>える<ruby>園館<rt>えんかん</rt></ruby></strong>
+          <p data-i18n="zoos_text"><ruby>飼育<rt>しいく</rt></ruby>している<ruby>園館<rt>えんかん</rt></ruby>は、JAZAの<ruby>公式<rt>こうしき</rt></ruby>ページで<ruby>確認<rt>かくにん</rt></ruby>できます。</p>
+          <a href="https://www.jaza.jp/animal/search" target="_blank" rel="noopener" data-i18n="zoos_link">JAZAで<ruby>調<rt>しら</rt></ruby>べる</a>
+          <p class="credit" data-i18n="zoos_source"><ruby>出典<rt>しゅってん</rt></ruby>: JAZA「<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>す」 / <ruby>確認日<rt>かくにんび</rt></ruby>: <ruby>未確認<rt>みかくにん</rt></ruby></p>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <strong data-i18n="footer_brand">あおば<ruby>丘動物園<rt>おかどうぶつえん</rt></ruby></strong>
+    <p data-i18n="footer_text">これはデモページです。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>開園情報<rt>かいえんじょうほう</rt></ruby>は<ruby>公式<rt>こうしき</rt></ruby>ページで<ruby>確認<rt>かくにん</rt></ruby>してください。</p>
+  </div>
+</footer>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="メインメニュー">
+  <div class="bottom-inner">
+    <a href="index.html" aria-current="page"><span class="nav-emoji" aria-hidden="true">🏠</span><span data-i18n="nav_home">ホーム</span></a>
+    <a href="camera.html"><span class="nav-emoji" aria-hidden="true">📷</span><span data-i18n="nav_camera">AIカメラ</span></a>
+    <a href="encyclopedia.html"><span class="nav-emoji" aria-hidden="true">📖</span><span data-i18n="nav_encyclopedia"><ruby>動物図鑑<rt>どうぶつずかん</rt></ruby></span></a>
+    <a href="questions.html"><span class="nav-emoji" aria-hidden="true">💬</span><span data-i18n="nav_questions"><ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby></span></a>
+  </div>
+</nav>
+
+<script>
+"use strict";
+const translations = {
+  "ja": {
+    page_title: "どうぶつ発見 | あおば丘動物園",
+    meta_description: "あおば丘動物園の多言語動物案内デモです。",
+    brand_name: "どうぶつ<ruby>発見<rt>はっけん</rt></ruby>",
+    brand_sub: "あおば<ruby>丘動物園<rt>おかどうぶつえん</rt></ruby> デモ",
+    lang_label: "<ruby>言語<rt>げんご</rt></ruby>",
+    lang_aria: "言語を選ぶ",
+    crumb_home: "ホーム",
+    crumb_here: "いまここ",
+    hero_badge: "あおば<ruby>丘動物園<rt>おかどうぶつえん</rt></ruby> デモ",
+    hero_title: "<ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、もっと<ruby>知<rt>し</rt></ruby>ろう！",
+    hero_text: "カメラを<ruby>向<rt>む</rt></ruby>けるだけで、<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>や<ruby>特徴<rt>とくちょう</rt></ruby>、<ruby>見<rt>み</rt></ruby>どころがわかります。<ruby>子<rt>こ</rt></ruby>どもも<ruby>大人<rt>おとな</rt></ruby>も、<ruby>動物園<rt>どうぶつえん</rt></ruby>をもっと<ruby>楽<rt>たの</rt></ruby>しめます。",
+    btn_camera: "AIカメラで<ruby>探<rt>さが</rt></ruby>す",
+    btn_encyclopedia: "<ruby>動物図鑑<rt>どうぶつずかん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る",
+    warning_title: "AIカメラについて",
+    warning_text: "AIの<ruby>推定結果<rt>すいていけっか</rt></ruby>は<ruby>参考情報<rt>さんこうじょうほう</rt></ruby>です。<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>を<ruby>誤認<rt>ごにん</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>があります。",
+    card1_title: "AIカメラ",
+    card1_text: "<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>撮<rt>と</rt></ruby>ると、<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>候補<rt>こうほ</rt></ruby>と<ruby>展示<rt>てんじ</rt></ruby>エリアがわかります。",
+    card1_btn: "カメラを<ruby>開<rt>ひら</rt></ruby>く",
+    card2_title: "<ruby>動物図鑑<rt>どうぶつずかん</rt></ruby>",
+    card2_text: "この<ruby>園<rt>えん</rt></ruby>にいる<ruby>動物<rt>どうぶつ</rt></ruby>を、エリアごとに<ruby>探<rt>さが</rt></ruby>せます。",
+    card2_btn: "<ruby>図鑑<rt>ずかん</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>く",
+    card3_title: "<ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>",
+    card3_text: "よくある<ruby>質問<rt>しつもん</rt></ruby>への<ruby>答<rt>こた</rt></ruby>えと、<ruby>飼育員<rt>しいくいん</rt></ruby>への<ruby>質問<rt>しつもん</rt></ruby>の<ruby>送<rt>おく</rt></ruby>り<ruby>方<rt>かた</rt></ruby>を<ruby>案内<rt>あんない</rt></ruby>します。",
+    card3_btn: "<ruby>質問<rt>しつもん</rt></ruby>ページへ",
+    animals_title: "この<ruby>園<rt>えん</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>たち",
+    animals_text: "あおば<ruby>丘動物園<rt>おかどうぶつえん</rt></ruby>で<ruby>会<rt>あ</rt></ruby>える<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>例<rt>れい</rt></ruby>です。",
+    animal1_name: "レッサーパンダ",
+    animal1_area: "<ruby>展示<rt>てんじ</rt></ruby>エリア: アジアの<ruby>森<rt>もり</rt></ruby>と<ruby>湿地<rt>しっち</rt></ruby>",
+    animal1_text: "<ruby>木登<rt>きのぼ</rt></ruby>りが<ruby>得意<rt>とくい</rt></ruby>で、<ruby>長<rt>なが</rt></ruby>いしっぽが<ruby>目印<rt>めじるし</rt></ruby>です。",
+    animal2_name: "アジアゾウ",
+    animal2_area: "<ruby>展示<rt>てんじ</rt></ruby>エリア: アジアの<ruby>森<rt>もり</rt></ruby>と<ruby>湿地<rt>しっち</rt></ruby>",
+    animal2_text: "<ruby>長<rt>なが</rt></ruby>い<ruby>鼻<rt>はな</rt></ruby>を<ruby>使<rt>つか</rt></ruby>って、<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>を<ruby>上手<rt>じょうず</rt></ruby>につかみます。",
+    animal3_name: "ニシローランドゴリラ",
+    animal3_area: "<ruby>展示<rt>てんじ</rt></ruby>エリア: アフリカ<ruby>草原<rt>そうげん</rt></ruby>",
+    animal3_text: "<ruby>力強<rt>ちからづよ</rt></ruby>い<ruby>体<rt>からだ</rt></ruby>と、<ruby>仲間<rt>なかま</rt></ruby>を<ruby>思<rt>おも</rt></ruby>いやる<ruby>行動<rt>こうどう</rt></ruby>が<ruby>見<rt>み</rt></ruby>どころです。",
+    credit_unset: "<ruby>写真<rt>しゃしん</rt></ruby>: <ruby>未設定<rt>みせってい</rt></ruby>（<ruby>設定後<rt>せっていご</rt></ruby>にクレジットを<ruby>表示<rt>ひょうじ</rt></ruby>）",
+    zoos_title: "この<ruby>動物<rt>どうぶつ</rt></ruby>に<ruby>会<rt>あ</rt></ruby>える<ruby>園館<rt>えんかん</rt></ruby>",
+    zoos_text: "<ruby>飼育<rt>しいく</rt></ruby>している<ruby>園館<rt>えんかん</rt></ruby>は、JAZAの<ruby>公式<rt>こうしき</rt></ruby>ページで<ruby>確認<rt>かくにん</rt></ruby>できます。",
+    zoos_link: "JAZAで<ruby>調<rt>しら</rt></ruby>べる",
+    zoos_source: "<ruby>出典<rt>しゅってん</rt></ruby>: JAZA「<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>す」 / <ruby>確認日<rt>かくにんび</rt></ruby>: <ruby>未確認<rt>みかくにん</rt></ruby>",
+    footer_brand: "あおば<ruby>丘動物園<rt>おかどうぶつえん</rt></ruby>",
+    footer_text: "これはデモページです。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>開園情報<rt>かいえんじょうほう</rt></ruby>は<ruby>公式<rt>こうしき</rt></ruby>ページで<ruby>確認<rt>かくにん</rt></ruby>してください。",
+    nav_home: "ホーム",
+    nav_camera: "AIカメラ",
+    nav_encyclopedia: "<ruby>動物図鑑<rt>どうぶつずかん</rt></ruby>",
+    nav_questions: "<ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>",
+    nav_aria: "メインメニュー"
+  },
+  "en": {
+    page_title: "Animal Discovery | Aoba Hill Zoo",
+    meta_description: "A multilingual animal guide demo for Aoba Hill Zoo.",
+    brand_name: "Animal Discovery",
+    brand_sub: "Aoba Hill Zoo Demo",
+    lang_label: "Language",
+    lang_aria: "Choose a language",
+    crumb_home: "Home",
+    crumb_here: "You are here",
+    hero_badge: "Aoba Hill Zoo Demo",
+    hero_title: "Get to know the animal right in front of you!",
+    hero_text: "Just point your camera to learn an animal's name, features, and what to look for. Kids and adults can enjoy the zoo even more.",
+    btn_camera: "Find with AI Camera",
+    btn_encyclopedia: "View the Animal Guide",
+    warning_title: "About the AI Camera",
+    warning_text: "AI results are for reference only. The AI may misidentify the species of an animal.",
+    card1_title: "AI Camera",
+    card1_text: "Take a photo to see likely animal candidates and their exhibit area.",
+    card1_btn: "Open the Camera",
+    card2_title: "Animal Guide",
+    card2_text: "Browse the animals at this zoo by area.",
+    card2_btn: "Open the Guide",
+    card3_title: "Ask a Keeper",
+    card3_text: "Find answers to common questions and learn how to send a question to a keeper.",
+    card3_btn: "Go to Questions",
+    animals_title: "Animals at This Zoo",
+    animals_text: "Here are some animals you can meet at Aoba Hill Zoo.",
+    animal1_name: "Red Panda",
+    animal1_area: "Exhibit area: Asian Forest and Wetlands",
+    animal1_text: "A great climber, recognizable by its long tail.",
+    animal2_name: "Asian Elephant",
+    animal2_area: "Exhibit area: Asian Forest and Wetlands",
+    animal2_text: "Uses its long trunk skillfully to pick up food.",
+    animal3_name: "Western Lowland Gorilla",
+    animal3_area: "Exhibit area: African Savanna",
+    animal3_text: "Look for its powerful body and caring behavior toward its group.",
+    credit_unset: "Photo: not set yet (credit will be shown once added)",
+    zoos_title: "Zoos Where You Can Meet This Animal",
+    zoos_text: "You can check which zoos and aquariums keep this animal on the official JAZA page.",
+    zoos_link: "Check on JAZA",
+    zoos_source: "Source: JAZA Animal Search / Last checked: not yet checked",
+    footer_brand: "Aoba Hill Zoo",
+    footer_text: "This is a demo page. Please check the official page for actual opening information.",
+    nav_home: "Home",
+    nav_camera: "AI Camera",
+    nav_encyclopedia: "Animal Guide",
+    nav_questions: "Ask a Keeper",
+    nav_aria: "Main menu"
+  },
+  "zh-CN": {
+    page_title: "动物发现 | 青叶丘动物园",
+    meta_description: "青叶丘动物园多语言动物导览演示。",
+    brand_name: "动物发现",
+    brand_sub: "青叶丘动物园演示",
+    lang_label: "语言",
+    lang_aria: "选择语言",
+    crumb_home: "首页",
+    crumb_here: "当前位置",
+    hero_badge: "青叶丘动物园演示",
+    hero_title: "更了解眼前的动物吧！",
+    hero_text: "只要把相机对准动物，就能了解它的名字、特点和看点。孩子和大人都能更享受动物园的乐趣。",
+    btn_camera: "用AI相机寻找",
+    btn_encyclopedia: "查看动物图鉴",
+    warning_title: "关于AI相机",
+    warning_text: "AI的推测结果仅供参考，可能会误认动物的种类。",
+    card1_title: "AI相机",
+    card1_text: "拍照后可以查看可能的动物候选和展示区域。",
+    card1_btn: "打开相机",
+    card2_title: "动物图鉴",
+    card2_text: "按区域查找本园的动物。",
+    card2_btn: "打开图鉴",
+    card3_title: "向饲养员提问",
+    card3_text: "查看常见问题的回答，并了解如何向饲养员发送问题。",
+    card3_btn: "前往提问页面",
+    animals_title: "本园的动物们",
+    animals_text: "这里介绍一些在青叶丘动物园能见到的动物。",
+    animal1_name: "小熊猫",
+    animal1_area: "展示区域：亚洲森林与湿地",
+    animal1_text: "擅长爬树，长长的尾巴是它的标志。",
+    animal2_name: "亚洲象",
+    animal2_area: "展示区域：亚洲森林与湿地",
+    animal2_text: "会用长长的鼻子灵巧地抓取食物。",
+    animal3_name: "西部低地大猩猩",
+    animal3_area: "展示区域：非洲草原",
+    animal3_text: "强壮的身体和关爱同伴的行为是它的看点。",
+    credit_unset: "照片：尚未设置（设置后将显示出处）",
+    zoos_title: "可以见到这种动物的园馆",
+    zoos_text: "可以在JAZA官方页面确认饲养这种动物的园馆。",
+    zoos_link: "在JAZA查询",
+    zoos_source: "出处：JAZA「寻找动物」/ 确认日期：尚未确认",
+    footer_brand: "青叶丘动物园",
+    footer_text: "这是演示页面。实际开放信息请查看官方页面。",
+    nav_home: "首页",
+    nav_camera: "AI相机",
+    nav_encyclopedia: "动物图鉴",
+    nav_questions: "向饲养员提问",
+    nav_aria: "主菜单"
+  },
+  "ko": {
+    page_title: "동물 발견 | 아오바 언덕 동물원",
+    meta_description: "아오바 언덕 동물원 다국어 동물 안내 데모입니다.",
+    brand_name: "동물 발견",
+    brand_sub: "아오바 언덕 동물원 데모",
+    lang_label: "언어",
+    lang_aria: "언어 선택",
+    crumb_home: "홈",
+    crumb_here: "현재 위치",
+    hero_badge: "아오바 언덕 동물원 데모",
+    hero_title: "눈앞의 동물을 더 알아봐요!",
+    hero_text: "카메라를 향하기만 하면 동물의 이름과 특징, 볼거리를 알 수 있습니다. 아이도 어른도 동물원을 더 즐길 수 있습니다.",
+    btn_camera: "AI 카메라로 찾기",
+    btn_encyclopedia: "동물 도감 보기",
+    warning_title: "AI 카메라 안내",
+    warning_text: "AI의 추정 결과는 참고 정보입니다. 동물의 종류를 잘못 인식할 수 있습니다.",
+    card1_title: "AI 카메라",
+    card1_text: "사진을 찍으면 동물 후보와 전시 구역을 알 수 있습니다.",
+    card1_btn: "카메라 열기",
+    card2_title: "동물 도감",
+    card2_text: "이 동물원에 있는 동물을 구역별로 찾을 수 있습니다.",
+    card2_btn: "도감 열기",
+    card3_title: "사육사에게 질문",
+    card3_text: "자주 묻는 질문의 답과 사육사에게 질문을 보내는 방법을 안내합니다.",
+    card3_btn: "질문 페이지로",
+    animals_title: "이 동물원의 동물들",
+    animals_text: "아오바 언덕 동물원에서 만날 수 있는 동물의 예입니다.",
+    animal1_name: "레서판다",
+    animal1_area: "전시 구역: 아시아 숲과 습지",
+    animal1_text: "나무 타기를 잘하고 긴 꼬리가 특징입니다.",
+    animal2_name: "아시아코끼리",
+    animal2_area: "전시 구역: 아시아 숲과 습지",
+    animal2_text: "긴 코를 사용해 먹이를 능숙하게 집습니다.",
+    animal3_name: "서부 저지대 고릴라",
+    animal3_area: "전시 구역: 아프리카 초원",
+    animal3_text: "힘찬 몸과 동료를 배려하는 행동이 볼거리입니다.",
+    credit_unset: "사진: 미설정 (설정 후 크레딧 표시)",
+    zoos_title: "이 동물을 만날 수 있는 동물원·수족관",
+    zoos_text: "사육 중인 동물원·수족관은 JAZA 공식 페이지에서 확인할 수 있습니다.",
+    zoos_link: "JAZA에서 확인하기",
+    zoos_source: "출처: JAZA '동물 찾기' / 확인일: 미확인",
+    footer_brand: "아오바 언덕 동물원",
+    footer_text: "이 페이지는 데모입니다. 실제 개원 정보는 공식 페이지에서 확인해 주세요.",
+    nav_home: "홈",
+    nav_camera: "AI 카메라",
+    nav_encyclopedia: "동물 도감",
+    nav_questions: "사육사에게 질문",
+    nav_aria: "메인 메뉴"
+  },
+  "th": {
+    page_title: "ค้นพบสัตว์ | สวนสัตว์อาโอบะฮิลล์",
+    meta_description: "เดโมคู่มือสัตว์หลายภาษาของสวนสัตว์อาโอบะฮิลล์",
+    brand_name: "ค้นพบสัตว์",
+    brand_sub: "เดโมสวนสัตว์อาโอบะฮิลล์",
+    lang_label: "ภาษา",
+    lang_aria: "เลือกภาษา",
+    crumb_home: "หน้าแรก",
+    crumb_here: "คุณอยู่ที่นี่",
+    hero_badge: "เดโมสวนสัตว์อาโอบะฮิลล์",
+    hero_title: "มาทำความรู้จักสัตว์ตรงหน้ากันเถอะ!",
+    hero_text: "เพียงหันกล้องไป ก็จะรู้ชื่อ ลักษณะ และจุดน่าดูของสัตว์ เด็กและผู้ใหญ่สนุกกับสวนสัตว์ได้มากขึ้น",
+    btn_camera: "ค้นหาด้วยกล้อง AI",
+    btn_encyclopedia: "ดูคู่มือสัตว์",
+    warning_title: "เกี่ยวกับกล้อง AI",
+    warning_text: "ผลการคาดเดาของ AI เป็นข้อมูลอ้างอิงเท่านั้น AI อาจระบุชนิดของสัตว์ผิดได้",
+    card1_title: "กล้อง AI",
+    card1_text: "ถ่ายภาพเพื่อดูสัตว์ที่น่าจะเป็นและโซนจัดแสดง",
+    card1_btn: "เปิดกล้อง",
+    card2_title: "คู่มือสัตว์",
+    card2_text: "ค้นหาสัตว์ในสวนสัตว์แห่งนี้แยกตามโซน",
+    card2_btn: "เปิดคู่มือ",
+    card3_title: "ถามผู้ดูแลสัตว์",
+    card3_text: "ดูคำตอบของคำถามที่พบบ่อยและวิธีส่งคำถามถึงผู้ดูแลสัตว์",
+    card3_btn: "ไปหน้าคำถาม",
+    animals_title: "สัตว์ในสวนสัตว์แห่งนี้",
+    animals_text: "ตัวอย่างสัตว์ที่คุณพบได้ที่สวนสัตว์อาโอบะฮิลล์",
+    animal1_name: "แพนด้าแดง",
+    animal1_area: "โซนจัดแสดง: ป่าและพื้นที่ชุ่มน้ำเอเชีย",
+    animal1_text: "ปีนต้นไม้เก่ง และมีหางยาวเป็นจุดเด่น",
+    animal2_name: "ช้างเอเชีย",
+    animal2_area: "โซนจัดแสดง: ป่าและพื้นที่ชุ่มน้ำเอเชีย",
+    animal2_text: "ใช้งวงยาวหยิบอาหารได้อย่างคล่องแคล่ว",
+    animal3_name: "กอริลลาที่ราบลุ่มตะวันตก",
+    animal3_area: "โซนจัดแสดง: ทุ่งหญ้าอัฟริกา",
+    animal3_text: "จุดน่าดูคือร่างกายที่แข็งแรงและพฤติกรรมที่ห่วงใยเพื่อนร่วมกลุ่ม",
+    credit_unset: "ภาพ: ยังไม่ได้ตั้งค่า (จะแสดงเครดิตเมื่อเพิ่มภาพ)",
+    zoos_title: "สวนสัตว์ที่พบสัตว์ชนิดนี้ได้",
+    zoos_text: "ตรวจสอบสวนสัตว์และพิพิธภัณฑ์สัตว์น้ำที่เลี้ยงสัตว์ชนิดนี้ได้ที่หน้าเว็บไซต์ทางการของ JAZA",
+    zoos_link: "ตรวจสอบที่ JAZA",
+    zoos_source: "ที่มา: JAZA ค้นหาสัตว์ / วันที่ตรวจสอบ: ยังไม่ได้ตรวจสอบ",
+    footer_brand: "สวนสัตว์อาโอบะฮิลล์",
+    footer_text: "นี่คือหน้าเดโม โปรดตรวจสอบข้อมูลการเปิดทำการจริงที่หน้าเว็บไซต์ทางการ",
+    nav_home: "หน้าแรก",
+    nav_camera: "กล้อง AI",
+    nav_encyclopedia: "คู่มือสัตว์",
+    nav_questions: "ถามผู้ดูแลสัตว์",
+    nav_aria: "เมนูหลัก"
+  },
+  "vi": {
+    page_title: "Khám phá động vật | Vườn thú Aoba Hill",
+    meta_description: "Bản demo hướng dẫn động vật đa ngôn ngữ của Vườn thú Aoba Hill.",
+    brand_name: "Khám phá động vật",
+    brand_sub: "Demo Vườn thú Aoba Hill",
+    lang_label: "Ngôn ngữ",
+    lang_aria: "Chọn ngôn ngữ",
+    crumb_home: "Trang chủ",
+    crumb_here: "Bạn đang ở đây",
+    hero_badge: "Demo Vườn thú Aoba Hill",
+    hero_title: "Hãy tìm hiểu con vật ngay trước mắt bạn!",
+    hero_text: "Chỉ cần hướng máy ảnh, bạn sẽ biết tên, đặc điểm và điểm thú vị của con vật. Trẻ em và người lớn đều có thể tận hưởng vườn thú hơn.",
+    btn_camera: "Tìm bằng máy ảnh AI",
+    btn_encyclopedia: "Xem hướng dẫn động vật",
+    warning_title: "Về máy ảnh AI",
+    warning_text: "Kết quả dự đoán của AI chỉ để tham khảo. AI có thể nhận diện sai loài động vật.",
+    card1_title: "Máy ảnh AI",
+    card1_text: "Chụp ảnh để xem các loài có khả năng và khu vực trưng bày.",
+    card1_btn: "Mở máy ảnh",
+    card2_title: "Hướng dẫn động vật",
+    card2_text: "Tìm các loài động vật tại vườn thú này theo khu vực.",
+    card2_btn: "Mở hướng dẫn",
+    card3_title: "Hỏi người chăm sóc",
+    card3_text: "Xem câu trả lời cho các câu hỏi thường gặp và cách gửi câu hỏi cho người chăm sóc.",
+    card3_btn: "Đến trang câu hỏi",
+    animals_title: "Động vật tại vườn thú này",
+    animals_text: "Đây là một số loài bạn có thể gặp tại Vườn thú Aoba Hill.",
+    animal1_name: "Gấu trúc đỏ",
+    animal1_area: "Khu trưng bày: Rừng và vùng đất ngập nước châu Á",
+    animal1_text: "Leo cây giỏi và có chiếc đuôi dài đặc trưng.",
+    animal2_name: "Voi châu Á",
+    animal2_area: "Khu trưng bày: Rừng và vùng đất ngập nước châu Á",
+    animal2_text: "Dùng chiếc vòi dài để gắp thức ăn một cách khéo léo.",
+    animal3_name: "Khỉ đột đồng bằng phía tây",
+    animal3_area: "Khu trưng bày: Đồng cỏ châu Phi",
+    animal3_text: "Điểm thú vị là cơ thể mạnh mẽ và hành vi quan tâm đến đồng loại.",
+    credit_unset: "Ảnh: chưa đặt (sẽ hiển thị ghi công khi thêm ảnh)",
+    zoos_title: "Vườn thú nơi bạn có thể gặp loài này",
+    zoos_text: "Bạn có thể kiểm tra các vườn thú và thủy cung đang nuôi loài này trên trang chính thức của JAZA.",
+    zoos_link: "Kiểm tra trên JAZA",
+    zoos_source: "Nguồn: JAZA Tìm động vật / Ngày kiểm tra: chưa kiểm tra",
+    footer_brand: "Vườn thú Aoba Hill",
+    footer_text: "Đây là trang demo. Vui lòng kiểm tra thông tin mở cửa thực tế trên trang chính thức.",
+    nav_home: "Trang chủ",
+    nav_camera: "Máy ảnh AI",
+    nav_encyclopedia: "Hướng dẫn động vật",
+    nav_questions: "Hỏi người chăm sóc",
+    nav_aria: "Menu chính"
   }
+};
 
-  .scanner-layout {
-    grid-template-columns: 1fr;
-  }
+const SUPPORTED = ["ja", "en", "zh-CN", "ko", "th", "vi"];
+const STORAGE_KEY = "aoba-hill-language";
 
-  .grid {
-    grid-template-columns: 1fr;
-  }
+function normalizeLanguage(value) {
+  return SUPPORTED.indexOf(value) !== -1 ? value : "ja";
+}
 
-  .animals-art {
-    min-height: 280px;
+function loadLanguage() {
+  try {
+    return normalizeLanguage(window.localStorage.getItem(STORAGE_KEY));
+  } catch (error) {
+    return "ja";
   }
 }
 
-@media (max-width: 520px) {
-  .wrap {
-    width: calc(100% - 28px);
+function saveLanguage(lang) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, lang);
+  } catch (error) {
+    /* 保存できなくても表示は続ける */
   }
+}
 
-  .top-inner
+function applyLanguage(rawLang) {
+  const lang = normalizeLanguage(rawLang);
+  const dict = translations[lang] || translations.ja;
+  document.documentElement.lang = lang;
+  document.title = dict.page_title;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute("content", dict.meta_description);
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    const key = el.getAttribute("data-i18n");
+    if (Object.prototype.hasOwnProperty.call(dict, key)) {
+      el.innerHTML = dict[key];
+    }
+  });
+  const select = document.getElementById("languageSelect");
+  if (select) {
+    select.value = lang;
+    select.setAttribute("aria-label", dict.lang_aria);
+  }
+  const nav = document.getElementById("bottomNav");
+  if (nav) nav.setAttribute("aria-label", dict.nav_aria);
+  saveLanguage(lang);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  const select = document.getElementById("languageSelect");
+  applyLanguage(loadLanguage());
+  if (select) {
+    select.addEventListener("change", function () {
+      applyLanguage(select.value);
+    });
+  }
+});
+</script>
+</body>
+</html>
