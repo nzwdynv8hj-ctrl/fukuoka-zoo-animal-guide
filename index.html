@@ -1,1511 +1,1383 @@
-<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f9ed">
-<meta name="description" content="あおば丘動物園の多言語動物案内デモです。">
-<title>どうぶつ発見 | あおば丘動物園</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-
-:root {
-
---green: #2f684d;
-
---green-dark: #214e39;
-
---ink: #20352d;
-
---cream: #f4f9ed;
-
---paper: #fffefa;
-
---line: #dce7d5;
-
---muted: #43594c;
-
---font-main: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
-
-}
-
-*,
-
-*::before,
-
-*::after {
-
-box-sizing: border-box;
-
-}
-
-html {
-
-font-family: var(--font-main);
-
-scroll-behavior: smooth;
-
-}
-
-body {
-
-margin: 0;
-
-padding-bottom: calc(115px + env(safe-area-inset-bottom));
-
-background: var(--cream);
-
-color: var(--ink);
-
-font-family: var(--font-main);
-
-font-weight: 600;
-
-line-height: 2;
-
-overflow-wrap: anywhere;
-
-}
-
-button,
-
-input,
-
-select,
-
-textarea,
-
-summary,
-
-a {
-
-font-family: inherit;
-
-}
-
-a {
-
-color: inherit;
-
-}
-
-a:focus-visible,
-
-button:focus-visible,
-
-select:focus-visible {
-
-outline: 3px solid #bd5b19;
-
-outline-offset: 3px;
-
-}
-
-.wrap {
-
-width: min(1080px, calc(100% - 28px));
-
-margin-inline: auto;
-
-}
-
-ruby {
-
-ruby-position: over;
-
-}
-
-rt {
-
-font-size: .5em;
-
-color: #596c60;
-
-}
-
-html:lang(zh-CN) {
-
---font-main: "Noto Sans SC", "Microsoft YaHei", sans-serif;
-
-}
-
-html:lang(ko) {
-
---font-main: "Noto Sans KR", "Malgun Gothic", sans-serif;
-
-}
-
-html:lang(th) {
-
---font-main: "Noto Sans Thai", Tahoma, sans-serif;
-
-}
-
-html:lang(th) body {
-
-line-height: 2.2;
-
-}
-
-.topbar {
-
-position: sticky;
-
-top: 0;
-
-z-index: 20;
-
-background: rgba(244, 249, 237, .97);
-
-border-bottom: 1px solid var(--line);
-
-}
-
-.top-inner {
-
-display: flex;
-
-justify-content: space-between;
-
-align-items: center;
-
-gap: 12px;
-
-min-height: 76px;
-
-}
-
-.brand {
-
-display: flex;
-
-align-items: center;
-
-gap: 10px;
-
-min-width: 0;
-
-text-decoration: none;
-
-font-weight: 900;
-
-line-height: 1.5;
-
-}
-
-.brand small {
-
-display: block;
-
-font-size: 11px;
-
-color: var(--muted);
-
-}
-
-.brand-icon {
-
-display: grid;
-
-place-items: center;
-
-flex-shrink: 0;
-
-width: 44px;
-
-height: 44px;
-
-background: var(--green);
-
-color: white;
-
-border-radius: 15px;
-
-font-size: 23px;
-
-}
-
-.lang-wrap {
-
-display: flex;
-
-align-items: center;
-
-gap: 7px;
-
-font-weight: 900;
-
-}
-
-.lang-wrap select {
-
-max-width: 145px;
-
-min-height: 48px;
-
-border: 2px solid #a4c49b;
-
-border-radius: 14px;
-
-background: white;
-
-padding: 6px;
-
-color: var(--ink);
-
-cursor: pointer;
-
-}
-
-.crumb {
-
-padding: 14px 0;
-
-font-size: 13px;
-
-color: var(--muted);
-
-}
-
-.crumb strong {
-
-background: #dcebbd;
-
-border-radius: 30px;
-
-padding: 6px 13px;
-
-}
-
-.hero {
-
-padding: 40px 0 50px;
-
-background: radial-gradient(
-
-ellipse at 80% 20%,
-
-#dcebbd,
-
-transparent 55%
-
-);
-
-}
-
-.hero-grid {
-
-display: grid;
-
-grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
-
-align-items: center;
-
-gap: 25px;
-
-}
-
-h1 {
-
-font-size: clamp(30px, 4.6vw, 58px);
-
-line-height: 1.7;
-
-margin: 10px 0;
-
-color: var(--green);
-
-font-weight: 900;
-
-}
-
-h2 {
-
-font-size: clamp(23px, 3vw, 34px);
-
-line-height: 1.8;
-
-font-weight: 900;
-
-}
-
-h3 {
-
-font-size: 20px;
-
-line-height: 1.8;
-
-font-weight: 900;
-
-}
-
-.hero p {
-
-max-width: 580px;
-
-}
-
-.pill {
-
-display: inline-block;
-
-background: white;
-
-border: 1px solid var(--line);
-
-border-radius: 30px;
-
-padding: 5px 14px;
-
-font-size: 13px;
-
-}
-
-.actions {
-
-display: flex;
-
-flex-wrap: wrap;
-
-gap: 12px;
-
-margin: 25px 0;
-
-}
-
-.btn {
-
-display: inline-flex;
-
-align-items: center;
-
-justify-content: center;
-
-text-align: center;
-
-min-height: 52px;
-
-border-radius: 17px;
-
-padding: 10px 18px;
-
-text-decoration: none;
-
-font-weight: 900;
-
-border: 2px solid #b9d5a9;
-
-background: white;
-
-line-height: 1.8;
-
-}
-
-.btn.primary {
-
-background: var(--green);
-
-border-color: var(--green);
-
-color: white;
-
-}
-
-.btn:hover {
-
-filter: brightness(.96);
-
-}
-
-.warning,
-
-.notice {
-
-background: #fff7e7;
-
-border: 1px solid #e9d9b8;
-
-border-radius: 17px;
-
-padding: 15px;
-
-font-size: 13px;
-
-color: #604a27;
-
-}
-
-.warning strong {
-
-display: block;
-
-}
-
-.animals-art {
-
-position: relative;
-
-display: grid;
-
-place-items: center;
-
-min-height: 300px;
-
-}
-
-.art-circle {
-
-width: min(285px, 72vw);
-
-aspect-ratio: 1;
-
-background: linear-gradient(135deg, #dcebbd, #fff0cc);
-
-border: 5px solid white;
-
-border-radius: 50%;
-
-display: grid;
-
-place-items: center;
-
-font-size: 90px;
-
-box-shadow: 0 15px 40px #20352d18;
-
-}
-
-.art-small {
-
-position: absolute;
-
-font-size: 57px;
-
-background: white;
-
-border-radius: 50%;
-
-width: 85px;
-
-height: 85px;
-
-display: grid;
-
-place-items: center;
-
-box-shadow: 0 6px 18px #20352d18;
-
-}
-
-.a1 { top: 5%; right: 8%; }
-
-.a2 { bottom: 4%; right: 5%; }
-
-.a3 { bottom: 10%; left: 4%; }
-
-.a4 { top: 8%; left: 5%; }
-
-main {
-
-padding: 25px 0 60px;
-
-}
-
-.grid {
-
-display: grid;
-
-grid-template-columns: repeat(3, minmax(0, 1fr));
-
-gap: 18px;
-
-}
-
-.card {
-
-background: var(--paper);
-
-border: 1px solid var(--line);
-
-border-radius: 24px;
-
-padding: 24px;
-
-min-width: 0;
-
-box-shadow: 0 8px 25px #20352d0a;
-
-}
-
-.card .icon {
-
-font-size: 42px;
-
-}
-
-.card p {
-
-color: var(--muted);
-
-}
-
-.card .btn {
-
-width: 100%;
-
-}
-
-.animal-panel {
-
-margin-top: 45px;
-
-}
-
-.animal-grid {
-
-display: grid;
-
-grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-
-gap: 18px;
-
-}
-
-.animal-photo {
-
-width: 100%;
-
-aspect-ratio: 4 / 3;
-
-object-fit: cover;
-
-border-radius: 16px;
-
-background: #e8f1e1;
-
-display: block;
-
-}
-
-.animal-emoji {
-
-display: grid;
-
-place-items: center;
-
-min-height: 180px;
-
-background: #e8f1e1;
-
-border-radius: 16px;
-
-font-size: 75px;
-
-}
-
-.credit {
-
-font-size: 12px;
-
-color: var(--muted);
-
-overflow-wrap: anywhere;
-
-}
-
-.zoo-list {
-
-padding-left: 20px;
-
-}
-
-.zoo-list li {
-
-margin: 4px 0;
-
-}
-
-.footer {
-
-background: #eaf3e2;
-
-padding: 28px 0;
-
-color: var(--muted);
-
-border-top: 1px solid var(--line);
-
-}
-
-.bottom-nav {
-
-position: fixed;
-
-z-index: 30;
-
-bottom: 0;
-
-left: 0;
-
-right: 0;
-
-background: rgba(255, 254, 250, .98);
-
-border-top: 1px solid var(--line);
-
-padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
-
-box-shadow: 0 -5px 25px #20352d16;
-
-}
-
-.bottom-inner {
-
-max-width: 760px;
-
-margin: auto;
-
-display: grid;
-
-grid-template-columns: repeat(4, minmax(0, 1fr));
-
-gap: 5px;
-
-}
-
-.bottom-inner a {
-
-display: flex;
-
-flex-direction: column;
-
-align-items: center;
-
-justify-content: center;
-
-text-align: center;
-
-min-height: 66px;
-
-border-radius: 16px;
-
-padding: 5px 3px;
-
-font-weight: 900;
-
-font-size: 12px;
-
-line-height: 1.5;
-
-text-decoration: none;
-
-min-width: 0;
-
-}
-
-.bottom-inner a[aria-current="page"] {
-
-background: var(--green);
-
-color: white;
-
-text-decoration: underline;
-
-text-underline-offset: 3px;
-
-}
-
-.bottom-inner a[aria-current="page"] rt {
-
-color: white;
-
-}
-
-.nav-emoji {
-
-font-size: 22px;
-
-}
-
-.scanner-layout {
-
-display: grid;
-
-grid-template-columns: minmax(0, 1.22fr) minmax(275px, .78fr);
-
-gap: 20px;
-
-}
-
-.scanner-card {
-
-overflow: hidden;
-
-padding: 16px;
-
-}
-
-.camera-frame {
-
-position: relative;
-
-display: grid;
-
-min-height: 310px;
-
-overflow: hidden;
-
-place-items: center;
-
-border-radius: 15px;
-
-background: linear-gradient(145deg, #273c32, #15231d);
-
-color: white;
-
-}
-
-.camera-frame video,
-
-.camera-frame img {
-
-position: absolute;
-
-width: 100%;
-
-height: 100%;
-
-inset: 0;
-
-object-fit: cover;
-
-}
-
-.camera-frame video[hidden],
-
-.camera-frame img[hidden],
-
-.camera-empty[hidden] {
-
-display: none;
-
-}
-
-.camera-empty {
-
-text-align: center;
-
-padding: 24px;
-
-}
-
-.camera-icon {
-
-font-size: 27px;
-
-}
-
-.camera-badge {
-
-position: absolute;
-
-top: 13px;
-
-left: 13px;
-
-background: #14281e99;
-
-color: white;
-
-padding: 6px 10px;
-
-border-radius: 99px;
-
-}
-
-.live-dot {
-
-display: inline-block;
-
-width: 7px;
-
-height: 7px;
-
-border-radius: 50%;
-
-background: #d4ef83;
-
-}
-
-.scan-frame {
-
-position: absolute;
-
-width: min(48%, 210px);
-
-aspect-ratio: 1;
-
-border: 2px solid white;
-
-border-radius: 26px;
-
-pointer-events: none;
-
-}
-
-.scan-frame::before,
-
-.scan-frame::after {
-
-content: "";
-
-position: absolute;
-
-width: 22px;
-
-height: 22px;
-
-border: 3px solid #d4ef83;
-
-}
-
-.scan-frame::before {
-
-top: -2px;
-
-left: -2px;
-
-border-right: 0;
-
-border-bottom: 0;
-
-}
-
-.scan-frame::after {
-
-bottom: -2px;
-
-right: -2px;
-
-border-left: 0;
-
-border-top: 0;
-
-}
-
-.camera-controls {
-
-display: flex;
-
-gap: 9px;
-
-flex-wrap: wrap;
-
-padding: 14px 2px;
-
-}
-
-.camera-controls .btn {
-
-min-height: 48px;
-
-}
-
-.button-dark {
-
-background: var(--ink);
-
-color: white;
-
-}
-
-.button-soft {
-
-background: white;
-
-}
-
-.button-stop {
-
-background: #fff8f3;
-
-color: #965126;
-
-}
-
-.privacy-note {
-
-font-size: 11px;
-
-color: var(--muted);
-
-}
-
-.result-card {
-
-display: flex;
-
-flex-direction: column;
-
-padding: 22px;
-
-}
-
-.result-top {
-
-display: flex;
-
-justify-content: space-between;
-
-align-items: center;
-
-}
-
-.status-pill {
-
-border-radius: 99px;
-
-padding: 5px 9px;
-
-background: #f2f1e9;
-
-}
-
-.result-placeholder {
-
-display: grid;
-
-place-items: center;
-
-min-height: 180px;
-
-text-align: center;
-
-}
-
-.result-animal {
-
-font-size: 53px;
-
-}
-
-.result-image {
-
-display: none;
-
-width: 100%;
-
-max-height: 180px;
-
-object-fit: cover;
-
-}
-
-.result-image.visible {
-
-display: block;
-
-}
-
-.result-warning {
-
-background: #f3f6ed;
-
-padding: 12px;
-
-border-radius: 12px;
-
-}
-
-.faq-section {
-
-margin-top: 62px;
-
-}
-
-.faq-list {
-
-display: grid;
-
-gap: 9px;
-
-}
-
-details {
-
-padding: 0 18px;
-
-border: 1px solid var(--line);
-
-border-radius: 15px;
-
-background: white;
-
-}
-
-summary {
-
-padding: 16px;
-
-cursor: pointer;
-
-font-weight: 800;
-
-}
-
-details p {
-
-color: var(--muted);
-
-}
-
-.toast {
-
-position: fixed;
-
-right: 18px;
-
-bottom: 125px;
-
-background: var(--ink);
-
-color: white;
-
-padding: 13px;
-
-border-radius: 13px;
-
-opacity: 0;
-
-pointer-events: none;
-
-}
-
-.toast.visible {
-
-opacity: 1;
-
-}
-
-@media (max-width: 780px) {
-
-.hero-grid {
-
-grid-template-columns: 1fr;
-
-}
-
-.scanner-layout {
-
-grid-template-columns: 1fr;
-
-}
-
-.grid {
-
-grid-template-columns: 1fr;
-
-}
-
-.animals-art {
-
-min-height: 280px;
-
-}
-
-}
-
-@media (max-width: 520px) {
-
-.wrap {
-
-width: calc(100% - 28px);
-
-}
-
-.top-inner {
-
-min-height: 70px;
-
-gap: 6px;
-
-}
-
-.brand {
-
-font-size: 12px;
-
-gap: 6px;
-
-}
-
-.brand small {
-
-font-size: 9px;
-
-}
-
-.brand-icon {
-
-width: 35px;
-
-height: 35px;
-
-}
-
-.lang-wrap {
-
-font-size: 11px;
-
-}
-
-.lang-wrap select {
-
-max-width: 112px;
-
-font-size: 12px;
-
-padding: 5px;
-
-}
-
-.hero {
-
-padding: 25px 0;
-
-}
-
-.bottom-inner a {
-
-font-size: 10px;
-
-min-height: 74px;
-
-}
-
-.nav-emoji {
-
-font-size: 21px;
-
-}
-
-.art-circle {
-
-width: 230px;
-
-}
-
-.art-small {
-
-font-size: 40px;
-
-width: 65px;
-
-height: 65px;
-
-}
-
-}
-
-@media (max-width: 360px) {
-
-.bottom-inner a {
-
-font-size: 9px;
-
-}
-
-.brand small {
-
-display: none;
-
-}
-
-.lang-wrap select {
-
-max-width: 100px;
-
-}
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-*,
-
-*::before,
-
-*::after {
-
-scroll-behavior: auto !important;
-
-transition-duration: .01ms !important;
-
-animation-duration: .01ms !important;
-
-}
-
-}
-</style>
-</head>
-<body>
-<header class="topbar">
-<div class="wrap top-inner">
-<a class="brand" href="index.html" data-i18n-aria="brandAria">
-<span class="brand-icon" aria-hidden="true">🌿</span>
-<span>
-<span data-i18n="brand">どうぶつ発見</span>
-<small data-i18n="brandSub">あおば丘動物園 デモ</small>
-</span>
-</a>
-<div class="lang-wrap">
-<label for="languageSelect">
-<span aria-hidden="true">🌐</span>
-<span data-i18n="language">言語</span>
-</label>
-<select
-
-id="languageSelect"
-
-aria-label="表示言語を選択"
-
-data-i18n-aria="languageAria"
->
-<option value="ja">日本語</option>
-<option value="en">English</option>
-<option value="zh-CN">中文（简体）</option>
-<option value="ko">한국어</option>
-<option value="th">ไทย</option>
-<option value="vi">Tiếng Việt</option>
-</select>
-</div>
-</div>
-</header>
-<div class="wrap crumb">
-<span data-i18n="home">ホーム</span>
-<span aria-hidden="true"> › </span>
-<strong data-i18n="here" aria-current="page">いまここ</strong>
-</div>
-<section class="hero">
-<div class="wrap hero-grid">
-<div>
-<span class="pill" data-i18n="brandSub">
-
-あおば丘動物園 デモ
-</span>
-<h1 data-i18n="hero">
-<ruby>目<rt>め</rt></ruby>の
-<ruby>前<rt>まえ</rt></ruby>の
-<ruby>動物<rt>どうぶつ</rt></ruby>を、
-
-もっと<ruby>知<rt>し</rt></ruby>ろう！
-</h1>
-<p data-i18n="intro">
-
-カメラで動物を探したり、図鑑で特徴や展示場所を調べたりできます。
-</p>
-<div class="actions">
-<a
-
-class="btn primary"
-
-href="camera.html"
-
-data-i18n="cameraCta"
-
-data-i18n-aria="cameraCta"
->
-
-AIカメラで探す
-</a>
-<a
-
-class="btn"
-
-href="encyclopedia.html"
-
-data-i18n="bookCta"
-
-data-i18n-aria="bookCta"
->
-
-動物図鑑を見る
-</a>
-</div>
-<aside class="warning" role="note">
-<strong data-i18n="warningTitle">
-
-AIカメラについて
-</strong>
-<span data-i18n="warning">
-
-AIの推定結果は参考情報です。動物の種類を誤認する場合があります。
-</span>
-</aside>
-</div>
-<div class="animals-art" aria-hidden="true">
-<div class="art-circle">🐘</div>
-<span class="art-small a1">🦁</span>
-<span class="art-small a2">🦒</span>
-<span class="art-small a3">🐼</span>
-<span class="art-small a4">🐦</span>
-</div>
-</div>
-</section>
-<main class="wrap">
-<section aria-labelledby="howTitle">
-<h2 id="howTitle" data-i18n="how">
-
-使い方
-</h2>
-<div class="grid">
-<article class="card">
-<div class="icon" aria-hidden="true">📷</div>
-<h3 data-i18n="step1">カメラで探す</h3>
-<a class="btn primary" href="camera.html" data-i18n="cameraCta">
-
-AIカメラで探す
-</a>
-</article>
-<article class="card">
-<div class="icon" aria-hidden="true">📖</div>
-<h3 data-i18n="step2">図鑑で調べる</h3>
-<a class="btn" href="encyclopedia.html" data-i18n="bookCta">
-
-動物図鑑を見る
-</a>
-</article>
-<article class="card">
-<div class="icon" aria-hidden="true">💬</div>
-<h3 data-i18n="step3">飼育員に質問する</h3>
-<a class="btn" href="questions.html" data-i18n="questions">
-
-飼育員に質問
-</a>
-</article>
-</div>
-</section>
-<section class="animal-panel" aria-labelledby="animalTitle">
-<h2 id="animalTitle" data-i18n="photosTitle">
-
-動物の写真と飼育園館情報
-</h2>
-<p data-i18n="photoHelp">
-
-動物データに画像の相対パスを登録すると、ここに写真が表示されます。
-
-未設定の場合は絵文字を表示します。
-</p>
-<div class="animal-grid" id="animalGrid"></div>
-<p class="notice" data-i18n="zooDisclaimer">
-
-飼育情報は確認日時点のものです。
-
-展示されていない場合があります。
-
-最新情報は各園館の公式サイトでご確認ください。
-</p>
-</section>
-</main>
-<footer class="footer">
-<div class="wrap">
-<strong data-i18n="brand">どうぶつ発見</strong>
-<span aria-hidden="true"> · </span>
-<span data-i18n="footer">多言語動物案内・検証用</span>
-</div>
-</footer>
-<nav
-
-class="bottom-nav"
-
-aria-label="ページメニュー"
-
-data-i18n-aria="bottomNavAria"
->
-<div class="bottom-inner">
-<a
-
-href="index.html"
-
-aria-current="page"
-
-data-i18n-aria="homeCurrent"
->
-<span class="nav-emoji" aria-hidden="true">🏠</span>
-<span data-i18n="home">ホーム</span>
-</a>
-<a href="camera.html" data-i18n-aria="camera">
-<span class="nav-emoji" aria-hidden="true">📷</span>
-<span data-i18n="camera">AIカメラ</span>
-</a>
-<a href="encyclopedia.html" data-i18n-aria="book">
-<span class="nav-emoji" aria-hidden="true">📖</span>
-<span data-i18n="book">動物図鑑</span>
-</a>
-<a href="questions.html" data-i18n-aria="questions">
-<span class="nav-emoji" aria-hidden="true">💬</span>
-<span data-i18n="questions">飼育員に質問</span>
-</a>
-</div>
-</nav>
 <script>
-
 "use strict";
 
-/* =========================================
+/* ==========================================
+   あおば丘動物園
+   6言語切替システム
+========================================== */
 
-6言語翻訳辞書
+/* ==========================================
+   1. 言語設定
+========================================== */
 
-========================================= */
+const SUPPORTED_LANGUAGES = [
+  "ja",
+  "en",
+  "zh-CN",
+  "ko",
+  "th",
+  "vi"
+];
+
+const STORAGE_KEY = "aoba-zoo-language";
+
+/* ==========================================
+   2. 翻訳辞書
+========================================== */
 
 const translations = {
 
-ja: {
+  /* 日本語 */
 
-brand: "どうぶつ<ruby>発見<rt>はっけん</rt></ruby>",
+  ja: {
 
-brandSub: "あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby> デモ",
+    brand:
+      "どうぶつ<ruby>発見<rt>はっけん</rt></ruby>",
 
-brandAria: "どうぶつ発見 ホーム",
+    brandSub:
+      "あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby> デモ",
 
-language: "言語",
+    brandAria:
+      "どうぶつ発見 ホーム",
 
-languageAria: "表示言語を選択",
+    language:
+      "言語",
 
-home: "ホーム",
+    languageAria:
+      "表示言語を選択",
 
-homeCurrent: "ホーム 現在のページ",
+    home:
+      "ホーム",
 
-camera: "AIカメラ",
+    homeCurrent:
+      "ホーム 現在のページ",
 
-book: "<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>",
+    camera:
+      "AIカメラ",
 
-questions: "<ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>",
+    book:
+      "<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>",
 
-here: "いまここ",
+    questions:
+      "<ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>",
 
-hero: "<ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、もっと<ruby>知<rt>し</rt></ruby>ろう！",
+    here:
+      "いまここ",
 
-intro: "カメラで<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>したり、<ruby>図鑑<rt>ずかん</rt></ruby>で<ruby>特徴<rt>とくちょう</rt></ruby>や<ruby>展示場所<rt>てんじばしょ</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べたりできます。",
+    hero:
+      "<ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、もっと<ruby>知<rt>し</rt></ruby>ろう！",
 
-cameraCta: "AIカメラで<ruby>探<rt>さが</rt></ruby>す",
+    intro:
+      "カメラで<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>探<rt>さが</rt></ruby>したり、<ruby>図鑑<rt>ずかん</rt></ruby>で<ruby>特徴<rt>とくちょう</rt></ruby>や<ruby>展示場所<rt>てんじばしょ</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べたりできます。",
 
-bookCta: "<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る",
+    cameraCta:
+      "AIカメラで<ruby>探<rt>さが</rt></ruby>す",
 
-warningTitle: "AIカメラについて",
+    bookCta:
+      "<ruby>動物<rt>どうぶつ</rt></ruby><ruby>図鑑<rt>ずかん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る",
 
-warning: "AIの<ruby>推定結果<rt>すいていけっか</rt></ruby>は<ruby>参考情報<rt>さんこうじょうほう</rt></ruby>です。<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>を<ruby>誤認<rt>ごにん</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>があります。",
+    warningTitle:
+      "AIカメラについて",
 
-how: "<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>",
+    warning:
+      "AIの<ruby>推定結果<rt>すいていけっか</rt></ruby>は<ruby>参考情報<rt>さんこうじょうほう</rt></ruby>です。<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>を<ruby>誤認<rt>ごにん</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>があります。",
 
-step1: "カメラで<ruby>探<rt>さが</rt></ruby>す",
+    how:
+      "<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>",
 
-step2: "<ruby>図鑑<rt>ずかん</rt></ruby>で<ruby>調<rt>しら</rt></ruby>べる",
+    step1:
+      "カメラで<ruby>探<rt>さが</rt></ruby>す",
 
-step3: "<ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>する",
+    step2:
+      "<ruby>図鑑<rt>ずかん</rt></ruby>で<ruby>調<rt>しら</rt></ruby>べる",
 
-photosTitle: "<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>写真<rt>しゃしん</rt></ruby>と<ruby>飼育園館情報<rt>しいくえんかんじょうほ
+    step3:
+      "<ruby>飼育員<rt>しいくいん</rt></ruby>に<ruby>質問<rt>しつもん</rt></ruby>する",
 
- 
+    photosTitle:
+      "<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>写真<rt>しゃしん</rt></ruby>と<ruby>飼育園館情報<rt>しいくえんかんじょうほう</rt></ruby>",
+
+    photoHelp:
+      "<ruby>動物<rt>どうぶつ</rt></ruby>データに<ruby>画像<rt>がぞう</rt></ruby>の<ruby>相対<rt>そうたい</rt></ruby>パスを<ruby>登録<rt>とうろく</rt></ruby>すると、ここに<ruby>写真<rt>しゃしん</rt></ruby>が<ruby>表示<rt>ひょうじ</rt></ruby>されます。<ruby>未設定<rt>みせってい</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby>は<ruby>絵文字<rt>えもじ</rt></ruby>を<ruby>表示<rt>ひょうじ</rt></ruby>します。",
+
+    zoosTitle:
+      "この<ruby>動物<rt>どうぶつ</rt></ruby>に<ruby>会<rt>あ</rt></ruby>える<ruby>園館<rt>えんかん</rt></ruby>",
+
+    jazaLink:
+      "JAZAで<ruby>調<rt>しら</rt></ruby>べる",
+
+    noZoos:
+      "JAZAで<ruby>確認<rt>かくにん</rt></ruby>した<ruby>園館<rt>えんかん</rt></ruby>はまだ<ruby>登録<rt>とうろく</rt></ruby>されていません。",
+
+    zooDisclaimer:
+      "<ruby>飼育情報<rt>しいくじょうほう</rt></ruby>は<ruby>確認日時点<rt>かくにんにちじてん</rt></ruby>のものです。<ruby>展示<rt>てんじ</rt></ruby>されていない<ruby>場合<rt>ばあい</rt></ruby>があります。<ruby>最新情報<rt>さいしんじょうほう</rt></ruby>は<ruby>各園館<rt>かくえんかん</rt></ruby>の<ruby>公式<rt>こうしき</rt></ruby>サイトでご<ruby>確認<rt>かくにん</rt></ruby>ください。",
+
+    credit:
+      "<ruby>写真<rt>しゃしん</rt></ruby>クレジット",
+
+    fictionalNote:
+      "あおば<ruby>丘<rt>おか</rt></ruby><ruby>動物園<rt>どうぶつえん</rt></ruby>は<ruby>架空<rt>かくう</rt></ruby>の<ruby>動物園<rt>どうぶつえん</rt></ruby>です。<ruby>実在<rt>じつざい</rt></ruby>の<ruby>園館情報<rt>えんかんじょうほう</rt></ruby>とは<ruby>別<rt>べつ</rt></ruby>です。",
+
+    footer:
+      "<ruby>多言語<rt>たげんご</rt></ruby><ruby>動物案内<rt>どうぶつあんない</rt></ruby>・<ruby>検証用<rt>けんしょうよう</rt></ruby>",
+
+    bottomNavAria:
+      "ページメニュー",
+
+    moreZoos:
+      "ほか{count}園館"
+
+  },
+
+  /* English */
+
+  en: {
+
+    brand: "Discover Animals",
+    brandSub: "Aoba Hill Zoo Demo",
+    brandAria: "Discover Animals Home",
+
+    language: "Language",
+    languageAria: "Select display language",
+
+    home: "Home",
+    homeCurrent: "Home, current page",
+
+    camera: "AI Camera",
+    book: "Animal Encyclopedia",
+    questions: "Ask a Keeper",
+
+    here: "You are here",
+
+    hero:
+      "Discover the animals around you!",
+
+    intro:
+      "Use the camera to explore animals, or learn about their features and exhibit areas in the encyclopedia.",
+
+    cameraCta:
+      "Explore with AI Camera",
+
+    bookCta:
+      "View Animal Encyclopedia",
+
+    warningTitle:
+      "About the AI Camera",
+
+    warning:
+      "AI identification results are for reference only. The AI may incorrectly identify an animal's species.",
+
+    how:
+      "How to explore",
+
+    step1:
+      "Find with the camera",
+
+    step2:
+      "Learn in the encyclopedia",
+
+    step3:
+      "Ask an animal keeper",
+
+    photosTitle:
+      "Animal Photos and Zoo Information",
+
+    photoHelp:
+      "Add a relative image path to the animal data to show a photo here. Otherwise, an emoji appears.",
+
+    zoosTitle:
+      "Zoos and aquariums where you can see this animal",
+
+    jazaLink:
+      "Search JAZA",
+
+    noZoos:
+      "No facilities have been verified against JAZA yet.",
+
+    zooDisclaimer:
+      "Animal-keeping information is accurate only as of the date checked. Animals may not be on exhibit. Please check each facility's official website for the latest information.",
+
+    credit:
+      "Photo credit",
+
+    fictionalNote:
+      "Aoba Hill Zoo is fictional and is separate from information about real facilities.",
+
+    footer:
+      "Multilingual Animal Guide · Demo",
+
+    bottomNavAria:
+      "Page navigation",
+
+    moreZoos:
+      "{count} more facilities"
+
+  },
+
+  /* 简体中文 */
+
+  "zh-CN": {
+
+    brand: "发现动物",
+    brandSub: "青叶丘动物园演示版",
+    brandAria: "发现动物 首页",
+
+    language: "语言",
+    languageAria: "选择显示语言",
+
+    home: "首页",
+    homeCurrent: "首页，当前页面",
+
+    camera: "AI相机",
+    book: "动物图鉴",
+    questions: "向饲养员提问",
+
+    here: "当前位置",
+
+    hero:
+      "了解眼前的动物！",
+
+    intro:
+      "使用相机探索动物，或通过图鉴了解动物特征和展区位置。",
+
+    cameraCta:
+      "使用AI相机",
+
+    bookCta:
+      "查看动物图鉴",
+
+    warningTitle:
+      "关于AI相机",
+
+    warning:
+      "AI的识别结果仅供参考。AI可能会错误识别动物的种类。",
+
+    how:
+      "使用方法",
+
+    step1:
+      "用相机寻找",
+
+    step2:
+      "用图鉴了解",
+
+    step3:
+      "向饲养员提问",
+
+    photosTitle:
+      "动物照片与饲养园馆信息",
+
+    photoHelp:
+      "在动物数据中设置图片相对路径后，将在这里显示照片。未设置时显示表情符号。",
+
+    zoosTitle:
+      "可以见到这种动物的园馆",
+
+    jazaLink:
+      "在JAZA查询",
+
+    noZoos:
+      "尚未通过JAZA核实任何园馆。",
+
+    zooDisclaimer:
+      "饲养信息仅代表核实日期当时的情况。动物可能未对外展示。最新信息请查看各园馆官方网站。",
+
+    credit:
+      "照片署名",
+
+    fictionalNote:
+      "青叶丘动物园是虚构动物园，与真实园馆信息分开。",
+
+    footer:
+      "多语言动物导览 · 演示版",
+
+    bottomNavAria:
+      "页面导航",
+
+    moreZoos:
+      "另有{count}家园馆"
+
+  },
+
+  /* 한국어 */
+
+  ko: {
+
+    brand: "동물 발견",
+    brandSub: "아오바 언덕 동물원 데모",
+    brandAria: "동물 발견 홈",
+
+    language: "언어",
+    languageAria: "표시 언어 선택",
+
+    home: "홈",
+    homeCurrent: "홈, 현재 페이지",
+
+    camera: "AI 카메라",
+    book: "동물 도감",
+    questions: "사육사에게 질문",
+
+    here: "현재 위치",
+
+    hero:
+      "눈앞의 동물을 더 알아보세요!",
+
+    intro:
+      "카메라로 동물을 찾아보거나 도감에서 특징과 전시 위치를 알아보세요.",
+
+    cameraCta:
+      "AI 카메라 사용",
+
+    bookCta:
+      "동물 도감 보기",
+
+    warningTitle:
+      "AI 카메라 안내",
+
+    warning:
+      "AI의 추정 결과는 참고용 정보입니다. AI가 동물의 종류를 잘못 식별할 수 있습니다.",
+
+    how:
+      "이용 방법",
+
+    step1:
+      "카메라로 찾기",
+
+    step2:
+      "도감에서 알아보기",
+
+    step3:
+      "사육사에게 질문",
+
+    photosTitle:
+      "동물 사진과 사육 시설 정보",
+
+    photoHelp:
+      "동물 데이터에 상대 이미지 경로를 등록하면 사진이 표시됩니다. 없으면 이모지가 표시됩니다.",
+
+    zoosTitle:
+      "이 동물을 볼 수 있는 시설",
+
+    jazaLink:
+      "JAZA에서 검색",
+
+    noZoos:
+      "JAZA에서 확인된 시설이 아직 없습니다.",
+
+    zooDisclaimer:
+      "사육 정보는 확인일 기준입니다. 전시되지 않을 수도 있습니다. 최신 정보는 각 시설의 공식 웹사이트에서 확인해 주세요.",
+
+    credit:
+      "사진 출처",
+
+    fictionalNote:
+      "아오바 언덕 동물원은 가상의 동물원이며 실제 시설 정보와 구분됩니다.",
+
+    footer:
+      "다국어 동물 안내 · 데모",
+
+    bottomNavAria:
+      "페이지 메뉴",
+
+    moreZoos:
+      "그 외 {count}개 시설"
+
+  },
+
+  /* ภาษาไทย */
+
+  th: {
+
+    brand: "ค้นพบสัตว์",
+    brandSub: "สวนสัตว์อาโอบะฮิลล์ · สาธิต",
+    brandAria: "ค้นพบสัตว์ หน้าหลัก",
+
+    language: "ภาษา",
+    languageAria: "เลือกภาษาที่แสดง",
+
+    home: "หน้าหลัก",
+    homeCurrent: "หน้าหลัก หน้าปัจจุบัน",
+
+    camera: "กล้อง AI",
+    book: "สารานุกรมสัตว์",
+    questions: "ถามผู้ดูแลสัตว์",
+
+    here: "คุณอยู่ที่นี่",
+
+    hero:
+      "มารู้จักสัตว์ตรงหน้ากันเถอะ!",
+
+    intro:
+      "ใช้กล้องสำรวจสัตว์ หรือค้นหาลักษณะและตำแหน่งส่วนจัดแสดงในสารานุกรม",
+
+    cameraCta:
+      "ใช้กล้อง AI",
+
+    bookCta:
+      "ดูสารานุกรมสัตว์",
+
+    warningTitle:
+      "เกี่ยวกับกล้อง AI",
+
+    warning:
+      "ผลการคาดคะเนของ AI เป็นเพียงข้อมูลสำหรับใช้อ้างอิงเท่านั้น AI อาจระบุชนิดของสัตว์ผิดพลาดได้",
+
+    how:
+      "วิธีใช้งาน",
+
+    step1:
+      "ค้นหาด้วยกล้อง",
+
+    step2:
+      "เรียนรู้จากสารานุกรม",
+
+    step3:
+      "ถามผู้ดูแลสัตว์",
+
+    photosTitle:
+      "ภาพสัตว์และข้อมูลสถานที่เลี้ยง",
+
+    photoHelp:
+      "เพิ่มเส้นทางรูปภาพแบบสัมพัทธ์ในข้อมูลสัตว์เพื่อแสดงรูปภาพ หากไม่มีจะแสดงอีโมจิ",
+
+    zoosTitle:
+      "สถานที่ที่สามารถพบสัตว์ชนิดนี้",
+
+    jazaLink:
+      "ค้นหาใน JAZA",
+
+    noZoos:
+      "ยังไม่มีสถานที่ที่ตรวจสอบกับ JAZA แล้ว",
+
+    zooDisclaimer:
+      "ข้อมูลการเลี้ยงสัตว์เป็นข้อมูล ณ วันที่ตรวจสอบ สัตว์อาจไม่ได้จัดแสดง โปรดตรวจสอบข้อมูลล่าสุดจากเว็บไซต์ทางการของแต่ละสถานที่",
+
+    credit:
+      "เครดิตภาพ",
+
+    fictionalNote:
+      "สวนสัตว์อาโอบะฮิลล์เป็นสวนสัตว์สมมติ แยกจากข้อมูลสถานที่จริง",
+
+    footer:
+      "คู่มือสัตว์หลายภาษา · สาธิต",
+
+    bottomNavAria:
+      "เมนูนำทาง",
+
+    moreZoos:
+      "อีก {count} แห่ง"
+
+  },
+
+  /* Tiếng Việt */
+
+  vi: {
+
+    brand: "Khám phá động vật",
+    brandSub: "Vườn thú Đồi Aoba · Bản thử nghiệm",
+    brandAria: "Khám phá động vật Trang chủ",
+
+    language: "Ngôn ngữ",
+    languageAria: "Chọn ngôn ngữ hiển thị",
+
+    home: "Trang chủ",
+    homeCurrent: "Trang chủ, trang hiện tại",
+
+    camera: "Camera AI",
+    book: "Bách khoa động vật",
+    questions: "Hỏi người chăm sóc",
+
+    here: "Bạn đang ở đây",
+
+    hero:
+      "Tìm hiểu thêm về các con vật trước mắt!",
+
+    intro:
+      "Dùng camera khám phá động vật hoặc tra cứu đặc điểm và khu trưng bày trong bách khoa.",
+
+    cameraCta:
+      "Dùng camera AI",
+
+    bookCta:
+      "Xem bách khoa động vật",
+
+    warningTitle:
+      "Lưu ý về camera AI",
+
+    warning:
+      "Kết quả nhận diện do AI ước đoán chỉ mang tính chất tham khảo. AI có thể nhận diện sai loài động vật.",
+
+    how:
+      "Cách sử dụng",
+
+    step1:
+      "Tìm bằng camera",
+
+    step2:
+      "Tra cứu bách khoa",
+
+    step3:
+      "Hỏi người chăm sóc",
+
+    photosTitle:
+      "Ảnh động vật và thông tin cơ sở nuôi dưỡng",
+
+    photoHelp:
+      "Thêm đường dẫn ảnh tương đối vào dữ liệu động vật để hiển thị ảnh ở đây. Nếu chưa có, biểu tượng động vật sẽ xuất hiện.",
+
+    zoosTitle:
+      "Các cơ sở có thể xem loài vật này",
+
+    jazaLink:
+      "Tra cứu trên JAZA",
+
+    noZoos:
+      "Chưa có cơ sở nào được xác minh qua JAZA.",
+
+    zooDisclaimer:
+      "Thông tin nuôi dưỡng chỉ đúng tại thời điểm kiểm tra. Động vật có thể không được trưng bày. Vui lòng xem trang web chính thức của từng cơ sở để biết thông tin mới nhất.",
+
+    credit:
+      "Ghi công ảnh",
+
+    fictionalNote:
+      "Vườn thú Đồi Aoba là vườn thú giả định, tách biệt với thông tin cơ sở có thật.",
+
+    footer:
+      "Hướng dẫn động vật đa ngôn ngữ · Thử nghiệm",
+
+    bottomNavAria:
+      "Menu điều hướng",
+
+    moreZoos:
+      "Thêm {count} cơ sở"
+
+  }
+
+};
+
+/* ==========================================
+   3. 動物データ
+   既存データを維持
+========================================== */
+
+const demoAnimals = [
+  {
+    id: "red-panda",
+
+    name: {
+      ja: "レッサーパンダ",
+      en: "Red panda",
+      "zh-CN": "小熊猫",
+      ko: "레서판다",
+      th: "แพนด้าแดง",
+      vi: "Gấu trúc đỏ"
+    },
+
+    emoji: "🐾",
+
+    image: "",
+    imageAlt: "",
+
+    photoCredit: "",
+    photoLicense: "",
+    photoSourceUrl: "",
+
+    zoos: [],
+    zoosSource: "日本動物園水族館協会（JAZA）",
+    zoosCheckedAt: "",
+
+    jazaUrl: "https://www.jaza.jp/animal/search"
+  }
+];
+
+/* ==========================================
+   4. 要素取得
+========================================== */
+
+const languageSelect =
+  document.getElementById("languageSelect");
+
+const bottomNav =
+  document.querySelector(".bottom-nav");
+
+const animalGrid =
+  document.getElementById("animalGrid");
+
+/* ==========================================
+   5. 言語コードの検証
+========================================== */
+
+function normalizeLanguage(language) {
+
+  if (
+    typeof language === "string" &&
+    SUPPORTED_LANGUAGES.includes(language) &&
+    Object.prototype.hasOwnProperty.call(
+      translations,
+      language
+    )
+  ) {
+    return language;
+  }
+
+  return "ja";
+}
+
+/* ==========================================
+   6. localStorage
+========================================== */
+
+function getSavedLanguage() {
+
+  try {
+
+    const saved =
+      window.localStorage.getItem(STORAGE_KEY);
+
+    return normalizeLanguage(saved);
+
+  } catch (error) {
+
+    return "ja";
+
+  }
+}
+
+function saveLanguage(language) {
+
+  try {
+
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      language
+    );
+
+  } catch (error) {
+
+    // 保存できない場合も切替処理は継続する
+
+  }
+}
+
+/* ==========================================
+   7. rubyを除いた文字列を取得
+========================================== */
+
+function plainText(value) {
+
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  const template =
+    document.createElement("template");
+
+  template.innerHTML = value;
+
+  template.content
+    .querySelectorAll("rt")
+    .forEach(function(element) {
+
+      element.remove();
+
+    });
+
+  return template.content.textContent || "";
+}
+
+/* ==========================================
+   8. 翻訳辞書のチェック
+========================================== */
+
+function validateTranslations() {
+
+  const referenceKeys =
+    Object.keys(translations.ja);
+
+  SUPPORTED_LANGUAGES.forEach(function(language) {
+
+    const dictionary =
+      translations[language];
+
+    if (!dictionary) {
+
+      console.error(
+        "翻訳辞書がありません:",
+        language
+      );
+
+      return;
+    }
+
+    referenceKeys.forEach(function(key) {
+
+      if (
+        !Object.prototype.hasOwnProperty.call(
+          dictionary,
+          key
+        )
+      ) {
+
+        console.error(
+          "翻訳キーがありません:",
+          language,
+          key
+        );
+
+      } else if (
+        typeof dictionary[key] !== "string" ||
+        dictionary[key].trim() === ""
+      ) {
+
+        console.error(
+          "翻訳値が空です:",
+          language,
+          key
+        );
+
+      }
+
+    });
+
+  });
+
+}
+
+/* ==========================================
+   9. HTMLのdata-i18nをチェック
+========================================== */
+
+function validateHTMLKeys() {
+
+  const elements =
+    document.querySelectorAll(
+      "[data-i18n], [data-i18n-aria], [data-i18n-title]"
+    );
+
+  elements.forEach(function(element) {
+
+    [
+      "data-i18n",
+      "data-i18n-aria",
+      "data-i18n-title"
+    ].forEach(function(attribute) {
+
+      const key =
+        element.getAttribute(attribute);
+
+      if (!key) {
+        return;
+      }
+
+      SUPPORTED_LANGUAGES.forEach(function(language) {
+
+        if (
+          !Object.prototype.hasOwnProperty.call(
+            translations[language],
+            key
+          )
+        ) {
+
+          console.error(
+            "HTMLと辞書のキーが一致しません:",
+            attribute,
+            key,
+            language
+          );
+
+        }
+
+      });
+
+    });
+
+  });
+
+}
+
+/* ==========================================
+   10. 翻訳文を取得
+========================================== */
+
+function getTranslation(language, key) {
+
+  const dictionary =
+    translations[language];
+
+  if (
+    dictionary &&
+    Object.prototype.hasOwnProperty.call(
+      dictionary,
+      key
+    )
+  ) {
+
+    return dictionary[key];
+
+  }
+
+  return translations.ja[key] || "";
+}
+
+/* ==========================================
+   11. 表示文言の切替
+========================================== */
+
+function updateVisibleText(language) {
+
+  document
+    .querySelectorAll("[data-i18n]")
+    .forEach(function(element) {
+
+      const key =
+        element.getAttribute("data-i18n");
+
+      const translatedText =
+        getTranslation(language, key);
+
+      element.innerHTML = translatedText;
+
+    });
+
+}
+
+/* ==========================================
+   12. aria-labelの切替
+========================================== */
+
+function updateAriaLabels(language) {
+
+  document
+    .querySelectorAll("[data-i18n-aria]")
+    .forEach(function(element) {
+
+      const key =
+        element.getAttribute("data-i18n-aria");
+
+      const translatedText =
+        getTranslation(language, key);
+
+      element.setAttribute(
+        "aria-label",
+        plainText(translatedText)
+      );
+
+    });
+
+}
+
+/* ==========================================
+   13. title属性の切替
+========================================== */
+
+function updateTitles(language) {
+
+  document
+    .querySelectorAll("[data-i18n-title]")
+    .forEach(function(element) {
+
+      const key =
+        element.getAttribute("data-i18n-title");
+
+      const translatedText =
+        getTranslation(language, key);
+
+      element.setAttribute(
+        "title",
+        plainText(translatedText)
+      );
+
+    });
+
+}
+
+/* ==========================================
+   14. ページタイトルとmeta
+========================================== */
+
+function updatePageMetadata(language) {
+
+  const brand =
+    plainText(getTranslation(language, "brand"));
+
+  const brandSub =
+    plainText(getTranslation(language, "brandSub"));
+
+  document.title =
+    brand + " | " + brandSub;
+
+  const description =
+    document.querySelector(
+      'meta[name="description"]'
+    );
+
+  if (description) {
+
+    description.setAttribute(
+      "content",
+      plainText(
+        getTranslation(language, "intro")
+      )
+    );
+
+  }
+
+}
+
+/* ==========================================
+   15. 動物カード
+========================================== */
+
+function renderAnimals(language) {
+
+  if (!animalGrid) {
+    return;
+  }
+
+  animalGrid.replaceChildren();
+
+  demoAnimals.forEach(function(animal) {
+
+    const card =
+      document.createElement("article");
+
+    card.className = "card";
+
+    const visual =
+      document.createElement("div");
+
+    function showEmoji() {
+
+      visual.replaceChildren();
+
+      const emoji =
+        document.createElement("span");
+
+      emoji.className = "animal-emoji";
+
+      emoji.textContent =
+        animal.emoji || "🐾";
+
+      emoji.setAttribute(
+        "aria-label",
+        animal.name[language] ||
+        animal.name.ja
+      );
+
+      visual.appendChild(emoji);
+    }
+
+    showEmoji();
+
+    if (
+      animal.image &&
+      /^images\/[a-zA-Z0-9_./-]+$/.test(animal.image) &&
+      !animal.image.includes("..")
+    ) {
+
+      const image =
+        document.createElement("img");
+
+      image.className = "animal-photo";
+
+      image.loading = "lazy";
+      image.decoding = "async";
+
+      image.alt =
+        animal.imageAlt ||
+        animal.name[language] ||
+        animal.name.ja;
+
+      image.addEventListener(
+        "error",
+        showEmoji,
+        { once: true }
+      );
+
+      image.src = animal.image;
+
+      visual.replaceChildren(image);
+
+    }
+
+    card.appendChild(visual);
+
+    const heading =
+      document.createElement("h3");
+
+    heading.textContent =
+      animal.name[language] ||
+      animal.name.ja;
+
+    card.appendChild(heading);
+
+    if (
+      animal.image &&
+      animal.photoCredit
+    ) {
+
+      const credit =
+        document.createElement("p");
+
+      credit.className = "credit";
+
+      credit.textContent =
+        plainText(
+          getTranslation(language, "credit")
+        ) +
+        ": " +
+        animal.photoCredit +
+        (
+          animal.photoLicense
+            ? " · " + animal.photoLicense
+            : ""
+        );
+
+      card.appendChild(credit);
+
+      if (
+        animal.photoSourceUrl &&
+        /^https:\/\//.test(animal.photoSourceUrl)
+      ) {
+
+        const source =
+          document.createElement("a");
+
+        source.href =
+          animal.photoSourceUrl;
+
+        source.target = "_blank";
+
+        source.rel =
+          "noopener noreferrer";
+
+        source.className = "credit";
+
+        source.textContent =
+          "↗ " + animal.photoSourceUrl;
+
+        card.appendChild(source);
+
+      }
+
+    }
+
+    const fictional =
+      document.createElement("p");
+
+    fictional.innerHTML =
+      getTranslation(
+        language,
+        "fictionalNote"
+      );
+
+    card.appendChild(fictional);
+
+    const zooTitle =
+      document.createElement("h3");
+
+    zooTitle.innerHTML =
+      getTranslation(
+        language,
+        "zoosTitle"
+      );
+
+    card.appendChild(zooTitle);
+
+    if (
+      Array.isArray(animal.zoos) &&
+      animal.zoos.length > 0
+    ) {
+
+      const list =
+        document.createElement("ul");
+
+      list.className = "zoo-list";
+
+      animal.zoos
+        .slice(0, 5)
+        .forEach(function(name) {
+
+          const item =
+            document.createElement("li");
+
+          item.textContent = name;
+
+          list.appendChild(item);
+
+        });
+
+      card.appendChild(list);
+
+      if (animal.zoos.length > 5) {
+
+        const more =
+          document.createElement("p");
+
+        const count =
+          animal.zoos.length - 5;
+
+        more.textContent =
+          getTranslation(
+            language,
+            "moreZoos"
+          ).replace(
+            "{count}",
+            String(count)
+          );
+
+        card.appendChild(more);
+
+      }
+
+      const source =
+        document.createElement("p");
+
+      source.className = "credit";
+
+      source.textContent =
+        (animal.zoosSource || "JAZA") +
+        " · " +
+        (animal.zoosCheckedAt || "");
+
+      card.appendChild(source);
+
+    } else {
+
+      const empty =
+        document.createElement("p");
+
+      empty.innerHTML =
+        getTranslation(
+          language,
+          "noZoos"
+        );
+
+      card.appendChild(empty);
+
+    }
+
+    const link =
+      document.createElement("a");
+
+    link.className = "btn";
+
+    link.href =
+      animal.jazaUrl ||
+      "https://www.jaza.jp/animal/search";
+
+    link.target = "_blank";
+
+    link.rel =
+      "noopener noreferrer";
+
+    link.textContent =
+      plainText(
+        getTranslation(
+          language,
+          "jazaLink"
+        )
+      ) + " ↗";
+
+    card.appendChild(link);
+
+    animalGrid.appendChild(card);
+
+  });
+
+}
+
+/* ==========================================
+   16. 下部バーの余白調整
+========================================== */
+
+function updateBottomNavSpace() {
+
+  if (!bottomNav) {
+    return;
+  }
+
+  const height =
+    Math.ceil(
+      bottomNav.getBoundingClientRect().height
+    );
+
+  if (
+    !Number.isFinite(height) ||
+    height <= 0
+  ) {
+    return;
+  }
+
+  document.body.style.paddingBottom =
+    (height + 20) + "px";
+
+}
+
+/* ==========================================
+   17. 言語切替のメイン処理
+========================================== */
+
+function applyLanguage(language) {
+
+  const selectedLanguage =
+    normalizeLanguage(language);
+
+  document.documentElement.lang =
+    selectedLanguage;
+
+  /*
+    重要:
+    言語の表示更新を先に実行する。
+    動物カードの処理で問題が発生しても
+    ページ全体の翻訳を止めない。
+  */
+
+  updateVisibleText(selectedLanguage);
+
+  updateAriaLabels(selectedLanguage);
+
+  updateTitles(selectedLanguage);
+
+  updatePageMetadata(selectedLanguage);
+
+  if (languageSelect) {
+
+    languageSelect.value =
+      selectedLanguage;
+
+  }
+
+  saveLanguage(selectedLanguage);
+
+  /*
+    動物カードは独立して更新する。
+  */
+
+  try {
+
+    renderAnimals(selectedLanguage);
+
+  } catch (error) {
+
+    console.error(
+      "動物カードの表示エラー:",
+      error
+    );
+
+  }
+
+  requestAnimationFrame(
+    updateBottomNavSpace
+  );
+
+}
+
+/* ==========================================
+   18. 言語選択イベント
+========================================== */
+
+function initializeLanguageSelector() {
+
+  if (!languageSelect) {
+
+    console.error(
+      "languageSelect が見つかりません。"
+    );
+
+    return;
+  }
+
+  languageSelect.addEventListener(
+    "change",
+    function(event) {
+
+      const selectedLanguage =
+        event.target.value;
+
+      applyLanguage(selectedLanguage);
+
+    }
+  );
+
+}
+
+/* ==========================================
+   19. 初期化
+========================================== */
+
+function initialize() {
+
+  validateTranslations();
+
+  validateHTMLKeys();
+
+  initializeLanguageSelector();
+
+  const savedLanguage =
+    getSavedLanguage();
+
+  applyLanguage(savedLanguage);
+
+  window.addEventListener(
+    "resize",
+    updateBottomNavSpace
+  );
+
+  if (
+    "ResizeObserver" in window &&
+    bottomNav
+  ) {
+
+    const observer =
+      new ResizeObserver(function() {
+
+        updateBottomNavSpace();
+
+      });
+
+    observer.observe(bottomNav);
+
+  }
+
+  if (
+    document.fonts &&
+    document.fonts.ready
+  ) {
+
+    document.fonts.ready
+      .then(function() {
+
+        updateBottomNavSpace();
+
+      })
+      .catch(function() {
+
+        updateBottomNavSpace();
+
+      });
+
+  }
+
+}
+
+/* ==========================================
+   20. 実行
+========================================== */
+
+if (document.readyState === "loading") {
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initialize,
+    { once: true }
+  );
+
+} else {
+
+  initialize();
+
+}
+
+</script>
