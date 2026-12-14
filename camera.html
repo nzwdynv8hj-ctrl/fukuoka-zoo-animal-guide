@@ -749,6 +749,11 @@
       let recognitionRequestId = 0;
       let realtimeTimer = null;
       let isClassifying = false;
+      // 認識精度改善: 候補合算・低信頼判定・フレーム平均の設定
+      const CLASSIFY_TOP_K = 10;
+      const LOW_CONFIDENCE_THRESHOLD = 0.15;
+      const REALTIME_HISTORY_LIMIT = 5;
+      let realtimeScoreHistory = [];
 
       const predictionLabels = [
         [/^African elephant\b/i, "アフリカゾウ"],
@@ -1043,6 +1048,68 @@
         return zooClassMatches.find((rule) => rule.pattern.test(className)) || null;
       }
 
+      // 上位候補を園内種に照合し、同じ園内候補（names の組）に当たる
+      // 候補の確率を合算して「園内候補スコア」を作る。
+      // names が複数のルール（カバ・コビトカバ等）は、写真だけでは
+      // 区別できない候補群としてそのまま1候補に保ち、種を断定しない。
+      function aggregateZooCandidates(predictions) {
+        const candidates = new Map();
+        predictions.forEach((item) => {
+          const match = findZooMatch(item.className);
+          if (!match) return;
+          const key = match.names.join("・");
+          const probability = Number(item.probability) || 0;
+          const existing = candidates.get(key);
+          if (existing) {
+            existing.score += probability;
+            if (probability > existing.representativeProbability) {
+              existing.representativeClassName = item.className;
+              existing.representativeProbability = probability;
+            }
+          } else {
+            candidates.set(key, {
+              key,
+              names: match.names,
+              note: match.note,
+              match,
+              score: probability,
+              representativeClassName: item.className,
+              representativeProbability: probability
+            });
+          }
+        });
+        return [...candidates.values()].sort((a, b) => b.score - a.score);
+      }
+
+      // 直近フレーム分の園内候補スコアを平均化して表示を安定させる。
+      // 履歴には園内候補がなかったフレーム（空配列）も含めるため、
+      // 候補が消えた場合は平均スコアが徐々に下がる。
+      function averageZooCandidates(history) {
+        if (!history.length) return [];
+        const totals = new Map();
+        history.forEach((frameCandidates) => {
+          frameCandidates.forEach((candidate) => {
+            const existing = totals.get(candidate.key);
+            if (existing) {
+              existing.score += candidate.score;
+              if (candidate.representativeProbability > existing.representativeProbability) {
+                existing.representativeClassName = candidate.representativeClassName;
+                existing.representativeProbability = candidate.representativeProbability;
+              }
+            } else {
+              totals.set(candidate.key, { ...candidate });
+            }
+          });
+        });
+        return [...totals.values()]
+          .map((candidate) => ({ ...candidate, score: candidate.score / history.length }))
+          .sort((a, b) => b.score - a.score);
+      }
+
+      function isLowConfidence(score) {
+        return score < LOW_CONFIDENCE_THRESHOLD;
+      }
+
       function getZooAnimalArea(animal) {
         const month = new Date().getMonth() + 1;
         const isSummer = month >= 6 && month <= 9;
@@ -1050,8 +1117,7 @@
         return zooAreas[areaId];
       }
 
-      function renderZooGuide(className) {
-        const match = findZooMatch(className);
+      function renderZooGuide(match) {
         animalLocation.hidden = false;
         if (!match) {
           locationHeading.textContent = "園内エリアの照合";
@@ -1124,15 +1190,15 @@
         return "未登録の動物候補";
       }
 
-      function renderProbabilityList(predictions) {
+      function renderProbabilityList(items) {
         probabilityList.replaceChildren();
-        predictions.slice(0, 3).forEach((item) => {
+        items.slice(0, 3).forEach((item) => {
           const percent = Math.round(item.probability * 100);
           const row = document.createElement("li");
           row.className = "probability-row";
           const name = document.createElement("span");
           name.className = "probability-name";
-          name.textContent = displayLabel(item.className);
+          name.textContent = item.label;
           const value = document.createElement("span");
           value.className = "probability-value";
           value.textContent = `${percent}%`;
@@ -1188,22 +1254,64 @@
         isClassifying = true;
         try {
           const model = await loadAnimalModel();
-          const predictions = await model.classify(image, 3);
+          const predictions = await model.classify(image, CLASSIFY_TOP_K);
           if (requestId !== recognitionRequestId) return;
           if (!predictions.length) {
             throw new Error("画像から候補を取得できませんでした。別の写真をお試しください。");
           }
           const best = predictions[0];
+          // 園内種に照合できた候補を合算し、リアルタイム時は
+          // 直近フレームの平均スコアで表示を安定させる。
+          // 写真判定では平均を使わず単発の合算スコアを使う。
+          const frameCandidates = aggregateZooCandidates(predictions);
+          let zooCandidates = frameCandidates;
+          if (realtime) {
+            realtimeScoreHistory.push(frameCandidates);
+            if (realtimeScoreHistory.length > REALTIME_HISTORY_LIMIT) {
+              realtimeScoreHistory.shift();
+            }
+            zooCandidates = averageZooCandidates(realtimeScoreHistory);
+          }
+          const topCandidate = zooCandidates[0] || null;
           resultStatus.textContent = "AIによる推定";
-          const topLabel = displayLabel(best.className);
-          resultTitle.textContent = topLabel;
-          resultMessage.textContent = realtime
-            ? "リアルタイム推定中"
-            : "この画像の推定確率です。推定が正しいとは限りません。";
-          renderProbabilityList(predictions);
-          const zooMatch = findZooMatch(best.className);
-          renderAnimalInfo(topLabel, zooMatch);
-          renderZooGuide(best.className);
+          if (topCandidate) {
+            const lowConfidence = isLowConfidence(topCandidate.score);
+            const candidateLabel = topCandidate.names.join("・");
+            resultTitle.textContent = lowConfidence
+              ? `候補：${candidateLabel}`
+              : candidateLabel;
+            resultMessage.textContent = lowConfidence
+              ? "確率が低いため候補として表示しています。動物が大きく写るように撮り直すと精度が上がります。推定が正しいとは限りません。"
+              : realtime
+                ? "リアルタイム推定中（直近のフレームを平均して表示しています）"
+                : "園の飼育種に照合できた候補の合算確率です。推定が正しいとは限りません。";
+            renderProbabilityList(zooCandidates.map((candidate) => ({
+              label: candidate.names.join("・"),
+              probability: candidate.score
+            })));
+            renderAnimalInfo(
+              displayLabel(topCandidate.representativeClassName),
+              topCandidate.match
+            );
+            renderZooGuide(topCandidate.match);
+          } else {
+            // 園内種に当たる候補がない場合は従来通り上位1位を表示し、
+            // 園内エリア案内側で照合できなかった旨を伝える。
+            const topLabel = displayLabel(best.className);
+            const lowConfidence = isLowConfidence(best.probability);
+            resultTitle.textContent = lowConfidence ? `候補：${topLabel}` : topLabel;
+            resultMessage.textContent = lowConfidence
+              ? "確率が低いため候補として表示しています。動物が大きく写るように撮り直すと精度が上がります。推定が正しいとは限りません。"
+              : realtime
+                ? "リアルタイム推定中"
+                : "この画像の推定確率です。推定が正しいとは限りません。";
+            renderProbabilityList(predictions.map((item) => ({
+              label: displayLabel(item.className),
+              probability: item.probability
+            })));
+            renderAnimalInfo(topLabel, null);
+            renderZooGuide(null);
+          }
         } catch (error) {
           if (requestId !== recognitionRequestId) return;
           resultStatus.textContent = "認識できません";
@@ -1220,6 +1328,7 @@
       }
 
       function stopRealtimeRecognition() {
+        realtimeScoreHistory = [];
         if (realtimeTimer) {
           window.clearInterval(realtimeTimer);
           realtimeTimer = null;
