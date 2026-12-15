@@ -8,7 +8,8 @@ import {
   animalGuideI18n,
   habitatRegionLabels,
   habitatUiText,
-  habitatMapSvg
+  habitatMapSvg,
+  habitatMapDefsSvg
 } from "./animal-data.js";
 
 const searchInput = document.getElementById("animalSearch");
@@ -227,7 +228,7 @@ function render() {
       habitatHeading.textContent = habitatUiText.heading[current] || habitatUiText.heading.ja;
       const mapWrap = document.createElement("div");
       mapWrap.className = "habitat-map";
-      mapWrap.innerHTML = habitatMapSvg(guide.habitat, current);
+      mapWrap.innerHTML = habitatMapSvg(guide.habitatCountries, current, guide.habitatFocus, false);
       const note = document.createElement("p");
       note.className = "habitat-note";
       const regionNames = guide.habitat.map((key) => (habitatRegionLabels[key] || {})[current] || key).join(" / ");
@@ -264,4 +265,8 @@ for (const button of filterButtons) {
 }
 searchInput.addEventListener("input", render);
 window.addEventListener("aoba-language-change", render);
+// 地図の国境パス定義を1回だけDOMに入れる（カードごとの重複を避ける）
+const habitatDefs = document.createElement("div");
+habitatDefs.innerHTML = habitatMapDefsSvg();
+document.body.append(habitatDefs);
 render();
