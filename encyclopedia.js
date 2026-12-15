@@ -4,7 +4,11 @@ import {
   categoryLabelsI18n,
   animalDisplayName,
   areaDisplayName,
-  statusDisplayName
+  statusDisplayName,
+  animalGuideI18n,
+  habitatRegionLabels,
+  habitatUiText,
+  habitatMapSvg
 } from "./animal-data.js";
 
 const searchInput = document.getElementById("animalSearch");
@@ -211,6 +215,26 @@ function render() {
       zoos.append(noRecords);
     }
 
+    const guide = animalGuideI18n[animal.name];
+    let guideBlock = null;
+    if (guide) {
+      guideBlock = document.createElement("div");
+      guideBlock.className = "guide-block";
+      const desc = document.createElement("p");
+      desc.className = "animal-description";
+      desc.textContent = guide.desc[current] || guide.desc.ja;
+      const habitatHeading = document.createElement("strong");
+      habitatHeading.textContent = habitatUiText.heading[current] || habitatUiText.heading.ja;
+      const mapWrap = document.createElement("div");
+      mapWrap.className = "habitat-map";
+      mapWrap.innerHTML = habitatMapSvg(guide.habitat, current);
+      const note = document.createElement("p");
+      note.className = "habitat-note";
+      const regionNames = guide.habitat.map((key) => (habitatRegionLabels[key] || {})[current] || key).join(" / ");
+      note.textContent = `${regionNames} — ${guide.habitatNote[current] || guide.habitatNote.ja} ${habitatUiText.mapNote[current] || habitatUiText.mapNote.ja}`;
+      guideBlock.append(desc, habitatHeading, mapWrap, note);
+    }
+
     const wikipedia = document.createElement("a");
     wikipedia.className = "animal-link";
     // 選択言語のWikipedia記事がある場合はそちらへ、なければ日本語版へ
@@ -224,7 +248,7 @@ function render() {
     wikipedia.target = "_blank";
     wikipedia.rel = "noopener noreferrer";
     wikipedia.textContent = ui.wikipedia;
-    card.append(heading, area, status, zoos, wikipedia);
+    card.append(heading, area, status, ...(guideBlock ? [guideBlock] : []), zoos, wikipedia);
     results.append(card);
   }
 }
