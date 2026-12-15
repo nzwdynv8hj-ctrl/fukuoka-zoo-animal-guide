@@ -26,8 +26,9 @@ button,input,select,textarea,summary,a{font-family:inherit}
 a{color:inherit}
 a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #bd5b19;outline-offset:3px}
 .wrap{width:min(1080px,calc(100% - 28px));margin-inline:auto}
-ruby{ruby-position:over}
-rt{font-size:.5em;color:#596c60}
+ruby{ruby-position:over;ruby-align:center}
+rt{font-size:.42em;color:#596c60;line-height:1;letter-spacing:0}
+h1 ruby,h2 ruby{line-height:1}
 html:not(:lang(ja)) rt{display:none}
 html:lang(zh-CN){--font-main:"Noto Sans SC","Microsoft YaHei",sans-serif}
 html:lang(ko){--font-main:"Noto Sans KR","Malgun Gothic",sans-serif}
@@ -123,7 +124,7 @@ main{padding:25px 0 60px}
   <div class="wrap hero-grid">
     <div>
       <span class="pill" data-i18n="hero_badge">あおば<ruby>丘動物園<rt>おかどうぶつえん</rt></ruby> デモ</span>
-      <h1 data-i18n="hero_title"><ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、もっと<ruby>知<rt>し</rt></ruby>ろう！</h1>
+      <h1 data-i18n="hero_title"><ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、<br>もっと<ruby>知<rt>し</rt></ruby>ろう！</h1>
       <p data-i18n="hero_text">カメラを<ruby>向<rt>む</rt></ruby>けるだけで、<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>や<ruby>特徴<rt>とくちょう</rt></ruby>、<ruby>見<rt>み</rt></ruby>どころがわかります。<ruby>子<rt>こ</rt></ruby>どもも<ruby>大人<rt>おとな</rt></ruby>も、<ruby>動物園<rt>どうぶつえん</rt></ruby>をもっと<ruby>楽<rt>たの</rt></ruby>しめます。</p>
       <div class="actions">
         <a class="btn primary" href="camera.html" data-i18n="btn_camera">AIカメラで<ruby>探<rt>さが</rt></ruby>す</a>
@@ -245,7 +246,7 @@ const translations = {
     crumb_home: "ホーム",
     crumb_here: "いまここ",
     hero_badge: "あおば<ruby>丘動物園<rt>おかどうぶつえん</rt></ruby> デモ",
-    hero_title: "<ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、もっと<ruby>知<rt>し</rt></ruby>ろう！",
+    hero_title: "<ruby>目<rt>め</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>の<ruby>動物<rt>どうぶつ</rt></ruby>を、<br>もっと<ruby>知<rt>し</rt></ruby>ろう！",
     hero_text: "カメラを<ruby>向<rt>む</rt></ruby>けるだけで、<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>や<ruby>特徴<rt>とくちょう</rt></ruby>、<ruby>見<rt>み</rt></ruby>どころがわかります。<ruby>子<rt>こ</rt></ruby>どもも<ruby>大人<rt>おとな</rt></ruby>も、<ruby>動物園<rt>どうぶつえん</rt></ruby>をもっと<ruby>楽<rt>たの</rt></ruby>しめます。",
     btn_camera: "AIカメラで<ruby>探<rt>さが</rt></ruby>す",
     btn_encyclopedia: "<ruby>動物図鑑<rt>どうぶつずかん</rt></ruby>を<ruby>見<rt>み</rt></ruby>る",
