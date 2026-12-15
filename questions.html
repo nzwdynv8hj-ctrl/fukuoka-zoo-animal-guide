@@ -716,6 +716,7 @@
         el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
       });
       if (translations[current].page_title) document.title = translations[current].page_title;
+      try { window.dispatchEvent(new CustomEvent("aoba-language-change", { detail: current })); } catch (e) {}
       var select = document.getElementById("languageSelect");
       if (select) {
         select.value = current;

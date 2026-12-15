@@ -1,4 +1,5 @@
-import { animalCatalog } from "./animal-data.js";
+import { animalCatalog, animalDisplayName, areaDisplayName } from "./animal-data.js";
+const lang = () => (window.__aobaLang ? window.__aobaLang() : "ja");
 
 const config = window.AOBA_SUPABASE_CONFIG || {};
 const t = (key) => (window.__aobaT ? window.__aobaT(key) : key);
@@ -20,6 +21,62 @@ const pendingList = document.getElementById("pendingList");
 const keeperNames = new Map();
 let supabase;
 let currentKeeperId;
+
+const specialtyText = {
+  "さとやまの森（日本の動物・鳥類・両生類）": {
+    en: "Satoyama Forest (Japanese animals, birds, amphibians)",
+    "zh-CN": "里山森林（日本动物・鸟类・两栖类）",
+    ko: "사토야마 숲 (일본 동물・조류・양서류)",
+    th: "ป่าซาโตยามะ (สัตว์ญี่ปุ่น นก สัตว์สะเทินน้ำสะเทินบก)",
+    vi: "Rừng Satoyama (động vật Nhật Bản, chim, lưỡng cư)"
+  },
+  "アフリカ草原（大型草食動物・鳥類）": {
+    en: "African Savanna (large herbivores, birds)",
+    "zh-CN": "非洲草原（大型草食动物・鸟类）",
+    ko: "아프리카 초원 (대형 초식동물・조류)",
+    th: "ทุ่งหญ้าแอฟริกา (สัตว์กินพืชขนาดใหญ่ นก)",
+    vi: "Thảo nguyên châu Phi (động vật ăn cỏ lớn, chim)"
+  },
+  "アジアの森と湿地（水辺の動物）": {
+    en: "Asian Forest & Wetland (waterside animals)",
+    "zh-CN": "亚洲森林与湿地（水边动物）",
+    ko: "아시아 숲과 습지 (물가 동물)",
+    th: "ป่าและพื้นที่ชุ่มน้ำเอเชีย (สัตว์ริมน้ำ)",
+    vi: "Rừng và đất ngập nước châu Á (động vật ven nước)"
+  },
+  "熱帯館・小獣館（小型哺乳類・爬虫類）": {
+    en: "Tropical House & Small Mammal House (small mammals, reptiles)",
+    "zh-CN": "热带馆・小兽馆（小型哺乳类・爬行类）",
+    ko: "열대관・소동물관 (소형 포유류・파충류)",
+    th: "อาคารเขตร้อนและสัตว์เล็ก (สัตว์เลี้ยงลูกด้วยนมขนาดเล็ก สัตว์เลื้อยคลาน)",
+    vi: "Nhà nhiệt đới & thú nhỏ (thú nhỏ, bò sát)"
+  },
+  "ふれあい広場（家畜・小動物）": {
+    en: "Petting Plaza (livestock, small animals)",
+    "zh-CN": "互动广场（家畜・小动物）",
+    ko: "교감 광장 (가축・소동물)",
+    th: "ลานสัมผัสสัตว์ (สัตว์เลี้ยงในฟาร์ม สัตว์เล็ก)",
+    vi: "Quảng trường giao lưu (gia súc, động vật nhỏ)"
+  },
+  "猛獣の丘（大型哺乳類）": {
+    en: "Predator Hill (large mammals)",
+    "zh-CN": "猛兽之丘（大型哺乳类）",
+    ko: "맹수 언덕 (대형 포유류)",
+    th: "เนินสัตว์นักล่า (สัตว์เลี้ยงลูกด้วยนมขนาดใหญ่)",
+    vi: "Đồi thú dữ (thú lớn)"
+  },
+  "総合案内（担当分野が分からない質問）": {
+    en: "General information (if you are unsure who to ask)",
+    "zh-CN": "综合咨询（不清楚该问谁时）",
+    ko: "종합 안내 (담당 분야를 모를 때)",
+    th: "ข้อมูลทั่วไป (เมื่อไม่แน่ใจว่าจะถามใคร)",
+    vi: "Thông tin chung (khi chưa biết hỏi ai)"
+  }
+};
+const specialtyDisplay = (specialty) => {
+  const entry = specialtyText[specialty];
+  return (entry && entry[lang()]) || specialty;
+};
 
 const keeperCandidates = [
   ["00000000-0000-4000-8000-000000000001", "森", "さとやまの森（日本の動物・鳥類・両生類）"],
@@ -51,12 +108,19 @@ function showConfigurationError(error) {
   document.getElementById("submitQuestion").disabled = true;
 }
 
+let currentKeepers = [];
 function renderKeeperOptions(keepers) {
+  currentKeepers = keepers;
+  const selected = keeperSelect.value;
   keeperSelect.replaceChildren(new Option(t("dyn_keeper_choose"), ""));
   for (const keeper of keepers) {
-    keeperNames.set(keeper.id, `${keeper.display_name}${t("dyn_keeper_suffix")} — ${keeper.specialty}`);
+    keeperNames.set(
+      keeper.id,
+      `${keeper.display_name}${t("dyn_keeper_suffix")} — ${specialtyDisplay(keeper.specialty)}`
+    );
     keeperSelect.add(new Option(keeperNames.get(keeper.id), keeper.id));
   }
+  keeperSelect.value = selected;
 }
 
 function renderAnswers(items) {
@@ -68,8 +132,8 @@ function renderAnswers(items) {
   for (const item of items) {
     const article = document.createElement("article");
     article.className = "answer-item";
-    appendText(article, "h3", "", item.animal_name || t("dyn_about_animal"));
-    appendText(article, "p", "muted", `${keeperNames.get(item.preferred_keeper_id) || t("dyn_keeper_default")} / ${new Date(item.created_at).toLocaleDateString("ja-JP")}`);
+    appendText(article, "h3", "", item.animal_name ? animalDisplayName(item.animal_name, lang()) : t("dyn_about_animal"));
+    appendText(article, "p", "muted", `${keeperNames.get(item.preferred_keeper_id) || t("dyn_keeper_default")} / ${new Date(item.created_at).toLocaleDateString(lang() === "zh-CN" ? "zh-CN" : lang())}`);
     appendText(article, "p", "", `${t("dyn_question_prefix")}${item.question}`);
     appendText(article, "p", "", `${t("dyn_answer_prefix")}${item.reply}`);
     answerList.append(article);
@@ -113,8 +177,8 @@ async function loadStaffQuestions() {
   for (const item of unanswered) {
     const article = document.createElement("article");
     article.className = "pending-item";
-    appendText(article, "h3", "", item.animal_name || t("dyn_about_animal"));
-    appendText(article, "p", "muted", new Date(item.created_at).toLocaleString("ja-JP"));
+    appendText(article, "h3", "", item.animal_name ? animalDisplayName(item.animal_name, lang()) : t("dyn_about_animal"));
+    appendText(article, "p", "muted", new Date(item.created_at).toLocaleString(lang() === "zh-CN" ? "zh-CN" : lang()));
     appendText(article, "p", "", item.question);
     const reply = document.createElement("textarea");
     reply.maxLength = 2000;
@@ -209,12 +273,23 @@ async function refreshStaffSession() {
   await loadStaffQuestions();
 }
 
-for (const animal of animalCatalog) {
-  animalSelect.add(new Option(animal.name, animal.name));
+function renderAnimalOptions() {
+  const selected = animalSelect.value;
+  const first = animalSelect.options[0];
+  animalSelect.replaceChildren(first);
+  for (const animal of animalCatalog) {
+    animalSelect.add(new Option(animalDisplayName(animal.name, lang()), animal.name));
+  }
+  animalSelect.value = selected;
 }
+renderAnimalOptions();
 for (const [id, name, specialty] of keeperCandidates) {
-  keeperNames.set(id, `${name}${t("dyn_keeper_suffix")} — ${specialty}`);
+  keeperNames.set(id, `${name}${t("dyn_keeper_suffix")} — ${specialtyDisplay(specialty)}`);
 }
+window.addEventListener("aoba-language-change", () => {
+  renderAnimalOptions();
+  if (currentKeepers.length) renderKeeperOptions(currentKeepers);
+});
 
 staffToggle.addEventListener("click", () => {
   const willOpen = staffPanel.hidden;
