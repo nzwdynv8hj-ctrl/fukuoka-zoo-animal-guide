@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="ja">
 <head>
+  <script>
+    (function () {
+      var supported = ["ja", "ja-ruby", "en", "zh-CN", "ko", "th", "vi"];
+      var value = "ja";
+      try { value = localStorage.getItem("aoba-hill-language") || "ja"; } catch (e) {}
+      if (supported.indexOf(value) === -1) value = "ja";
+      document.documentElement.dataset.languageMode = value;
+      document.documentElement.dataset.ruby = value === "ja-ruby" ? "on" : "off";
+      document.documentElement.lang = value === "ja-ruby" ? "ja" : value;
+    })();
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7ef">
@@ -608,6 +619,11 @@
     .topbar { transition: transform .3s ease; will-change: transform; }
     .topbar.topbar-hidden { transform: translateY(-110%); }
     @media (prefers-reduced-motion: reduce) { .topbar { transition: none; } }
+  
+    /* 読み仮名モード: 通常は非表示、「日本語（読み仮名）」選択時のみ表示 */
+    ruby { ruby-position: over; ruby-align: center; }
+    rt { display: none; }
+    html[data-ruby="on"] rt { display: ruby-text; }
   </style>
 </head>
 <body>
@@ -627,6 +643,7 @@
         <label for="languageSelect" data-i18n="lang_label">言語</label>
         <select id="languageSelect" aria-label="言語を選ぶ">
           <option value="ja">日本語</option>
+        <option value="ja-ruby">日本語（読み仮名）</option>
           <option value="en">English</option>
           <option value="zh-CN">中文（简体）</option>
           <option value="ko">한국어</option>
@@ -1338,15 +1355,22 @@
 };
     var current = "ja";
     function normalize(lang) {
-      return Object.prototype.hasOwnProperty.call(translations, lang) ? lang : "ja";
+      return lang === "ja-ruby" || Object.prototype.hasOwnProperty.call(translations, lang) ? lang : "ja";
+    }
+    function dictLang() {
+      return current === "ja-ruby" ? "ja" : current;
     }
     function t(key) {
-      var dict = translations[current] || translations.ja;
+      var dict = translations[dictLang()] || translations.ja;
       return dict[key] || translations.ja[key] || key;
     }
     function apply(lang) {
       current = normalize(lang);
-      try { document.documentElement.lang = current; } catch (e) {}
+      try {
+        document.documentElement.lang = dictLang();
+        document.documentElement.dataset.languageMode = current;
+        document.documentElement.dataset.ruby = current === "ja-ruby" ? "on" : "off";
+      } catch (e) {}
       document.querySelectorAll("[data-i18n]").forEach(function (el) {
         var value = t(el.getAttribute("data-i18n"));
         if (!value) return;
@@ -1362,8 +1386,8 @@
       document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
         el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
       });
-      if (translations[current].page_title) document.title = translations[current].page_title;
-      try { window.dispatchEvent(new CustomEvent("aoba-language-change", { detail: current })); } catch (e) {}
+      if (translations[dictLang()].page_title) document.title = translations[dictLang()].page_title;
+      try { window.dispatchEvent(new CustomEvent("aoba-language-change", { detail: dictLang() })); } catch (e) {}
       var select = document.getElementById("languageSelect");
       if (select) {
         select.value = current;
@@ -1382,7 +1406,8 @@
       });
     }
     window.__aobaT = t;
-    window.__aobaLang = function () { return current; };
+    window.__aobaLang = function () { return dictLang(); };
+    window.__aobaLanguageMode = function () { return current; };
   })();
   </script>
 
