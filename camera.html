@@ -620,6 +620,48 @@
       max-height: min(62svh, 640px);
       overflow: hidden;
       isolation: isolate;
+      /* 映像の枠（枠線・角丸の縁取り）は無くす */
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    /* 真ん中のエイム（照準）印：四隅の括弧＋中央の点。
+       従来の四角いスキャン枠の代わりに使う。操作は邪魔しない */
+    .scan-frame {
+      top: 50%;
+      left: 50%;
+      z-index: 3;
+      width: 132px;
+      height: 132px;
+      aspect-ratio: auto;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .55));
+    }
+    .scan-frame::before, .scan-frame::after { content: none; }
+    .aim-corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border: 3px solid rgba(255, 255, 255, .95);
+    }
+    .aim-corner-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
+    .aim-corner-tr { top: 0; right: 0; border-bottom: 0; border-left: 0; border-radius: 0 8px 0 0; }
+    .aim-corner-bl { bottom: 0; left: 0; border-top: 0; border-right: 0; border-radius: 0 0 0 8px; }
+    .aim-corner-br { right: 0; bottom: 0; border-top: 0; border-left: 0; border-radius: 0 0 8px 0; }
+    .aim-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d4ef83;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, .9);
+      transform: translate(-50%, -50%);
     }
     .camera-frame video, .camera-frame img {
       position: absolute;
@@ -777,7 +819,7 @@
               <p data-i18n="camera_empty_text">カメラを使うには、ブラウザーの許可が必要です。</p>
             </div>
             <div class="camera-badge"><span id="cameraStatus" data-i18n-dynamic="1" data-i18n="camera_off">カメラ未起動</span></div>
-            <div class="scan-frame" id="scanFrame" hidden aria-hidden="true"></div>
+            <div class="scan-frame" id="scanFrame" hidden aria-hidden="true"><span class="aim-corner aim-corner-tl"></span><span class="aim-corner aim-corner-tr"></span><span class="aim-corner aim-corner-bl"></span><span class="aim-corner aim-corner-br"></span><span class="aim-dot"></span></div>
           </div>
           <div class="camera-controls">
             <div class="zoom-controls" id="zoomControls">
