@@ -343,16 +343,17 @@
     }
     .scan-frame::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 9px 0 0; }
     .scan-frame::after { right: -2px; bottom: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 9px; }
-    .camera-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 14px 2px 3px; }
+    .camera-controls { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 2px 3px; }
+    .camera-controls-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
     .camera-controls .button { min-height: 43px; padding-inline: 14px; font-size: 12px; }
     .button-dark { background: var(--ink); color: white; }
     .button-dark:hover { background: #334d40; }
     .button-soft { border-color: var(--line); background: white; color: var(--ink); }
     .button-stop { border-color: #f1d7c8; background: #fff8f3; color: #965126; }
     .button-shutter {
-      width: 68px;
-      height: 68px;
-      min-height: 68px !important;
+      width: 84px;
+      height: 84px;
+      min-height: 84px !important;
       padding: 0 !important;
       border: 6px solid white;
       border-radius: 50%;
@@ -570,8 +571,8 @@
       nav a { font-size: 11px; }
       .brand-mark { width: 34px; height: 34px; }
       .camera-frame { height: min(70svh, 740px); min-height: 400px; }
-      .camera-controls .button { flex: 1 1 42%; }
-      .camera-controls .button-shutter { flex: 0 0 68px; }
+      .camera-controls-sub .button { flex: 1 1 42%; }
+      .camera-controls .button-shutter { flex: 0 0 84px; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -647,10 +648,12 @@
             <div class="scan-frame" id="scanFrame" hidden aria-hidden="true"></div>
           </div>
           <div class="camera-controls">
-            <button class="button button-dark" id="startCamera" type="button" data-i18n="start_camera">◎ カメラを起動</button>
             <button class="button button-primary button-shutter" id="capturePhoto" type="button" disabled aria-label="撮影して動物を認識" data-i18n-aria="capture_aria">●</button>
-            <button class="button button-soft" id="choosePhoto" type="button" data-i18n="choose_photo">写真を選ぶ</button>
-            <button class="button button-stop" id="stopCamera" type="button" disabled data-i18n="stop_camera">カメラを停止</button>
+            <div class="camera-controls-sub">
+              <button class="button button-dark" id="startCamera" type="button" data-i18n="start_camera">◎ カメラを起動</button>
+              <button class="button button-soft" id="choosePhoto" type="button" data-i18n="choose_photo">写真を選ぶ</button>
+              <button class="button button-stop" id="stopCamera" type="button" disabled data-i18n="stop_camera">カメラを停止</button>
+            </div>
             <input class="visually-hidden" id="photoInput" type="file" accept="image/*" aria-label="端末から写真を選択" data-i18n-aria="photo_input_aria">
           </div>
           <p class="privacy-note" data-i18n="privacy_note">写真はブラウザー内で推定し、サーバーには送信しません。初回のAIモデル読み込みにはインターネット接続が必要です。</p>
