@@ -691,6 +691,34 @@
         min-height: 380px;
       }
     }
+
+    /* iOSアプリ内ブラウザ対策: videoは画面に出さずcanvasに描画する。
+       videoを表示するとiOSがLIVE/全画面に切り替えるため、1px・画面外・透明で再生だけ維持する */
+    .camera-frame #cameraVideo {
+      position: absolute;
+      left: -10px;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      max-width: 1px;
+      max-height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .camera-frame #cameraCanvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      pointer-events: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .camera-frame #cameraCanvas[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -740,7 +768,8 @@
       <div class="scanner-layout" id="scannerLayout">
         <div class="card scanner-card">
           <div class="camera-frame" id="cameraFrame">
-            <video id="cameraVideo" autoplay playsinline webkit-playsinline muted hidden disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" x-webkit-airplay="deny" aria-label="カメラ映像" data-i18n-aria="video_aria"></video>
+            <video id="cameraVideo" autoplay playsinline webkit-playsinline muted disablepictureinpicture aria-hidden="true" tabindex="-1" controlslist="nodownload noplaybackrate noremoteplayback" x-webkit-airplay="deny" aria-label="カメラ映像" data-i18n-aria="video_aria"></video>
+            <canvas id="cameraCanvas" hidden aria-label="カメラ映像" data-i18n-aria="video_aria"></canvas>
             <img id="photoPreview" alt="選択した写真のプレビュー" hidden>
             <div class="camera-empty" id="cameraEmpty">
               <span class="camera-icon" aria-hidden="true">◎</span>
@@ -1460,6 +1489,10 @@
   <script>
     (() => {
       const video = document.getElementById("cameraVideo");
+      const cameraCanvas = document.getElementById("cameraCanvas");
+      const cameraFrame = document.getElementById("cameraFrame");
+      const cameraCanvasContext = cameraCanvas ? cameraCanvas.getContext("2d") : null;
+      let previewRafId = null;
       const preview = document.getElementById("photoPreview");
       const emptyState = document.getElementById("cameraEmpty");
       const scanFrame = document.getElementById("scanFrame");
@@ -2674,7 +2707,6 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
           const deviceZoom = Math.min(deviceZoomRange.max, Math.max(deviceZoomRange.min, zoomLevel));
           try {
             await zoomTrack.applyConstraints({ advanced: [{ zoom: deviceZoom }] });
-            video.style.transform = "";
             return;
           } catch (error) {
             // デバイスズームが使えない端末（iOS Safari等）はデジタルズームへ切り替える
@@ -2682,7 +2714,7 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
             zoomTrack = null;
           }
         }
-        video.style.transform = zoomLevel > 1.01 ? "scale(" + zoomLevel + ")" : "";
+        // デジタルズームの拡大表示はcanvas描画側で切り取りとして反映する
       }
 
       function setZoom(value) {
@@ -2693,7 +2725,6 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
 
       function resetZoom() {
         zoomLevel = 1;
-        video.style.transform = "";
         updateZoomUi();
       }
 
@@ -2737,6 +2768,52 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
         rerenderLastResult = showShutterPrompt;
       }
 
+      // videoは画面に出さず、映像をcanvasに描画してプレビュー表示する。
+      // iOSアプリ内ブラウザでvideo表示がLIVE/全画面に切り替わるのを避けるため。
+      function drawCameraPreview() {
+        previewRafId = null;
+        if (!cameraStream || !cameraCanvasContext) return;
+        if (video.videoWidth && video.videoHeight && cameraFrame) {
+          const frameWidth = cameraFrame.clientWidth;
+          const frameHeight = cameraFrame.clientHeight;
+          if (frameWidth > 0 && frameHeight > 0) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetWidth = Math.round(frameWidth * dpr);
+            const targetHeight = Math.round(frameHeight * dpr);
+            if (cameraCanvas.width !== targetWidth || cameraCanvas.height !== targetHeight) {
+              cameraCanvas.width = targetWidth;
+              cameraCanvas.height = targetHeight;
+            }
+            const rect = getZoomCropRect(
+              video.videoWidth,
+              video.videoHeight,
+              frameWidth,
+              frameHeight,
+              isDigitalZoomActive() ? zoomLevel : 1
+            );
+            cameraCanvasContext.drawImage(
+              video,
+              rect.x, rect.y, rect.width, rect.height,
+              0, 0, cameraCanvas.width, cameraCanvas.height
+            );
+          }
+        }
+        previewRafId = window.requestAnimationFrame(drawCameraPreview);
+      }
+
+      function startCameraPreview() {
+        if (previewRafId === null) {
+          previewRafId = window.requestAnimationFrame(drawCameraPreview);
+        }
+      }
+
+      function stopCameraPreview() {
+        if (previewRafId !== null) {
+          window.cancelAnimationFrame(previewRafId);
+          previewRafId = null;
+        }
+      }
+
       function showToast(message) {
         toast.textContent = message;
         toast.classList.add("visible");
@@ -2772,7 +2849,8 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
         };
         preview.src = url;
         preview.hidden = false;
-        video.hidden = true;
+        stopCameraPreview();
+        cameraCanvas.hidden = true;
         emptyState.hidden = true;
         scanFrame.hidden = true;
         resultImage.src = url;
@@ -2814,7 +2892,8 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
           video.disablePictureInPicture = true;
           video.removeAttribute("controls");
           video.srcObject = cameraStream;
-          video.hidden = false;
+          cameraCanvas.hidden = false;
+          startCameraPreview();
           const playPromise = video.play();
           if (playPromise && typeof playPromise.catch === "function") {
             playPromise.catch(() => {});
@@ -2845,9 +2924,10 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
           cameraStream.getTracks().forEach((track) => track.stop());
           cameraStream = null;
         }
+        stopCameraPreview();
         video.srcObject = null;
         resetZoom();
-        video.hidden = true;
+        cameraCanvas.hidden = true;
         scanFrame.hidden = true;
         startButton.disabled = false;
         captureButton.disabled = true;
@@ -2867,7 +2947,7 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
         }
         const canvas = document.createElement("canvas");
         const rect = isDigitalZoomActive()
-          ? getZoomCropRect(video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight, zoomLevel)
+          ? getZoomCropRect(video.videoWidth, video.videoHeight, cameraCanvas.clientWidth, cameraCanvas.clientHeight, zoomLevel)
           : { x: 0, y: 0, width: video.videoWidth, height: video.videoHeight };
         canvas.width = Math.max(1, Math.round(rect.width));
         canvas.height = Math.max(1, Math.round(rect.height));
