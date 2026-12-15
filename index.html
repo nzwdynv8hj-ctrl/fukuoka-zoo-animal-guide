@@ -86,7 +86,12 @@ main{padding:25px 0 60px}
   .animals-art{min-height:240px}
   .brand small{display:none}
 }
-</style>
+
+    /* hide top bar on scroll down */
+    .topbar { transition: transform .3s ease; will-change: transform; }
+    .topbar.topbar-hidden { transform: translateY(-110%); }
+    @media (prefers-reduced-motion: reduce) { .topbar { transition: none; } }
+  </style>
 </head>
 <body>
 <header class="topbar">
@@ -582,5 +587,27 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 </script>
-</body>
+
+    <script>
+      (function () {
+        var bar = document.querySelector('.topbar');
+        if (!bar) return;
+        var lastY = window.scrollY || 0;
+        var ticking = false;
+        function onScroll() {
+          var y = window.scrollY || 0;
+          if (y > 120 && y > lastY + 4) {
+            bar.classList.add('topbar-hidden');
+          } else if (y < lastY - 4 || y <= 120) {
+            bar.classList.remove('topbar-hidden');
+          }
+          lastY = y;
+          ticking = false;
+        }
+        window.addEventListener('scroll', function () {
+          if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+        }, { passive: true });
+      })();
+    </script>
+  </body>
 </html>

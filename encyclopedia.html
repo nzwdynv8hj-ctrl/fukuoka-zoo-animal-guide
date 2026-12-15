@@ -77,6 +77,11 @@
     .nav-emoji{font-size:22px}
     .lang-wrap{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
     .lang-wrap select{min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+  
+    /* hide top bar on scroll down */
+    .topbar { transition: transform .3s ease; will-change: transform; }
+    .topbar.topbar-hidden { transform: translateY(-110%); }
+    @media (prefers-reduced-motion: reduce) { .topbar { transition: none; } }
   </style>
 </head>
 <body>
@@ -328,5 +333,27 @@
   })();
   </script>
   <script type="module" src="encyclopedia.js"></script>
-</body>
+
+    <script>
+      (function () {
+        var bar = document.querySelector('.topbar');
+        if (!bar) return;
+        var lastY = window.scrollY || 0;
+        var ticking = false;
+        function onScroll() {
+          var y = window.scrollY || 0;
+          if (y > 120 && y > lastY + 4) {
+            bar.classList.add('topbar-hidden');
+          } else if (y < lastY - 4 || y <= 120) {
+            bar.classList.remove('topbar-hidden');
+          }
+          lastY = y;
+          ticking = false;
+        }
+        window.addEventListener('scroll', function () {
+          if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
+        }, { passive: true });
+      })();
+    </script>
+  </body>
 </html>
