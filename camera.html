@@ -608,6 +608,90 @@
     .topbar { transition: transform .3s ease; will-change: transform; }
     .topbar.topbar-hidden { transform: translateY(-110%); }
     @media (prefers-reduced-motion: reduce) { .topbar { transition: none; } }
+  
+    /* --- カメラ表示安定化（iPhoneでの崩れ・跳ね対策） --- */
+    body { overflow-anchor: none; }
+    .scanner-layout, .scanner-card, .result-card { min-width: 0; }
+    .scanner-layout { align-items: start; }
+    .camera-frame {
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 4 / 3;
+      max-height: min(62svh, 640px);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .camera-frame video, .camera-frame img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .camera-frame video[hidden], .camera-frame img[hidden] { display: none; }
+    /* iOS標準の再生ボタン／コントロールを出さない */
+    video::-webkit-media-controls,
+    video::-webkit-media-controls-enclosure,
+    video::-webkit-media-controls-panel,
+    video::-webkit-media-controls-play-button,
+    video::-webkit-media-controls-start-playback-button,
+    video::-webkit-media-controls-overlay-play-button {
+      display: none !important;
+      -webkit-appearance: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .camera-badge, .scan-frame { pointer-events: none; }
+    .camera-controls {
+      position: relative;
+      z-index: 2;
+      background: var(--paper);
+    }
+    .bottom-nav { z-index: 40; }
+    .toast { bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 50; }
+    /* カメラ起動時に見出しを消して高さが急変しないよう、場所を残す */
+    body.camera-active #camera-page-heading,
+    body.camera-active #finder-heading { display: flex; }
+    /* 結果欄：文字量が変わっても高さが跳ねないよう確保する */
+    #resultTitle { display: block; min-height: 2.6em; }
+    #resultMessage { min-height: 3.4em; }
+    .probability-list { min-height: 126px; }
+    body.camera-active .probability-list[hidden] {
+      display: block;
+      visibility: hidden;
+    }
+    /* リアルタイム中は結果エリアの高さを固定し、中だけスクロールさせる。
+       説明・地図が出入りしてもページ全体が上下に跳ねない。 */
+    body.camera-active .result-placeholder {
+      height: min(72svh, 700px);
+      min-height: 420px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      align-content: start;
+      scrollbar-gutter: stable;
+    }
+    .animal-info, .animal-location { overflow-wrap: anywhere; }
+    .habitat-map svg { display: block; width: 100%; height: auto; max-width: 100%; }
+    @media (max-width: 780px) {
+      .camera-frame {
+        aspect-ratio: 3 / 4;
+        max-height: min(58svh, 560px);
+        min-height: 0;
+      }
+      body.camera-active .result-placeholder {
+        height: min(68svh, 640px);
+        min-height: 380px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -657,7 +741,7 @@
       <div class="scanner-layout" id="scannerLayout">
         <div class="card scanner-card">
           <div class="camera-frame" id="cameraFrame">
-            <video id="cameraVideo" autoplay playsinline muted hidden aria-label="カメラ映像" data-i18n-aria="video_aria"></video>
+            <video id="cameraVideo" autoplay playsinline webkit-playsinline muted hidden disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback" x-webkit-airplay="deny" aria-label="カメラ映像" data-i18n-aria="video_aria"></video>
             <img id="photoPreview" alt="選択した写真のプレビュー" hidden>
             <div class="camera-empty" id="cameraEmpty">
               <span class="camera-icon" aria-hidden="true">◎</span>
@@ -2768,8 +2852,13 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
           clearSelectedImage();
           preview.removeAttribute("src");
           cameraStream = stream;
+          video.disablePictureInPicture = true;
           video.srcObject = cameraStream;
           video.hidden = false;
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {});
+          }
           preview.hidden = true;
           emptyState.hidden = true;
           scanFrame.hidden = false;
