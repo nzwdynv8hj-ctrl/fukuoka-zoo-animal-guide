@@ -577,6 +577,16 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
+  
+    /* i18n: bottom navigation (shared with top page) */
+    body { padding-bottom: calc(115px + env(safe-area-inset-bottom)); }
+    .bottom-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;background:rgba(255,254,250,.98);border-top:1px solid var(--line);padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -5px 25px #20352d16}
+    .bottom-inner{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+    .bottom-inner a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:66px;border-radius:16px;padding:5px 3px;font-weight:900;font-size:12px;line-height:1.5;text-decoration:none;min-width:0;color:var(--ink)}
+    .bottom-inner a[aria-current="page"]{background:var(--green);color:#fff;text-decoration:underline;text-underline-offset:3px}
+    .nav-emoji{font-size:22px}
+    .lang-wrap{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+    .lang-wrap select{min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
   </style>
 </head>
 <body>
@@ -584,14 +594,25 @@
     <div class="wrap topbar-inner">
       <a class="brand" href="index.html" aria-label="どうぶつ発見 ホーム">
         <span class="brand-mark" aria-hidden="true">葉</span>
-        <span>どうぶつ発見<small>あおば丘動物園 デモ</small></span>
+        <span><span data-i18n="brand_name">どうぶつ発見</span><small data-i18n="brand_sub">あおば丘動物園 デモ</small></span>
       </a>
-      <nav aria-label="メインメニュー">
+      <nav aria-label="メインメニュー" data-i18n-aria="menu_aria">
         <a href="index.html">ホーム</a>
         <a href="camera.html" aria-current="page">AIカメラ</a>
         <a href="encyclopedia.html">動物図鑑</a>
         <a href="questions.html">飼育員に質問</a>
       </nav>
+      <div class="lang-wrap">
+        <label for="languageSelect" data-i18n="lang_label">言語</label>
+        <select id="languageSelect" aria-label="言語を選ぶ">
+          <option value="ja">日本語</option>
+          <option value="en">English</option>
+          <option value="zh-CN">中文（简体）</option>
+          <option value="ko">한국어</option>
+          <option value="th">ไทย</option>
+          <option value="vi">Tiếng Việt</option>
+        </select>
+      </div>
     </div>
   </header>
 
@@ -599,61 +620,61 @@
     <section class="section-heading" id="camera-page-heading" aria-labelledby="find-title">
       <div>
         <p class="section-kicker">ANIMAL FINDER</p>
-        <h1 id="camera-page-title">AIカメラ</h1>
-        <p>カメラで撮影するか、写真を選んでください。認識結果から園内エリアをご案内します。</p>
+        <h1 id="camera-page-title" data-i18n="title">AIカメラ</h1>
+        <p data-i18n="intro">カメラで撮影するか、写真を選んでください。認識結果から園内エリアをご案内します。</p>
       </div>
     </section>
     <section id="find" aria-labelledby="finder-title">
       <div class="section-heading" id="finder-heading">
         <div>
           <p class="section-kicker">ANIMAL FINDER</p>
-          <h2 id="finder-title">動物を見つける</h2>
-          <p>カメラを起動すると、映像をリアルタイムで解析します。</p>
+          <h2 id="finder-title" data-i18n="finder_title">動物を見つける</h2>
+          <p data-i18n="finder_text">カメラを起動すると、映像をリアルタイムで解析します。</p>
         </div>
       </div>
 
       <div class="scanner-layout" id="scannerLayout">
         <div class="card scanner-card">
           <div class="camera-frame" id="cameraFrame">
-            <video id="cameraVideo" autoplay playsinline muted hidden aria-label="カメラ映像"></video>
+            <video id="cameraVideo" autoplay playsinline muted hidden aria-label="カメラ映像" data-i18n-aria="video_aria"></video>
             <img id="photoPreview" alt="選択した写真のプレビュー" hidden>
             <div class="camera-empty" id="cameraEmpty">
               <span class="camera-icon" aria-hidden="true">◎</span>
-              <strong>カメラ映像がここに表示されます</strong>
-              <p>カメラを使うには、ブラウザーの許可が必要です。</p>
+              <strong data-i18n="camera_empty_title">カメラ映像がここに表示されます</strong>
+              <p data-i18n="camera_empty_text">カメラを使うには、ブラウザーの許可が必要です。</p>
             </div>
-            <div class="camera-badge"><span class="live-dot"></span><span id="cameraStatus">カメラ未起動</span></div>
+            <div class="camera-badge"><span class="live-dot"></span><span id="cameraStatus" data-i18n-dynamic="1" data-i18n="camera_off">カメラ未起動</span></div>
             <div class="scan-frame" id="scanFrame" hidden aria-hidden="true"></div>
           </div>
           <div class="camera-controls">
-            <button class="button button-dark" id="startCamera" type="button">◎ カメラを起動</button>
-            <button class="button button-primary button-shutter" id="capturePhoto" type="button" disabled aria-label="撮影して動物を認識">●</button>
-            <button class="button button-soft" id="choosePhoto" type="button">写真を選ぶ</button>
-            <button class="button button-stop" id="stopCamera" type="button" disabled>カメラを停止</button>
-            <input class="visually-hidden" id="photoInput" type="file" accept="image/*" aria-label="端末から写真を選択">
+            <button class="button button-dark" id="startCamera" type="button" data-i18n="start_camera">◎ カメラを起動</button>
+            <button class="button button-primary button-shutter" id="capturePhoto" type="button" disabled aria-label="撮影して動物を認識" data-i18n-aria="capture_aria">●</button>
+            <button class="button button-soft" id="choosePhoto" type="button" data-i18n="choose_photo">写真を選ぶ</button>
+            <button class="button button-stop" id="stopCamera" type="button" disabled data-i18n="stop_camera">カメラを停止</button>
+            <input class="visually-hidden" id="photoInput" type="file" accept="image/*" aria-label="端末から写真を選択" data-i18n-aria="photo_input_aria">
           </div>
-          <p class="privacy-note">写真はブラウザー内で推定し、サーバーには送信しません。初回のAIモデル読み込みにはインターネット接続が必要です。</p>
+          <p class="privacy-note" data-i18n="privacy_note">写真はブラウザー内で推定し、サーバーには送信しません。初回のAIモデル読み込みにはインターネット接続が必要です。</p>
         </div>
 
         <aside class="card result-card" id="resultCard" aria-live="polite">
           <div class="result-top">
-            <h3>動物の認識結果</h3>
-            <span class="status-pill" id="resultStatus">AI認識待機中</span>
+            <h3 data-i18n="result_heading">動物の認識結果</h3>
+            <span class="status-pill" id="resultStatus" data-i18n-dynamic="1" data-i18n="result_waiting">AI認識待機中</span>
           </div>
           <img class="result-image" id="resultImage" alt="AI認識に使用した写真">
           <div class="result-placeholder">
             <span class="result-animal" aria-hidden="true">🔎</span>
-            <strong id="resultTitle">写真を用意してください</strong>
-            <p id="resultMessage">写真を選ぶと、AIが画像内のものを推定します。</p>
-            <ul class="probability-list" id="probabilityList" aria-label="AI推定確率" hidden></ul>
+            <strong id="resultTitle" data-i18n-dynamic="1" data-i18n="result_title_default">写真を用意してください</strong>
+            <p id="resultMessage" data-i18n-dynamic="1" data-i18n="result_message_default">写真を選ぶと、AIが画像内のものを推定します。</p>
+            <ul class="probability-list" id="probabilityList" aria-label="AI推定確率" data-i18n-aria="prob_aria" hidden></ul>
             <div class="animal-info" id="animalInfo" hidden>
               <h4 id="animalInfoTitle"></h4>
               <p id="animalInfoDescription"></p>
               <ul class="animal-info-list" id="animalInfoLinks"></ul>
-              <a class="jaza-label" id="jazaLink" target="_blank" rel="noopener noreferrer" hidden>JAZA公式サイトで確認 ↗</a>
+              <a class="jaza-label" id="jazaLink" target="_blank" rel="noopener noreferrer" hidden data-i18n="jaza_link">JAZA公式サイトで確認 ↗</a>
             </div>
             <div class="animal-location" id="animalLocation" hidden>
-              <h4 id="locationHeading">園内の場所</h4>
+              <h4 id="locationHeading" data-i18n-dynamic="1" data-i18n="location_heading_default">園内の場所</h4>
               <p id="locationCandidates"></p>
               <p class="location-area" id="locationArea"></p>
               <p id="locationDirections"></p>
@@ -661,12 +682,12 @@
             </div>
           </div>
           <div class="result-actions" id="resultActions" hidden>
-            <button class="button button-primary" id="retakePhoto" type="button">もう一度撮影</button>
-            <button class="button button-secondary" id="chooseAnotherPhoto" type="button">別の写真を選ぶ</button>
+            <button class="button button-primary" id="retakePhoto" type="button" data-i18n="retake">もう一度撮影</button>
+            <button class="button button-secondary" id="chooseAnotherPhoto" type="button" data-i18n="choose_another">別の写真を選ぶ</button>
           </div>
           <div class="result-warning">
-            <strong>AIの自動認識について</strong>
-            AIが自動認識を行うため、判定が間違っている場合があります。結果は目安としてご利用ください。現在のモデルが判定できる動物は一部に限られ、すべての種には対応していません。
+            <strong data-i18n="warning_title">AIの自動認識について</strong>
+            <span data-i18n="warning_text">AIが自動認識を行うため、判定が間違っている場合があります。結果は目安としてご利用ください。現在のモデルが判定できる動物は一部に限られ、すべての種には対応していません。</span>
           </div>
         </aside>
       </div>
@@ -676,25 +697,25 @@
       <div class="section-heading">
         <div>
           <p class="section-kicker">HELP</p>
-          <h2 id="faq-title">よくある質問</h2>
+          <h2 id="faq-title" data-i18n="faq_title">よくある質問</h2>
         </div>
       </div>
       <div class="faq-list">
         <details>
-          <summary>カメラが起動しないときは？</summary>
-          <p>このページを開いたブラウザーのカメラ使用許可を確認してください。カメラを使えない場合は「写真を選ぶ」から端末内の画像を選べます。カメラ機能はHTTPS接続、または端末内での試験環境で動作します。</p>
+          <summary data-i18n="faq1_q">カメラが起動しないときは？</summary>
+          <p data-i18n="faq1_a">このページを開いたブラウザーのカメラ使用許可を確認してください。カメラを使えない場合は「写真を選ぶ」から端末内の画像を選べます。カメラ機能はHTTPS接続、または端末内での試験環境で動作します。</p>
         </details>
         <details>
-          <summary>写真やカメラ映像は保存されますか？</summary>
-          <p>選択した写真はブラウザー内で処理し、サーバーへ送信・保存しません。AIモデルのファイルは初回利用時に外部から読み込まれます。</p>
+          <summary data-i18n="faq2_q">写真やカメラ映像は保存されますか？</summary>
+          <p data-i18n="faq2_a">選択した写真はブラウザー内で処理し、サーバーへ送信・保存しません。AIモデルのファイルは初回利用時に外部から読み込まれます。</p>
         </details>
         <details>
-          <summary>動物の名前を判定できますか？</summary>
-          <p>カメラ起動中は約1秒ごとに、写真選択時は選択画像を1回、MobileNet V2（ImageNet学習済みモデル）で推定します。対応する飼育種と照合できた場合は、あおば丘動物園のエリアを案内します。AIは種や亜種まで判別できない場合があり、結果が間違っていることもあります。</p>
+          <summary data-i18n="faq3_q">動物の名前を判定できますか？</summary>
+          <p data-i18n="faq3_a">カメラ起動中は約1秒ごとに、写真選択時は選択画像を1回、MobileNet V2（ImageNet学習済みモデル）で推定します。対応する飼育種と照合できた場合は、あおば丘動物園のエリアを案内します。AIは種や亜種まで判別できない場合があり、結果が間違っていることもあります。</p>
         </details>
         <details>
-          <summary>園内の場所はどのように案内されますか？</summary>
-          <p>あおば丘動物園のデモ設定にある飼育種・展示エリアをもとに、場所の目安を表示します。これは架空園の設定であり、実在する動物園の案内ではありません。AIが種を区別できない場合は複数の候補を表示します。</p>
+          <summary data-i18n="faq4_q">園内の場所はどのように案内されますか？</summary>
+          <p data-i18n="faq4_a">あおば丘動物園のデモ設定にある飼育種・展示エリアをもとに、場所の目安を表示します。これは架空園の設定であり、実在する動物園の案内ではありません。AIが種を区別できない場合は複数の候補を表示します。</p>
         </details>
       </div>
     </section>
@@ -702,11 +723,621 @@
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <strong>どうぶつ発見 — あおば丘動物園 案内デモ</strong>
-      <span>AIによる推定結果は参考情報です</span>
+      <strong data-i18n="footer_brand">どうぶつ発見 — あおば丘動物園 案内デモ</strong>
+      <span data-i18n="footer_note">AIによる推定結果は参考情報です</span>
     </div>
   </footer>
+  <nav class="bottom-nav" aria-label="メインメニュー">
+    <div class="bottom-inner">
+    <a href="index.html"><span class="nav-emoji" aria-hidden="true">🏠</span><span data-i18n="nav_home">ホーム</span></a>
+    <a href="camera.html" aria-current="page"><span class="nav-emoji" aria-hidden="true">📷</span><span data-i18n="nav_camera">AIカメラ</span></a>
+    <a href="encyclopedia.html"><span class="nav-emoji" aria-hidden="true">📖</span><span data-i18n="nav_encyclopedia">動物図鑑</span></a>
+    <a href="questions.html"><span class="nav-emoji" aria-hidden="true">💬</span><span data-i18n="nav_questions">飼育員に質問</span></a>
+    </div>
+  </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+  <script>
+  (function () {
+    "use strict";
+    var STORAGE_KEY = "aoba-hill-language";
+    var translations = {
+  "ja": {
+    "page_title": "AIカメラ | どうぶつ発見",
+    "lang_label": "言語",
+    "lang_aria": "言語を選ぶ",
+    "brand_name": "どうぶつ発見",
+    "brand_sub": "あおば丘動物園 デモ",
+    "menu_aria": "メインメニュー",
+    "title": "AIカメラ",
+    "intro": "カメラで撮影するか、写真を選んでください。認識結果から園内エリアをご案内します。",
+    "finder_title": "動物を見つける",
+    "finder_text": "カメラを起動すると、映像をリアルタイムで解析します。",
+    "camera_empty_title": "カメラ映像がここに表示されます",
+    "camera_empty_text": "カメラを使うには、ブラウザーの許可が必要です。",
+    "camera_off": "カメラ未起動",
+    "camera_on": "カメラ起動中",
+    "photo_showing": "写真を表示中",
+    "start_camera": "◎ カメラを起動",
+    "choose_photo": "写真を選ぶ",
+    "stop_camera": "カメラを停止",
+    "capture_aria": "撮影して動物を認識",
+    "photo_input_aria": "端末から写真を選択",
+    "video_aria": "カメラ映像",
+    "preview_alt": "選択した写真のプレビュー",
+    "privacy_note": "写真はブラウザー内で推定し、サーバーには送信しません。初回のAIモデル読み込みにはインターネット接続が必要です。",
+    "result_heading": "動物の認識結果",
+    "result_waiting": "AI認識待機中",
+    "result_image_alt": "AI認識に使用した写真",
+    "result_title_default": "写真を用意してください",
+    "result_message_default": "写真を選ぶと、AIが画像内のものを推定します。",
+    "prob_aria": "AI推定確率",
+    "jaza_link": "JAZA公式サイトで確認 ↗",
+    "location_heading_default": "園内の場所",
+    "retake": "もう一度撮影",
+    "choose_another": "別の写真を選ぶ",
+    "warning_title": "AIの自動認識について",
+    "warning_text": "AIが自動認識を行うため、判定が間違っている場合があります。結果は目安としてご利用ください。現在のモデルが判定できる動物は一部に限られ、すべての種には対応していません。",
+    "faq_title": "よくある質問",
+    "faq1_q": "カメラが起動しないときは？",
+    "faq1_a": "このページを開いたブラウザーのカメラ使用許可を確認してください。カメラを使えない場合は「写真を選ぶ」から端末内の画像を選べます。カメラ機能はHTTPS接続、または端末内での試験環境で動作します。",
+    "faq2_q": "写真やカメラ映像は保存されますか？",
+    "faq2_a": "選択した写真はブラウザー内で処理し、サーバーへ送信・保存しません。AIモデルのファイルは初回利用時に外部から読み込まれます。",
+    "faq3_q": "動物の名前を判定できますか？",
+    "faq3_a": "カメラ起動中は約1秒ごとに、写真選択時は選択画像を1回、MobileNet V2（ImageNet学習済みモデル）で推定します。対応する飼育種と照合できた場合は、あおば丘動物園のエリアを案内します。AIは種や亜種まで判別できない場合があり、結果が間違っていることもあります。",
+    "faq4_q": "園内の場所はどのように案内されますか？",
+    "faq4_a": "あおば丘動物園のデモ設定にある飼育種・展示エリアをもとに、場所の目安を表示します。これは架空園の設定であり、実在する動物園の案内ではありません。AIが種を区別できない場合は複数の候補を表示します。",
+    "footer_brand": "どうぶつ発見 — あおば丘動物園 案内デモ",
+    "footer_note": "AIによる推定結果は参考情報です",
+    "dyn_recognizing": "AI認識中",
+    "dyn_analyzing": "画像を解析しています",
+    "dyn_loading": "初回はAIモデルの読み込みに時間がかかることがあります。",
+    "dyn_no_candidate": "画像から候補を取得できませんでした。別の写真をお試しください。",
+    "dyn_estimate": "AIによる推定",
+    "dyn_candidate_prefix": "候補：",
+    "dyn_low_confidence": "確率が低いため候補として表示しています。動物が大きく写るように撮り直すと精度が上がります。推定が正しいとは限りません。",
+    "dyn_realtime_avg": "リアルタイム推定中（直近のフレームを平均して表示しています）",
+    "dyn_zoo_prob": "園の飼育種に照合できた候補の合算確率です。推定が正しいとは限りません。",
+    "dyn_realtime": "リアルタイム推定中",
+    "dyn_photo_prob": "この画像の推定確率です。推定が正しいとは限りません。",
+    "dyn_cannot": "認識できません",
+    "dyn_failed": "AI認識に失敗しました",
+    "dyn_model_unavailable": "AIモデルを利用できません。インターネット接続を確認して、もう一度お試しください。",
+    "dyn_realtime_waiting": "リアルタイムAI待機中",
+    "dyn_analyze_camera": "カメラを解析します",
+    "dyn_every_second": "約1秒ごとに推定を更新します",
+    "dyn_image_error": "画像エラー",
+    "dyn_image_cannot_show": "画像を表示できません",
+    "dyn_choose_other": "別の画像ファイルを選択してください。",
+    "dyn_ai_analyze": "AIが画像を解析します",
+    "dyn_processed_locally": "画像はブラウザー内で処理され、サーバーへ送信されません。",
+    "dyn_no_camera": "この環境ではカメラを利用できません。HTTPSで開くか、写真を選んでください。",
+    "dyn_camera_denied": "カメラの使用が許可されませんでした。ブラウザーの設定を確認するか、写真を選んでください。",
+    "dyn_camera_failed": "カメラを起動できませんでした。ほかのアプリが使用中でないか確認するか、写真を選んでください。",
+    "dyn_camera_not_ready": "カメラ映像を準備できません。少し待ってからもう一度お試しください。",
+    "dyn_photo_cannot_show": "写真を表示できませんでした。",
+    "dyn_photo_cannot_create": "写真を作成できませんでした。",
+    "dyn_choose_image": "画像ファイルを選択してください。",
+    "dyn_too_large": "画像は15MB以下のファイルを選択してください。",
+    "dyn_guide_match_title": "園内エリアの照合",
+    "dyn_guide_no_match": "AIの分類から、あおば丘動物園の設定種を照合できませんでした。",
+    "dyn_area_unknown": "展示エリアを特定できません",
+    "dyn_guide_reason": "AIモデルが別の動物として分類したか、飼育種より大まかな分類までしか推定できていない可能性があります。",
+    "dyn_not_absent": "園にいないと断定する結果ではありません。",
+    "dyn_guide_candidates": "園内の展示候補",
+    "dyn_area_differs": "候補ごとに展示エリアが異なります",
+    "dyn_status_note": "展示状況は架空園の設定です。",
+    "dyn_about_suffix": "の説明",
+    "nav_home": "ホーム",
+    "nav_camera": "AIカメラ",
+    "nav_encyclopedia": "動物図鑑",
+    "nav_questions": "飼育員に質問"
+  },
+  "en": {
+    "page_title": "AI Camera | Animal Discovery",
+    "lang_label": "Language",
+    "lang_aria": "Choose a language",
+    "brand_name": "Animal Discovery",
+    "brand_sub": "Aoba Hill Zoo Demo",
+    "menu_aria": "Main menu",
+    "title": "AI Camera",
+    "intro": "Take a photo with the camera or choose a photo. We will guide you to the area in the zoo based on the result.",
+    "finder_title": "Find an animal",
+    "finder_text": "When you start the camera, the video is analyzed in real time.",
+    "camera_empty_title": "Camera video will appear here",
+    "camera_empty_text": "Browser permission is required to use the camera.",
+    "camera_off": "Camera off",
+    "camera_on": "Camera on",
+    "photo_showing": "Showing photo",
+    "start_camera": "◎ Start camera",
+    "choose_photo": "Choose a photo",
+    "stop_camera": "Stop camera",
+    "capture_aria": "Take a photo and recognize the animal",
+    "photo_input_aria": "Choose a photo from your device",
+    "video_aria": "Camera video",
+    "preview_alt": "Preview of the selected photo",
+    "privacy_note": "Photos are analyzed in your browser and are not sent to a server. An internet connection is required the first time the AI model loads.",
+    "result_heading": "Animal recognition result",
+    "result_waiting": "Waiting for AI recognition",
+    "result_image_alt": "Photo used for AI recognition",
+    "result_title_default": "Please prepare a photo",
+    "result_message_default": "Choose a photo and the AI will estimate what is in the image.",
+    "prob_aria": "AI estimate probabilities",
+    "jaza_link": "Check on the official JAZA website ↗",
+    "location_heading_default": "Location in the zoo",
+    "retake": "Take another photo",
+    "choose_another": "Choose another photo",
+    "warning_title": "About automatic AI recognition",
+    "warning_text": "Because recognition is automatic, the AI may be wrong. Please use the result only as a guide. The current model can identify only some animals and does not cover all species.",
+    "faq_title": "Frequently asked questions",
+    "faq1_q": "What if the camera does not start?",
+    "faq1_a": "Check the camera permission in the browser you used to open this page. If you cannot use the camera, choose an image from your device with “Choose a photo”. The camera works over HTTPS or in a local test environment.",
+    "faq2_q": "Are photos or camera video saved?",
+    "faq2_a": "Selected photos are processed in your browser and are not sent to or saved on a server. AI model files are loaded from outside the first time you use them.",
+    "faq3_q": "Can it identify animal names?",
+    "faq3_a": "While the camera is on it estimates about once per second, and for a selected photo it estimates once, using MobileNet V2 (a model trained on ImageNet). If it matches a species kept at the zoo, it guides you to the area at Aoba Hill Zoo. The AI may not distinguish species or subspecies, and results may be wrong.",
+    "faq4_q": "How does it guide me to locations in the zoo?",
+    "faq4_a": "It shows an approximate location based on the species and exhibit areas in the Aoba Hill Zoo demo settings. This is a fictional zoo setting, not guidance for a real zoo. If the AI cannot distinguish the species, it shows multiple candidates.",
+    "footer_brand": "Animal Discovery — Aoba Hill Zoo guide demo",
+    "footer_note": "AI estimates are for reference only",
+    "dyn_recognizing": "AI recognizing",
+    "dyn_analyzing": "Analyzing the image",
+    "dyn_loading": "Loading the AI model may take some time the first time.",
+    "dyn_no_candidate": "No candidates could be obtained from the image. Please try another photo.",
+    "dyn_estimate": "AI estimate",
+    "dyn_candidate_prefix": "Candidate: ",
+    "dyn_low_confidence": "Shown as a candidate because the probability is low. Retaking the photo so the animal appears larger may improve accuracy. The estimate may not be correct.",
+    "dyn_realtime_avg": "Real-time estimation (showing the average of recent frames)",
+    "dyn_zoo_prob": "Combined probability of candidates matched to species kept at the zoo. The estimate may not be correct.",
+    "dyn_realtime": "Real-time estimation",
+    "dyn_photo_prob": "Estimated probability for this image. The estimate may not be correct.",
+    "dyn_cannot": "Cannot recognize",
+    "dyn_failed": "AI recognition failed",
+    "dyn_model_unavailable": "The AI model is unavailable. Check your internet connection and try again.",
+    "dyn_realtime_waiting": "Real-time AI waiting",
+    "dyn_analyze_camera": "Analyzing the camera",
+    "dyn_every_second": "Estimates update about once per second",
+    "dyn_image_error": "Image error",
+    "dyn_image_cannot_show": "Cannot display the image",
+    "dyn_choose_other": "Please choose another image file.",
+    "dyn_ai_analyze": "The AI will analyze the image",
+    "dyn_processed_locally": "The image is processed in your browser and is not sent to a server.",
+    "dyn_no_camera": "The camera is not available in this environment. Open this page over HTTPS or choose a photo.",
+    "dyn_camera_denied": "Camera use was not allowed. Check your browser settings or choose a photo.",
+    "dyn_camera_failed": "Could not start the camera. Check whether another app is using it, or choose a photo.",
+    "dyn_camera_not_ready": "Camera video is not ready. Wait a moment and try again.",
+    "dyn_photo_cannot_show": "Could not display the photo.",
+    "dyn_photo_cannot_create": "Could not create the photo.",
+    "dyn_choose_image": "Please choose an image file.",
+    "dyn_too_large": "Please choose a file of 15 MB or smaller.",
+    "dyn_guide_match_title": "Matching to areas in the zoo",
+    "dyn_guide_no_match": "No species in the Aoba Hill Zoo settings could be matched from the AI classification.",
+    "dyn_area_unknown": "Exhibit area cannot be identified",
+    "dyn_guide_reason": "The AI model may have classified it as a different animal, or may only be able to estimate a broader category than the species kept here.",
+    "dyn_not_absent": "This does not mean the animal is not at the zoo.",
+    "dyn_guide_candidates": "Possible exhibit areas",
+    "dyn_area_differs": "The exhibit area differs by candidate",
+    "dyn_status_note": "Exhibit status is part of the fictional zoo setting.",
+    "dyn_about_suffix": " — description",
+    "nav_home": "Home",
+    "nav_camera": "AI Camera",
+    "nav_encyclopedia": "Animal Guide",
+    "nav_questions": "Ask a Keeper"
+  },
+  "zh-CN": {
+    "page_title": "AI相机 | 动物发现",
+    "lang_label": "语言",
+    "lang_aria": "选择语言",
+    "brand_name": "动物发现",
+    "brand_sub": "青叶丘动物园 演示",
+    "menu_aria": "主菜单",
+    "title": "AI相机",
+    "intro": "请用相机拍照或选择照片。我们会根据识别结果为您指引园内区域。",
+    "finder_title": "寻找动物",
+    "finder_text": "启动相机后，画面会被实时分析。",
+    "camera_empty_title": "相机画面将显示在这里",
+    "camera_empty_text": "使用相机需要浏览器许可。",
+    "camera_off": "相机未启动",
+    "camera_on": "相机运行中",
+    "photo_showing": "正在显示照片",
+    "start_camera": "◎ 启动相机",
+    "choose_photo": "选择照片",
+    "stop_camera": "停止相机",
+    "capture_aria": "拍照并识别动物",
+    "photo_input_aria": "从设备选择照片",
+    "video_aria": "相机画面",
+    "preview_alt": "所选照片预览",
+    "privacy_note": "照片在浏览器内分析，不会发送到服务器。首次加载AI模型需要网络连接。",
+    "result_heading": "动物识别结果",
+    "result_waiting": "等待AI识别",
+    "result_image_alt": "用于AI识别的照片",
+    "result_title_default": "请准备一张照片",
+    "result_message_default": "选择照片后，AI会推测图像中的内容。",
+    "prob_aria": "AI推测概率",
+    "jaza_link": "在JAZA官方网站确认 ↗",
+    "location_heading_default": "园内位置",
+    "retake": "重新拍摄",
+    "choose_another": "选择其他照片",
+    "warning_title": "关于AI自动识别",
+    "warning_text": "由于是AI自动识别，判定可能有误。结果仅供参考。当前模型只能判定部分动物，并不涵盖所有物种。",
+    "faq_title": "常见问题",
+    "faq1_q": "相机无法启动时怎么办？",
+    "faq1_a": "请检查打开此页面的浏览器相机权限。如果无法使用相机，可以通过“选择照片”从设备中选择图像。相机功能可在HTTPS连接或本地测试环境中运行。",
+    "faq2_q": "照片或相机画面会被保存吗？",
+    "faq2_a": "所选照片在浏览器内处理，不会发送或保存到服务器。AI模型文件在首次使用时从外部加载。",
+    "faq3_q": "能判定动物名称吗？",
+    "faq3_a": "相机启动时约每秒推测一次，选择照片时推测一次，使用MobileNet V2（ImageNet训练模型）。如果与饲养物种匹配，会指引青叶丘动物园的区域。AI可能无法区分物种或亚种，结果也可能有误。",
+    "faq4_q": "如何指引园内位置？",
+    "faq4_a": "根据青叶丘动物园演示设定中的饲养物种和展示区域显示大致位置。这是虚构动物园的设定，并非真实动物园的指引。如果AI无法区分物种，会显示多个候选。",
+    "footer_brand": "动物发现 — 青叶丘动物园指南演示",
+    "footer_note": "AI推测结果仅供参考",
+    "dyn_recognizing": "AI识别中",
+    "dyn_analyzing": "正在分析图像",
+    "dyn_loading": "首次加载AI模型可能需要一些时间。",
+    "dyn_no_candidate": "无法从图像中获得候选。请尝试其他照片。",
+    "dyn_estimate": "AI推测",
+    "dyn_candidate_prefix": "候选：",
+    "dyn_low_confidence": "由于概率较低，作为候选显示。让动物在画面中更大地重新拍摄，可能会提高准确度。推测不一定正确。",
+    "dyn_realtime_avg": "实时推测中（显示最近帧的平均值）",
+    "dyn_zoo_prob": "这是与园内饲养物种匹配的候选合计概率。推测不一定正确。",
+    "dyn_realtime": "实时推测中",
+    "dyn_photo_prob": "这是该图像的推测概率。推测不一定正确。",
+    "dyn_cannot": "无法识别",
+    "dyn_failed": "AI识别失败",
+    "dyn_model_unavailable": "无法使用AI模型。请检查网络连接后重试。",
+    "dyn_realtime_waiting": "实时AI等待中",
+    "dyn_analyze_camera": "正在分析相机画面",
+    "dyn_every_second": "约每秒更新一次推测",
+    "dyn_image_error": "图像错误",
+    "dyn_image_cannot_show": "无法显示图像",
+    "dyn_choose_other": "请选择其他图像文件。",
+    "dyn_ai_analyze": "AI将分析图像",
+    "dyn_processed_locally": "图像在浏览器内处理，不会发送到服务器。",
+    "dyn_no_camera": "此环境无法使用相机。请通过HTTPS打开或选择照片。",
+    "dyn_camera_denied": "相机使用未获许可。请检查浏览器设置或选择照片。",
+    "dyn_camera_failed": "无法启动相机。请确认是否被其他应用占用，或选择照片。",
+    "dyn_camera_not_ready": "相机画面尚未准备好。请稍等后重试。",
+    "dyn_photo_cannot_show": "无法显示照片。",
+    "dyn_photo_cannot_create": "无法创建照片。",
+    "dyn_choose_image": "请选择图像文件。",
+    "dyn_too_large": "请选择15MB以下的文件。",
+    "dyn_guide_match_title": "园内区域匹配",
+    "dyn_guide_no_match": "根据AI分类，无法匹配青叶丘动物园设定中的物种。",
+    "dyn_area_unknown": "无法确定展示区域",
+    "dyn_guide_reason": "AI模型可能将其分类为其他动物，或只能推测到比饲养物种更宽泛的类别。",
+    "dyn_not_absent": "这并不表示该动物不在园内。",
+    "dyn_guide_candidates": "园内展示候选",
+    "dyn_area_differs": "各候选的展示区域不同",
+    "dyn_status_note": "展示状况是虚构动物园的设定。",
+    "dyn_about_suffix": "的说明",
+    "nav_home": "首页",
+    "nav_camera": "AI相机",
+    "nav_encyclopedia": "动物图鉴",
+    "nav_questions": "向饲养员提问"
+  },
+  "ko": {
+    "page_title": "AI 카메라 | 동물 발견",
+    "lang_label": "언어",
+    "lang_aria": "언어 선택",
+    "brand_name": "동물 발견",
+    "brand_sub": "아오바 언덕 동물원 데모",
+    "menu_aria": "메인 메뉴",
+    "title": "AI 카메라",
+    "intro": "카메라로 촬영하거나 사진을 선택해 주세요. 인식 결과를 바탕으로 원내 구역을 안내합니다.",
+    "finder_title": "동물 찾기",
+    "finder_text": "카메라를 시작하면 영상을 실시간으로 분석합니다.",
+    "camera_empty_title": "카메라 영상이 여기에 표시됩니다",
+    "camera_empty_text": "카메라를 사용하려면 브라우저 허가가 필요합니다.",
+    "camera_off": "카메라 꺼짐",
+    "camera_on": "카메라 켜짐",
+    "photo_showing": "사진 표시 중",
+    "start_camera": "◎ 카메라 시작",
+    "choose_photo": "사진 선택",
+    "stop_camera": "카메라 중지",
+    "capture_aria": "촬영하여 동물 인식",
+    "photo_input_aria": "기기에서 사진 선택",
+    "video_aria": "카메라 영상",
+    "preview_alt": "선택한 사진 미리보기",
+    "privacy_note": "사진은 브라우저 안에서 분석하며 서버로 전송하지 않습니다. 처음 AI 모델을 불러올 때는 인터넷 연결이 필요합니다.",
+    "result_heading": "동물 인식 결과",
+    "result_waiting": "AI 인식 대기 중",
+    "result_image_alt": "AI 인식에 사용한 사진",
+    "result_title_default": "사진을 준비해 주세요",
+    "result_message_default": "사진을 선택하면 AI가 이미지 속 대상을 추정합니다.",
+    "prob_aria": "AI 추정 확률",
+    "jaza_link": "JAZA 공식 사이트에서 확인 ↗",
+    "location_heading_default": "원내 위치",
+    "retake": "다시 촬영",
+    "choose_another": "다른 사진 선택",
+    "warning_title": "AI 자동 인식에 대해",
+    "warning_text": "AI가 자동 인식하므로 판정이 틀릴 수 있습니다. 결과는 참고로만 이용해 주세요. 현재 모델이 판정할 수 있는 동물은 일부에 한정되며 모든 종에 대응하지 않습니다.",
+    "faq_title": "자주 묻는 질문",
+    "faq1_q": "카메라가 시작되지 않을 때는?",
+    "faq1_a": "이 페이지를 연 브라우저의 카메라 사용 허가를 확인해 주세요. 카메라를 사용할 수 없으면 「사진 선택」에서 기기 안의 이미지를 선택할 수 있습니다. 카메라 기능은 HTTPS 연결 또는 기기 내 시험 환경에서 동작합니다.",
+    "faq2_q": "사진이나 카메라 영상이 저장되나요?",
+    "faq2_a": "선택한 사진은 브라우저 안에서 처리하며 서버로 전송·저장하지 않습니다. AI 모델 파일은 처음 사용할 때 외부에서 불러옵니다.",
+    "faq3_q": "동물 이름을 판정할 수 있나요?",
+    "faq3_a": "카메라가 켜져 있을 때는 약 1초마다, 사진 선택 시에는 선택 이미지를 1회, MobileNet V2(ImageNet 학습 모델)로 추정합니다. 대응하는 사육 종과 대조되면 아오바 언덕 동물원의 구역을 안내합니다. AI는 종이나 아종까지 구별하지 못할 수 있으며 결과가 틀릴 수도 있습니다.",
+    "faq4_q": "원내 위치는 어떻게 안내되나요?",
+    "faq4_a": "아오바 언덕 동물원 데모 설정에 있는 사육 종·전시 구역을 바탕으로 위치의 기준을 표시합니다. 이는 가상의 동물원 설정이며 실제 동물원 안내가 아닙니다. AI가 종을 구별하지 못하면 여러 후보를 표시합니다.",
+    "footer_brand": "동물 발견 — 아오바 언덕 동물원 안내 데모",
+    "footer_note": "AI 추정 결과는 참고 정보입니다",
+    "dyn_recognizing": "AI 인식 중",
+    "dyn_analyzing": "이미지를 분석하고 있습니다",
+    "dyn_loading": "처음에는 AI 모델을 불러오는 데 시간이 걸릴 수 있습니다.",
+    "dyn_no_candidate": "이미지에서 후보를 얻을 수 없었습니다. 다른 사진을 시도해 주세요.",
+    "dyn_estimate": "AI 추정",
+    "dyn_candidate_prefix": "후보: ",
+    "dyn_low_confidence": "확률이 낮아 후보로 표시하고 있습니다. 동물이 크게 보이도록 다시 촬영하면 정확도가 올라갈 수 있습니다. 추정이 올바르다고 단정할 수 없습니다.",
+    "dyn_realtime_avg": "실시간 추정 중(최근 프레임 평균을 표시하고 있습니다)",
+    "dyn_zoo_prob": "원의 사육 종과 대조된 후보의 합산 확률입니다. 추정이 올바르다고 단정할 수 없습니다.",
+    "dyn_realtime": "실시간 추정 중",
+    "dyn_photo_prob": "이 이미지의 추정 확률입니다. 추정이 올바르다고 단정할 수 없습니다.",
+    "dyn_cannot": "인식할 수 없음",
+    "dyn_failed": "AI 인식에 실패했습니다",
+    "dyn_model_unavailable": "AI 모델을 이용할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+    "dyn_realtime_waiting": "실시간 AI 대기 중",
+    "dyn_analyze_camera": "카메라를 분석합니다",
+    "dyn_every_second": "약 1초마다 추정을 업데이트합니다",
+    "dyn_image_error": "이미지 오류",
+    "dyn_image_cannot_show": "이미지를 표시할 수 없습니다",
+    "dyn_choose_other": "다른 이미지 파일을 선택해 주세요.",
+    "dyn_ai_analyze": "AI가 이미지를 분석합니다",
+    "dyn_processed_locally": "이미지는 브라우저 안에서 처리되며 서버로 전송되지 않습니다.",
+    "dyn_no_camera": "이 환경에서는 카메라를 이용할 수 없습니다. HTTPS로 열거나 사진을 선택해 주세요.",
+    "dyn_camera_denied": "카메라 사용이 허가되지 않았습니다. 브라우저 설정을 확인하거나 사진을 선택해 주세요.",
+    "dyn_camera_failed": "카메라를 시작할 수 없었습니다. 다른 앱이 사용 중인지 확인하거나 사진을 선택해 주세요.",
+    "dyn_camera_not_ready": "카메라 영상을 준비할 수 없습니다. 조금 기다린 후 다시 시도해 주세요.",
+    "dyn_photo_cannot_show": "사진을 표시할 수 없었습니다.",
+    "dyn_photo_cannot_create": "사진을 만들 수 없었습니다.",
+    "dyn_choose_image": "이미지 파일을 선택해 주세요.",
+    "dyn_too_large": "15MB 이하의 파일을 선택해 주세요.",
+    "dyn_guide_match_title": "원내 구역 대조",
+    "dyn_guide_no_match": "AI 분류에서 아오바 언덕 동물원 설정 종을 대조할 수 없었습니다.",
+    "dyn_area_unknown": "전시 구역을 특정할 수 없습니다",
+    "dyn_guide_reason": "AI 모델이 다른 동물로 분류했거나, 사육 종보다 넓은 분류까지만 추정할 수 있을 가능성이 있습니다.",
+    "dyn_not_absent": "원에 없다고 단정하는 결과가 아닙니다.",
+    "dyn_guide_candidates": "원내 전시 후보",
+    "dyn_area_differs": "후보마다 전시 구역이 다릅니다",
+    "dyn_status_note": "전시 상황은 가상 동물원의 설정입니다.",
+    "dyn_about_suffix": " 설명",
+    "nav_home": "홈",
+    "nav_camera": "AI 카메라",
+    "nav_encyclopedia": "동물 도감",
+    "nav_questions": "사육사에게 질문"
+  },
+  "th": {
+    "page_title": "กล้อง AI | ค้นพบสัตว์",
+    "lang_label": "ภาษา",
+    "lang_aria": "เลือกภาษา",
+    "brand_name": "ค้นพบสัตว์",
+    "brand_sub": "สวนสัตว์อาโอบะฮิลล์ เดโม",
+    "menu_aria": "เมนูหลัก",
+    "title": "กล้อง AI",
+    "intro": "ถ่ายภาพด้วยกล้องหรือเลือกภาพ เราจะแนะนำพื้นที่ในสวนสัตว์จากผลการจดจำ",
+    "finder_title": "ค้นหาสัตว์",
+    "finder_text": "เมื่อเริ่มกล้อง วิดีโอจะถูกวิเคราะห์แบบเรียลไทม์",
+    "camera_empty_title": "ภาพจากกล้องจะแสดงที่นี่",
+    "camera_empty_text": "ต้องได้รับอนุญาตจากเบราว์เซอร์เพื่อใช้กล้อง",
+    "camera_off": "กล้องปิดอยู่",
+    "camera_on": "กล้องเปิดอยู่",
+    "photo_showing": "กำลังแสดงภาพ",
+    "start_camera": "◎ เริ่มกล้อง",
+    "choose_photo": "เลือกภาพ",
+    "stop_camera": "หยุดกล้อง",
+    "capture_aria": "ถ่ายภาพและจดจำสัตว์",
+    "photo_input_aria": "เลือกภาพจากอุปกรณ์",
+    "video_aria": "ภาพจากกล้อง",
+    "preview_alt": "ตัวอย่างภาพที่เลือก",
+    "privacy_note": "ภาพจะถูกวิเคราะห์ในเบราว์เซอร์และไม่ถูกส่งไปยังเซิร์ฟเวอร์ การโหลดโมเดล AI ครั้งแรกต้องใช้อินเทอร์เน็ต",
+    "result_heading": "ผลการจดจำสัตว์",
+    "result_waiting": "รอการจดจำของ AI",
+    "result_image_alt": "ภาพที่ใช้จดจำด้วย AI",
+    "result_title_default": "กรุณาเตรียมภาพ",
+    "result_message_default": "เลือกภาพแล้ว AI จะประมาณสิ่งที่อยู่ในภาพ",
+    "prob_aria": "ความน่าจะเป็นโดยประมาณของ AI",
+    "jaza_link": "ตรวจสอบที่เว็บไซต์ทางการของ JAZA ↗",
+    "location_heading_default": "ตำแหน่งในสวนสัตว์",
+    "retake": "ถ่ายอีกครั้ง",
+    "choose_another": "เลือกภาพอื่น",
+    "warning_title": "เกี่ยวกับการจดจำอัตโนมัติของ AI",
+    "warning_text": "เนื่องจาก AI จดจำโดยอัตโนมัติ ผลอาจผิดพลาดได้ กรุณาใช้ผลเป็นเพียงแนวทาง โมเดลปัจจุบันระบุสัตว์ได้เพียงบางชนิดและไม่ครอบคลุมทุกสายพันธุ์",
+    "faq_title": "คำถามที่พบบ่อย",
+    "faq1_q": "หากกล้องไม่เริ่มทำงาน?",
+    "faq1_a": "ตรวจสอบสิทธิ์การใช้กล้องในเบราว์เซอร์ที่เปิดหน้านี้ หากใช้กล้องไม่ได้ สามารถเลือกภาพจากอุปกรณ์ด้วย “เลือกภาพ” ฟังก์ชันกล้องทำงานผ่าน HTTPS หรือในสภาพแวดล้อมทดสอบภายในอุปกรณ์",
+    "faq2_q": "ภาพหรือวิดีโอจากกล้องถูกบันทึกหรือไม่?",
+    "faq2_a": "ภาพที่เลือกจะถูกประมวลผลในเบราว์เซอร์และไม่ถูกส่งหรือบันทึกไปยังเซิร์ฟเวอร์ ไฟล์โมเดล AI จะถูกโหลดจากภายนอกเมื่อใช้ครั้งแรก",
+    "faq3_q": "ระบุชื่อสัตว์ได้หรือไม่?",
+    "faq3_a": "ขณะเปิดกล้องจะประมาณทุก ๆ ประมาณ 1 วินาที และเมื่อเลือกภาพจะประมาณ 1 ครั้ง โดยใช้ MobileNet V2 (โมเดลที่ฝึกด้วย ImageNet) หากตรงกับสัตว์ที่เลี้ยงไว้ จะแนะนำพื้นที่ในสวนสัตว์อาโอบะฮิลล์ AI อาจแยกชนิดหรือชนิดย่อยไม่ได้ และผลอาจผิดพลาด",
+    "faq4_q": "แนะนำตำแหน่งในสวนสัตว์อย่างไร?",
+    "faq4_a": "แสดงตำแหน่งโดยประมาณจากสัตว์ที่เลี้ยงและพื้นที่จัดแสดงในการตั้งค่าเดโมของสวนสัตว์อาโอบะฮิลล์ นี่เป็นการตั้งค่าสวนสัตว์สมมติ ไม่ใช่คำแนะนำของสวนสัตว์จริง หาก AI แยกชนิดไม่ได้ จะแสดงตัวเลือกหลายรายการ",
+    "footer_brand": "ค้นพบสัตว์ — เดโมแนะนำสวนสัตว์อาโอบะฮิลล์",
+    "footer_note": "ผลประมาณของ AI เป็นข้อมูลอ้างอิงเท่านั้น",
+    "dyn_recognizing": "AI กำลังจดจำ",
+    "dyn_analyzing": "กำลังวิเคราะห์ภาพ",
+    "dyn_loading": "การโหลดโมเดล AI ครั้งแรกอาจใช้เวลา",
+    "dyn_no_candidate": "ไม่สามารถรับตัวเลือกจากภาพได้ กรุณาลองภาพอื่น",
+    "dyn_estimate": "การประมาณของ AI",
+    "dyn_candidate_prefix": "ตัวเลือก: ",
+    "dyn_low_confidence": "แสดงเป็นตัวเลือกเนื่องจากความน่าจะเป็นต่ำ การถ่ายใหม่ให้สัตว์ปรากฏใหญ่ขึ้นอาจเพิ่มความแม่นยำ การประมาณอาจไม่ถูกต้อง",
+    "dyn_realtime_avg": "กำลังประมาณแบบเรียลไทม์ (แสดงค่าเฉลี่ยของเฟรมล่าสุด)",
+    "dyn_zoo_prob": "ความน่าจะเป็นรวมของตัวเลือกที่ตรงกับสัตว์ที่เลี้ยงในสวนสัตว์ การประมาณอาจไม่ถูกต้อง",
+    "dyn_realtime": "กำลังประมาณแบบเรียลไทม์",
+    "dyn_photo_prob": "ความน่าจะเป็นโดยประมาณสำหรับภาพนี้ การประมาณอาจไม่ถูกต้อง",
+    "dyn_cannot": "จดจำไม่ได้",
+    "dyn_failed": "การจดจำของ AI ล้มเหลว",
+    "dyn_model_unavailable": "ไม่สามารถใช้โมเดล AI ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
+    "dyn_realtime_waiting": "AI แบบเรียลไทม์รออยู่",
+    "dyn_analyze_camera": "กำลังวิเคราะห์กล้อง",
+    "dyn_every_second": "อัปเดตการประมาณทุก ๆ ประมาณ 1 วินาที",
+    "dyn_image_error": "ข้อผิดพลาดของภาพ",
+    "dyn_image_cannot_show": "ไม่สามารถแสดงภาพได้",
+    "dyn_choose_other": "กรุณาเลือกไฟล์ภาพอื่น",
+    "dyn_ai_analyze": "AI จะวิเคราะห์ภาพ",
+    "dyn_processed_locally": "ภาพถูกประมวลผลในเบราว์เซอร์และไม่ถูกส่งไปยังเซิร์ฟเวอร์",
+    "dyn_no_camera": "ไม่สามารถใช้กล้องในสภาพแวดล้อมนี้ได้ เปิดผ่าน HTTPS หรือเลือกภาพ",
+    "dyn_camera_denied": "ไม่ได้รับอนุญาตให้ใช้กล้อง ตรวจสอบการตั้งค่าเบราว์เซอร์หรือเลือกภาพ",
+    "dyn_camera_failed": "ไม่สามารถเริ่มกล้องได้ ตรวจสอบว่าแอปอื่นกำลังใช้อยู่หรือไม่ หรือเลือกภาพ",
+    "dyn_camera_not_ready": "ภาพจากกล้องยังไม่พร้อม รอสักครู่แล้วลองอีกครั้ง",
+    "dyn_photo_cannot_show": "ไม่สามารถแสดงภาพได้",
+    "dyn_photo_cannot_create": "ไม่สามารถสร้างภาพได้",
+    "dyn_choose_image": "กรุณาเลือกไฟล์ภาพ",
+    "dyn_too_large": "กรุณาเลือกไฟล์ขนาดไม่เกิน 15 MB",
+    "dyn_guide_match_title": "การจับคู่พื้นที่ในสวนสัตว์",
+    "dyn_guide_no_match": "ไม่สามารถจับคู่สัตว์ในการตั้งค่าสวนสัตว์อาโอบะฮิลล์จากการจำแนกของ AI ได้",
+    "dyn_area_unknown": "ไม่สามารถระบุพื้นที่จัดแสดงได้",
+    "dyn_guide_reason": "โมเดล AI อาจจำแนกเป็นสัตว์อื่น หรือประมาณได้เพียงหมวดที่กว้างกว่าสัตว์ที่เลี้ยงไว้",
+    "dyn_not_absent": "นี่ไม่ได้หมายความว่าสัตว์ไม่ได้อยู่ในสวนสัตว์",
+    "dyn_guide_candidates": "พื้นที่จัดแสดงที่เป็นไปได้",
+    "dyn_area_differs": "พื้นที่จัดแสดงแตกต่างกันตามตัวเลือก",
+    "dyn_status_note": "สถานะการจัดแสดงเป็นส่วนหนึ่งของการตั้งค่าสวนสัตว์สมมติ",
+    "dyn_about_suffix": " — คำอธิบาย",
+    "nav_home": "หน้าแรก",
+    "nav_camera": "กล้อง AI",
+    "nav_encyclopedia": "คู่มือสัตว์",
+    "nav_questions": "ถามผู้ดูแลสัตว์"
+  },
+  "vi": {
+    "page_title": "Máy ảnh AI | Khám phá động vật",
+    "lang_label": "Ngôn ngữ",
+    "lang_aria": "Chọn ngôn ngữ",
+    "brand_name": "Khám phá động vật",
+    "brand_sub": "Sở thú Aoba Hill Bản demo",
+    "menu_aria": "Menu chính",
+    "title": "Máy ảnh AI",
+    "intro": "Chụp bằng máy ảnh hoặc chọn một ảnh. Chúng tôi sẽ hướng dẫn bạn đến khu vực trong sở thú dựa trên kết quả nhận diện.",
+    "finder_title": "Tìm động vật",
+    "finder_text": "Khi bạn bật máy ảnh, video sẽ được phân tích theo thời gian thực.",
+    "camera_empty_title": "Video máy ảnh sẽ hiển thị tại đây",
+    "camera_empty_text": "Cần quyền của trình duyệt để sử dụng máy ảnh.",
+    "camera_off": "Máy ảnh đang tắt",
+    "camera_on": "Máy ảnh đang bật",
+    "photo_showing": "Đang hiển thị ảnh",
+    "start_camera": "◎ Bật máy ảnh",
+    "choose_photo": "Chọn ảnh",
+    "stop_camera": "Tắt máy ảnh",
+    "capture_aria": "Chụp ảnh và nhận diện động vật",
+    "photo_input_aria": "Chọn ảnh từ thiết bị",
+    "video_aria": "Video máy ảnh",
+    "preview_alt": "Xem trước ảnh đã chọn",
+    "privacy_note": "Ảnh được phân tích trong trình duyệt của bạn và không được gửi đến máy chủ. Cần kết nối internet khi tải mô hình AI lần đầu.",
+    "result_heading": "Kết quả nhận diện động vật",
+    "result_waiting": "Đang chờ AI nhận diện",
+    "result_image_alt": "Ảnh dùng để AI nhận diện",
+    "result_title_default": "Vui lòng chuẩn bị một ảnh",
+    "result_message_default": "Chọn một ảnh và AI sẽ ước tính nội dung trong ảnh.",
+    "prob_aria": "Xác suất ước tính của AI",
+    "jaza_link": "Kiểm tra trên trang chính thức của JAZA ↗",
+    "location_heading_default": "Vị trí trong sở thú",
+    "retake": "Chụp lại",
+    "choose_another": "Chọn ảnh khác",
+    "warning_title": "Về nhận diện tự động của AI",
+    "warning_text": "Vì AI nhận diện tự động, kết quả có thể sai. Vui lòng chỉ dùng kết quả làm tham khảo. Mô hình hiện tại chỉ nhận diện được một số động vật và không bao phủ mọi loài.",
+    "faq_title": "Câu hỏi thường gặp",
+    "faq1_q": "Nếu máy ảnh không khởi động thì sao?",
+    "faq1_a": "Kiểm tra quyền máy ảnh trong trình duyệt bạn dùng để mở trang này. Nếu không dùng được máy ảnh, hãy chọn ảnh từ thiết bị bằng “Chọn ảnh”. Máy ảnh hoạt động qua HTTPS hoặc trong môi trường thử nghiệm cục bộ.",
+    "faq2_q": "Ảnh hoặc video máy ảnh có được lưu không?",
+    "faq2_a": "Ảnh đã chọn được xử lý trong trình duyệt và không được gửi đến hay lưu trên máy chủ. Tệp mô hình AI được tải từ bên ngoài khi bạn dùng lần đầu.",
+    "faq3_q": "Có thể xác định tên động vật không?",
+    "faq3_a": "Khi máy ảnh bật, nó ước tính khoảng mỗi giây một lần, và với ảnh đã chọn thì ước tính một lần, bằng MobileNet V2 (mô hình huấn luyện trên ImageNet). Nếu khớp với loài được nuôi tại sở thú, nó sẽ hướng dẫn bạn đến khu vực tại Sở thú Aoba Hill. AI có thể không phân biệt được loài hoặc phân loài, và kết quả có thể sai.",
+    "faq4_q": "Hướng dẫn vị trí trong sở thú như thế nào?",
+    "faq4_a": "Nó hiển thị vị trí gần đúng dựa trên các loài và khu trưng bày trong cài đặt demo của Sở thú Aoba Hill. Đây là cài đặt sở thú hư cấu, không phải hướng dẫn cho sở thú thật. Nếu AI không phân biệt được loài, nó sẽ hiển thị nhiều ứng viên.",
+    "footer_brand": "Khám phá động vật — Bản demo hướng dẫn Sở thú Aoba Hill",
+    "footer_note": "Ước tính của AI chỉ để tham khảo",
+    "dyn_recognizing": "AI đang nhận diện",
+    "dyn_analyzing": "Đang phân tích ảnh",
+    "dyn_loading": "Tải mô hình AI lần đầu có thể mất một lúc.",
+    "dyn_no_candidate": "Không thể lấy ứng viên từ ảnh. Vui lòng thử ảnh khác.",
+    "dyn_estimate": "Ước tính của AI",
+    "dyn_candidate_prefix": "Ứng viên: ",
+    "dyn_low_confidence": "Được hiển thị như ứng viên vì xác suất thấp. Chụp lại sao cho động vật xuất hiện lớn hơn có thể cải thiện độ chính xác. Ước tính có thể không đúng.",
+    "dyn_realtime_avg": "Đang ước tính theo thời gian thực (hiển thị trung bình các khung hình gần đây)",
+    "dyn_zoo_prob": "Xác suất tổng hợp của các ứng viên khớp với loài được nuôi tại sở thú. Ước tính có thể không đúng.",
+    "dyn_realtime": "Đang ước tính theo thời gian thực",
+    "dyn_photo_prob": "Xác suất ước tính cho ảnh này. Ước tính có thể không đúng.",
+    "dyn_cannot": "Không thể nhận diện",
+    "dyn_failed": "Nhận diện AI thất bại",
+    "dyn_model_unavailable": "Mô hình AI không khả dụng. Kiểm tra kết nối internet và thử lại.",
+    "dyn_realtime_waiting": "AI thời gian thực đang chờ",
+    "dyn_analyze_camera": "Đang phân tích máy ảnh",
+    "dyn_every_second": "Ước tính cập nhật khoảng mỗi giây một lần",
+    "dyn_image_error": "Lỗi ảnh",
+    "dyn_image_cannot_show": "Không thể hiển thị ảnh",
+    "dyn_choose_other": "Vui lòng chọn tệp ảnh khác.",
+    "dyn_ai_analyze": "AI sẽ phân tích ảnh",
+    "dyn_processed_locally": "Ảnh được xử lý trong trình duyệt và không được gửi đến máy chủ.",
+    "dyn_no_camera": "Máy ảnh không khả dụng trong môi trường này. Mở trang qua HTTPS hoặc chọn ảnh.",
+    "dyn_camera_denied": "Việc sử dụng máy ảnh không được cho phép. Kiểm tra cài đặt trình duyệt hoặc chọn ảnh.",
+    "dyn_camera_failed": "Không thể bật máy ảnh. Kiểm tra xem ứng dụng khác có đang dùng không, hoặc chọn ảnh.",
+    "dyn_camera_not_ready": "Video máy ảnh chưa sẵn sàng. Chờ một lúc rồi thử lại.",
+    "dyn_photo_cannot_show": "Không thể hiển thị ảnh.",
+    "dyn_photo_cannot_create": "Không thể tạo ảnh.",
+    "dyn_choose_image": "Vui lòng chọn tệp ảnh.",
+    "dyn_too_large": "Vui lòng chọn tệp từ 15 MB trở xuống.",
+    "dyn_guide_match_title": "Đối chiếu khu vực trong sở thú",
+    "dyn_guide_no_match": "Không thể đối chiếu loài nào trong cài đặt Sở thú Aoba Hill từ phân loại của AI.",
+    "dyn_area_unknown": "Không thể xác định khu trưng bày",
+    "dyn_guide_reason": "Mô hình AI có thể đã phân loại thành động vật khác, hoặc chỉ ước tính được nhóm rộng hơn loài được nuôi tại đây.",
+    "dyn_not_absent": "Điều này không có nghĩa là động vật không có tại sở thú.",
+    "dyn_guide_candidates": "Khu trưng bày có thể",
+    "dyn_area_differs": "Khu trưng bày khác nhau theo ứng viên",
+    "dyn_status_note": "Tình trạng trưng bày là một phần của cài đặt sở thú hư cấu.",
+    "dyn_about_suffix": " — mô tả",
+    "nav_home": "Trang chủ",
+    "nav_camera": "Máy ảnh AI",
+    "nav_encyclopedia": "Hướng dẫn động vật",
+    "nav_questions": "Hỏi người chăm sóc"
+  }
+};
+    var current = "ja";
+    function normalize(lang) {
+      return Object.prototype.hasOwnProperty.call(translations, lang) ? lang : "ja";
+    }
+    function t(key) {
+      var dict = translations[current] || translations.ja;
+      return dict[key] || translations.ja[key] || key;
+    }
+    function apply(lang) {
+      current = normalize(lang);
+      try { document.documentElement.lang = current; } catch (e) {}
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        var value = t(el.getAttribute("data-i18n"));
+        if (!value) return;
+        // 動的に書き換わる要素は、既定文言の間だけ言語切替に追従させる
+        if (el.hasAttribute("data-i18n-dynamic") && el.dataset.i18nApplied &&
+            el.textContent !== el.dataset.i18nApplied) return;
+        el.innerHTML = value;
+        if (el.hasAttribute("data-i18n-dynamic")) el.dataset.i18nApplied = el.textContent;
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+        el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+        el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+      });
+      if (translations[current].page_title) document.title = translations[current].page_title;
+      var select = document.getElementById("languageSelect");
+      if (select) {
+        select.value = current;
+        select.setAttribute("aria-label", t("lang_aria"));
+      }
+    }
+    var saved = "ja";
+    try { saved = localStorage.getItem(STORAGE_KEY) || "ja"; } catch (e) { saved = "ja"; }
+    apply(saved);
+    var select = document.getElementById("languageSelect");
+    if (select) {
+      select.addEventListener("change", function () {
+        var lang = normalize(select.value);
+        try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+        apply(lang);
+      });
+    }
+    window.__aobaT = t;
+    window.__aobaLang = function () { return current; };
+  })();
+  </script>
 
   <script>
     (() => {
@@ -1120,19 +1751,19 @@
       function renderZooGuide(match) {
         animalLocation.hidden = false;
         if (!match) {
-          locationHeading.textContent = "園内エリアの照合";
-          locationCandidates.textContent = "AIの分類から、あおば丘動物園の設定種を照合できませんでした。";
-          locationArea.textContent = "展示エリアを特定できません";
-          locationDirections.textContent = "AIモデルが別の動物として分類したか、飼育種より大まかな分類までしか推定できていない可能性があります。";
-          locationStatus.textContent = "園にいないと断定する結果ではありません。";
+          locationHeading.textContent = window.__aobaT("dyn_guide_match_title");
+          locationCandidates.textContent = window.__aobaT("dyn_guide_no_match");
+          locationArea.textContent = window.__aobaT("dyn_area_unknown");
+          locationDirections.textContent = window.__aobaT("dyn_guide_reason");
+          locationStatus.textContent = window.__aobaT("dyn_not_absent");
           return;
         }
 
         const animals = match.names.map((name) => zooAnimals[name]).filter(Boolean);
         const areas = [...new Set(animals.map((animal) => getZooAnimalArea(animal).name))];
-        locationHeading.textContent = "園内の展示候補";
+        locationHeading.textContent = window.__aobaT("dyn_guide_candidates");
         locationCandidates.textContent = `${match.names.join("・")}。${match.note}`;
-        locationArea.textContent = areas.length === 1 ? areas[0] : "候補ごとに展示エリアが異なります";
+        locationArea.textContent = areas.length === 1 ? areas[0] : window.__aobaT("dyn_area_differs");
         locationDirections.textContent = areas.length === 1
           ? getZooAnimalArea(animals[0]).directions
           : animals.map((animal, index) => `${match.names[index]}：${getZooAnimalArea(animal).name}。${getZooAnimalArea(animal).directions}`).join(" ");
@@ -1142,7 +1773,7 @@
         const seasonal = animals.some((animal) => animal.winterArea)
           ? "ニホンイシガメは夏期と冬期で展示エリアが変わります。"
           : "";
-        locationStatus.textContent = [...statuses, seasonal, "展示状況は架空園の設定です。"].filter(Boolean).join(" ");
+        locationStatus.textContent = [...statuses, seasonal, window.__aobaT("dyn_status_note")].filter(Boolean).join(" ");
       }
 
       function loadScript(source) {
@@ -1224,7 +1855,7 @@
         const links = info
           ? info.links
           : zooMatch.names.map((name) => [name, zooAnimals[name].wiki]);
-        animalInfoTitle.textContent = `${zooMatch ? zooMatch.names.join("・") : label}の説明`;
+        animalInfoTitle.textContent = `${zooMatch ? zooMatch.names.join("・") : label}${window.__aobaT("dyn_about_suffix")}`;
         animalInfoDescription.textContent = info
           ? info.description
           : `${zooMatch.names.join("・")}は、あおば丘動物園の設定上の飼育種です。AIの判定は参考情報で、種や亜種まで特定できない場合があります。`;
@@ -1246,9 +1877,9 @@
       async function classifyImage(image, realtime = false) {
         const requestId = ++recognitionRequestId;
         if (!realtime) {
-          resultStatus.textContent = "AI認識中";
-          resultTitle.textContent = "画像を解析しています";
-          resultMessage.textContent = "初回はAIモデルの読み込みに時間がかかることがあります。";
+          resultStatus.textContent = window.__aobaT("dyn_recognizing");
+          resultTitle.textContent = window.__aobaT("dyn_analyzing");
+          resultMessage.textContent = window.__aobaT("dyn_loading");
           probabilityList.hidden = true;
         }
         isClassifying = true;
@@ -1257,7 +1888,7 @@
           const predictions = await model.classify(image, CLASSIFY_TOP_K);
           if (requestId !== recognitionRequestId) return;
           if (!predictions.length) {
-            throw new Error("画像から候補を取得できませんでした。別の写真をお試しください。");
+            throw new Error(window.__aobaT("dyn_no_candidate"));
           }
           const best = predictions[0];
           // 園内種に照合できた候補を合算し、リアルタイム時は
@@ -1273,18 +1904,18 @@
             zooCandidates = averageZooCandidates(realtimeScoreHistory);
           }
           const topCandidate = zooCandidates[0] || null;
-          resultStatus.textContent = "AIによる推定";
+          resultStatus.textContent = window.__aobaT("dyn_estimate");
           if (topCandidate) {
             const lowConfidence = isLowConfidence(topCandidate.score);
             const candidateLabel = topCandidate.names.join("・");
             resultTitle.textContent = lowConfidence
-              ? `候補：${candidateLabel}`
+              ? `${window.__aobaT("dyn_candidate_prefix")}${candidateLabel}`
               : candidateLabel;
             resultMessage.textContent = lowConfidence
-              ? "確率が低いため候補として表示しています。動物が大きく写るように撮り直すと精度が上がります。推定が正しいとは限りません。"
+              ? window.__aobaT("dyn_low_confidence")
               : realtime
-                ? "リアルタイム推定中（直近のフレームを平均して表示しています）"
-                : "園の飼育種に照合できた候補の合算確率です。推定が正しいとは限りません。";
+                ? window.__aobaT("dyn_realtime_avg")
+                : window.__aobaT("dyn_zoo_prob");
             renderProbabilityList(zooCandidates.map((candidate) => ({
               label: candidate.names.join("・"),
               probability: candidate.score
@@ -1299,12 +1930,12 @@
             // 園内エリア案内側で照合できなかった旨を伝える。
             const topLabel = displayLabel(best.className);
             const lowConfidence = isLowConfidence(best.probability);
-            resultTitle.textContent = lowConfidence ? `候補：${topLabel}` : topLabel;
+            resultTitle.textContent = lowConfidence ? `${window.__aobaT("dyn_candidate_prefix")}${topLabel}` : topLabel;
             resultMessage.textContent = lowConfidence
-              ? "確率が低いため候補として表示しています。動物が大きく写るように撮り直すと精度が上がります。推定が正しいとは限りません。"
+              ? window.__aobaT("dyn_low_confidence")
               : realtime
-                ? "リアルタイム推定中"
-                : "この画像の推定確率です。推定が正しいとは限りません。";
+                ? window.__aobaT("dyn_realtime")
+                : window.__aobaT("dyn_photo_prob");
             renderProbabilityList(predictions.map((item) => ({
               label: displayLabel(item.className),
               probability: item.probability
@@ -1314,11 +1945,11 @@
           }
         } catch (error) {
           if (requestId !== recognitionRequestId) return;
-          resultStatus.textContent = "認識できません";
-          resultTitle.textContent = "AI認識に失敗しました";
+          resultStatus.textContent = window.__aobaT("dyn_cannot");
+          resultTitle.textContent = window.__aobaT("dyn_failed");
           resultMessage.textContent = error instanceof Error
             ? error.message
-            : "AIモデルを利用できません。インターネット接続を確認して、もう一度お試しください。";
+            : window.__aobaT("dyn_model_unavailable");
           probabilityList.hidden = true;
           animalInfo.hidden = true;
           animalLocation.hidden = true;
@@ -1339,9 +1970,9 @@
 
       function startRealtimeRecognition() {
         stopRealtimeRecognition();
-        resultStatus.textContent = "リアルタイムAI待機中";
-        resultTitle.textContent = "カメラを解析します";
-        resultMessage.textContent = "約1秒ごとに推定を更新します";
+        resultStatus.textContent = window.__aobaT("dyn_realtime_waiting");
+        resultTitle.textContent = window.__aobaT("dyn_analyze_camera");
+        resultMessage.textContent = window.__aobaT("dyn_every_second");
         probabilityList.hidden = true;
         animalInfo.hidden = true;
         realtimeTimer = window.setInterval(() => {
@@ -1380,9 +2011,9 @@
         animalLocation.hidden = true;
         preview.onload = () => classifyImage(preview);
         preview.onerror = () => {
-          resultStatus.textContent = "画像エラー";
-          resultTitle.textContent = "画像を表示できません";
-          resultMessage.textContent = "別の画像ファイルを選択してください。";
+          resultStatus.textContent = window.__aobaT("dyn_image_error");
+          resultTitle.textContent = window.__aobaT("dyn_image_cannot_show");
+          resultMessage.textContent = window.__aobaT("dyn_choose_other");
         };
         preview.src = url;
         preview.hidden = false;
@@ -1391,16 +2022,16 @@
         scanFrame.hidden = true;
         resultImage.src = url;
         resultImage.classList.add("visible");
-        cameraStatus.textContent = "写真を表示中";
-        resultStatus.textContent = "AI認識待機中";
-        resultTitle.textContent = "AIが画像を解析します";
-        resultMessage.textContent = "画像はブラウザー内で処理され、サーバーへ送信されません。";
+        cameraStatus.textContent = window.__aobaT("photo_showing");
+        resultStatus.textContent = window.__aobaT("result_waiting");
+        resultTitle.textContent = window.__aobaT("dyn_ai_analyze");
+        resultMessage.textContent = window.__aobaT("dyn_processed_locally");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
       async function startCamera() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast("この環境ではカメラを利用できません。HTTPSで開くか、写真を選んでください。");
+          showToast(window.__aobaT("dyn_no_camera"));
           return;
         }
         try {
@@ -1426,15 +2057,15 @@
           preview.hidden = true;
           emptyState.hidden = true;
           scanFrame.hidden = false;
-          cameraStatus.textContent = "カメラ起動中";
+          cameraStatus.textContent = window.__aobaT("camera_on");
           startButton.disabled = true;
           captureButton.disabled = false;
           stopButton.disabled = false;
           startRealtimeRecognition();
         } catch (error) {
           const message = error && error.name === "NotAllowedError"
-            ? "カメラの使用が許可されませんでした。ブラウザーの設定を確認するか、写真を選んでください。"
-            : "カメラを起動できませんでした。ほかのアプリが使用中でないか確認するか、写真を選んでください。";
+            ? window.__aobaT("dyn_camera_denied")
+            : window.__aobaT("dyn_camera_failed");
           showToast(message);
         }
       }
@@ -1454,16 +2085,16 @@
         captureButton.disabled = true;
         stopButton.disabled = true;
         if (!preview.hidden) {
-          cameraStatus.textContent = "写真を表示中";
+          cameraStatus.textContent = window.__aobaT("photo_showing");
         } else {
           emptyState.hidden = false;
-          cameraStatus.textContent = "カメラ未起動";
+          cameraStatus.textContent = window.__aobaT("camera_off");
         }
       }
 
       function capturePhoto() {
         if (!cameraStream || !video.videoWidth || !video.videoHeight) {
-          showToast("カメラ映像を準備できません。少し待ってからもう一度お試しください。");
+          showToast(window.__aobaT("dyn_camera_not_ready"));
           return;
         }
         const canvas = document.createElement("canvas");
@@ -1471,13 +2102,13 @@
         canvas.height = video.videoHeight;
         const context = canvas.getContext("2d");
         if (!context) {
-          showToast("写真を表示できませんでした。");
+          showToast(window.__aobaT("dyn_photo_cannot_show"));
           return;
         }
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
         canvas.toBlob((blob) => {
           if (!blob) {
-            showToast("写真を作成できませんでした。");
+            showToast(window.__aobaT("dyn_photo_cannot_create"));
             return;
           }
           stopCamera();
@@ -1495,12 +2126,12 @@
         const file = photoInput.files && photoInput.files[0];
         if (!file) return;
         if (!file.type.startsWith("image/")) {
-          showToast("画像ファイルを選択してください。");
+          showToast(window.__aobaT("dyn_choose_image"));
           photoInput.value = "";
           return;
         }
         if (file.size > 15 * 1024 * 1024) {
-          showToast("画像は15MB以下のファイルを選択してください。");
+          showToast(window.__aobaT("dyn_too_large"));
           photoInput.value = "";
           return;
         }

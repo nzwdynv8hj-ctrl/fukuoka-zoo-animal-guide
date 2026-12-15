@@ -1,6 +1,8 @@
 import { animalCatalog } from "./animal-data.js";
 
 const config = window.AOBA_SUPABASE_CONFIG || {};
+const t = (key) => (window.__aobaT ? window.__aobaT(key) : key);
+
 const questionForm = document.getElementById("questionForm");
 const questionStatus = document.getElementById("questionStatus");
 const answerList = document.getElementById("answerList");
@@ -44,15 +46,15 @@ function appendText(parent, tag, className, text) {
 
 function showConfigurationError(error) {
   console.error("Supabase initialization failed:", error);
-  setStatus(questionStatus, "質問受付に接続できません。Supabase設定とネットワークを確認してください。", true);
-  setStatus(answerStatus, "公開済みの回答を読み込めませんでした。", true);
+  setStatus(questionStatus, t("dyn_config_error"), true);
+  setStatus(answerStatus, t("dyn_answers_load_failed"), true);
   document.getElementById("submitQuestion").disabled = true;
 }
 
 function renderKeeperOptions(keepers) {
-  keeperSelect.replaceChildren(new Option("担当候補を選んでください", ""));
+  keeperSelect.replaceChildren(new Option(t("dyn_keeper_choose"), ""));
   for (const keeper of keepers) {
-    keeperNames.set(keeper.id, `${keeper.display_name}さん — ${keeper.specialty}`);
+    keeperNames.set(keeper.id, `${keeper.display_name}${t("dyn_keeper_suffix")} — ${keeper.specialty}`);
     keeperSelect.add(new Option(keeperNames.get(keeper.id), keeper.id));
   }
 }
@@ -60,22 +62,22 @@ function renderKeeperOptions(keepers) {
 function renderAnswers(items) {
   answerList.replaceChildren();
   if (!items.length) {
-    appendText(answerList, "p", "muted", "公開済みの回答はまだありません。");
+    appendText(answerList, "p", "muted", t("dyn_no_answers"));
     return;
   }
   for (const item of items) {
     const article = document.createElement("article");
     article.className = "answer-item";
-    appendText(article, "h3", "", item.animal_name || "動物についての質問");
-    appendText(article, "p", "muted", `${keeperNames.get(item.preferred_keeper_id) || "担当飼育員"} / ${new Date(item.created_at).toLocaleDateString("ja-JP")}`);
-    appendText(article, "p", "", `質問：${item.question}`);
-    appendText(article, "p", "", `回答：${item.reply}`);
+    appendText(article, "h3", "", item.animal_name || t("dyn_about_animal"));
+    appendText(article, "p", "muted", `${keeperNames.get(item.preferred_keeper_id) || t("dyn_keeper_default")} / ${new Date(item.created_at).toLocaleDateString("ja-JP")}`);
+    appendText(article, "p", "", `${t("dyn_question_prefix")}${item.question}`);
+    appendText(article, "p", "", `${t("dyn_answer_prefix")}${item.reply}`);
     answerList.append(article);
   }
 }
 
 async function loadAnswers() {
-  setStatus(answerStatus, "回答を読み込んでいます…");
+  setStatus(answerStatus, t("dyn_loading_answers"));
   const { data, error } = await supabase
     .from("questions")
     .select("id,animal_name,question,reply,created_at,preferred_keeper_id")
@@ -84,7 +86,7 @@ async function loadAnswers() {
     .limit(30);
   if (error) {
     console.error("Failed to load published questions:", error);
-    setStatus(answerStatus, "公開済みの回答を読み込めませんでした。時間をおいて再度お試しください。", true);
+    setStatus(answerStatus, t("dyn_answers_failed_retry"), true);
     return;
   }
   renderAnswers(data || []);
@@ -93,7 +95,7 @@ async function loadAnswers() {
 
 async function loadStaffQuestions() {
   if (!currentKeeperId) return;
-  setStatus(staffStatus, "担当質問を読み込んでいます…");
+  setStatus(staffStatus, t("dyn_loading_staff"));
   const { data, error } = await supabase
     .from("questions")
     .select("id,animal_name,question,reply,status,created_at")
@@ -102,31 +104,31 @@ async function loadStaffQuestions() {
     .limit(100);
   if (error) {
     console.error("Failed to load keeper questions:", error);
-    setStatus(staffStatus, "担当質問を読み込めませんでした。アクセス権限を確認してください。", true);
+    setStatus(staffStatus, t("dyn_staff_load_failed"), true);
     return;
   }
   pendingList.replaceChildren();
   const unanswered = (data || []).filter((item) => item.status === "pending");
-  if (!unanswered.length) appendText(pendingList, "p", "muted", "未回答の質問はありません。");
+  if (!unanswered.length) appendText(pendingList, "p", "muted", t("dyn_no_pending"));
   for (const item of unanswered) {
     const article = document.createElement("article");
     article.className = "pending-item";
-    appendText(article, "h3", "", item.animal_name || "動物についての質問");
+    appendText(article, "h3", "", item.animal_name || t("dyn_about_animal"));
     appendText(article, "p", "muted", new Date(item.created_at).toLocaleString("ja-JP"));
     appendText(article, "p", "", item.question);
     const reply = document.createElement("textarea");
     reply.maxLength = 2000;
     reply.required = true;
-    reply.setAttribute("aria-label", "質問への返信");
-    reply.placeholder = "回答を入力してください（2,000文字以内）";
+    reply.setAttribute("aria-label", t("dyn_reply_aria"));
+    reply.placeholder = t("dyn_reply_placeholder");
     const send = document.createElement("button");
     send.className = "button";
     send.type = "button";
-    send.textContent = "回答を公開";
+    send.textContent = t("dyn_publish");
     send.addEventListener("click", async () => {
       const text = reply.value.trim();
       if (text.length < 2) {
-        setStatus(staffStatus, "回答を2文字以上入力してください。", true);
+        setStatus(staffStatus, t("dyn_reply_min"), true);
         return;
       }
       send.disabled = true;
@@ -139,17 +141,17 @@ async function loadStaffQuestions() {
         .single();
       if (updateError) {
         console.error("Failed to publish keeper reply:", updateError);
-        setStatus(staffStatus, "回答を保存できませんでした。権限と通信状況を確認してください。", true);
+        setStatus(staffStatus, t("dyn_reply_save_failed"), true);
         send.disabled = false;
         return;
       }
-      setStatus(staffStatus, "回答を公開しました。");
+      setStatus(staffStatus, t("dyn_published"));
       await Promise.all([loadStaffQuestions(), loadAnswers()]);
     });
     const decline = document.createElement("button");
     decline.className = "button button-secondary";
     decline.type = "button";
-    decline.textContent = "非公開にする";
+    decline.textContent = t("dyn_hide");
     decline.style.marginLeft = "8px";
     decline.addEventListener("click", async () => {
       decline.disabled = true;
@@ -162,24 +164,24 @@ async function loadStaffQuestions() {
         .single();
       if (updateError) {
         console.error("Failed to hide inappropriate question:", updateError);
-        setStatus(staffStatus, "質問を非公開にできませんでした。権限と通信状況を確認してください。", true);
+        setStatus(staffStatus, t("dyn_hide_failed"), true);
         decline.disabled = false;
         return;
       }
-      setStatus(staffStatus, "質問を非公開にしました。");
+      setStatus(staffStatus, t("dyn_hidden"));
       await loadStaffQuestions();
     });
     article.append(reply, send, decline);
     pendingList.append(article);
   }
-  setStatus(staffStatus, `${unanswered.length}件の未回答質問があります。`);
+  setStatus(staffStatus, t("dyn_pending_count").replace("{n}", unanswered.length));
 }
 
 async function refreshStaffSession() {
   const { data, error } = await supabase.auth.getSession();
   if (error) {
     console.error("Failed to read staff session:", error);
-    setStatus(staffLoginStatus, "ログイン状態を確認できませんでした。", true);
+    setStatus(staffLoginStatus, t("dyn_session_failed"), true);
     return;
   }
   const session = data.session;
@@ -197,11 +199,11 @@ async function refreshStaffSession() {
   if (profileError || !profile) {
     console.error("Staff account is not authorized:", profileError);
     await supabase.auth.signOut();
-    setStatus(staffLoginStatus, "このアカウントには飼育員権限がありません。管理者に登録を依頼してください。", true);
+    setStatus(staffLoginStatus, t("dyn_no_permission"), true);
     return;
   }
   currentKeeperId = profile.keeper_id;
-  document.getElementById("staffWelcome").textContent = keeperNames.get(currentKeeperId) || "飼育員";
+  document.getElementById("staffWelcome").textContent = keeperNames.get(currentKeeperId) || t("dyn_keeper_word");
   staffLogin.hidden = true;
   staffDashboard.hidden = false;
   await loadStaffQuestions();
@@ -211,7 +213,7 @@ for (const animal of animalCatalog) {
   animalSelect.add(new Option(animal.name, animal.name));
 }
 for (const [id, name, specialty] of keeperCandidates) {
-  keeperNames.set(id, `${name}さん — ${specialty}`);
+  keeperNames.set(id, `${name}${t("dyn_keeper_suffix")} — ${specialty}`);
 }
 
 staffToggle.addEventListener("click", () => {
@@ -223,15 +225,15 @@ staffToggle.addEventListener("click", () => {
 questionForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!supabase) {
-    setStatus(questionStatus, "質問受付はまだ準備中です。Supabaseの初期設定が必要です。", true);
+    setStatus(questionStatus, t("dyn_not_ready"), true);
     return;
   }
   if (document.getElementById("website").value) {
-    setStatus(questionStatus, "投稿を受け付けられませんでした。", true);
+    setStatus(questionStatus, t("dyn_rejected"), true);
     return;
   }
   submitButton.disabled = true;
-  setStatus(questionStatus, "質問を送信しています…");
+  setStatus(questionStatus, t("dyn_sending"));
   const payload = {
     animal_name: animalSelect.value || null,
     question: document.getElementById("questionText").value.trim(),
@@ -240,12 +242,12 @@ questionForm.addEventListener("submit", async (event) => {
   const { error } = await supabase.from("questions").insert(payload);
   if (error) {
     console.error("Question submission failed:", error);
-    setStatus(questionStatus, "質問を送信できませんでした。入力内容と通信状況を確認してください。", true);
+    setStatus(questionStatus, t("dyn_send_failed"), true);
     submitButton.disabled = false;
     return;
   }
   questionForm.reset();
-  setStatus(questionStatus, "質問を受け付けました。飼育員が内容を確認してから、回答を公開します。");
+  setStatus(questionStatus, t("dyn_received"));
   submitButton.disabled = false;
 });
 
@@ -257,7 +259,7 @@ staffLogin.addEventListener("submit", async (event) => {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     console.error("Staff sign-in failed:", error);
-    setStatus(staffLoginStatus, "ログインできませんでした。アカウント情報をご確認ください。", true);
+    setStatus(staffLoginStatus, t("dyn_login_failed"), true);
     return;
   }
   document.getElementById("staffPassword").value = "";
@@ -269,7 +271,7 @@ document.getElementById("staffSignOut").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
   if (error) {
     console.error("Staff sign-out failed:", error);
-    setStatus(staffStatus, "ログアウトできませんでした。再度お試しください。", true);
+    setStatus(staffStatus, t("dyn_signout_failed"), true);
     return;
   }
   await refreshStaffSession();
@@ -278,8 +280,8 @@ document.getElementById("staffSignOut").addEventListener("click", async () => {
 async function initialize() {
   renderKeeperOptions(keeperCandidates.map(([id, display_name, specialty]) => ({ id, display_name, specialty })));
   if (!config.url || !config.anonKey) {
-    setStatus(questionStatus, "質問の保存・共有を有効にするには、Supabaseプロジェクトの設定が必要です。");
-    setStatus(answerStatus, "Supabase設定後、飼育員が公開した回答を表示します。");
+    setStatus(questionStatus, t("dyn_setup_needed"));
+    setStatus(answerStatus, t("dyn_setup_answers"));
     submitButton.disabled = true;
     return;
   }

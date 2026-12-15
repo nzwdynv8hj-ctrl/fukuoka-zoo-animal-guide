@@ -67,6 +67,16 @@
       main { padding-top: 30px; }
       .footer-inner { flex-direction: column; }
     }
+  
+    /* i18n: bottom navigation (shared with top page) */
+    body { padding-bottom: calc(115px + env(safe-area-inset-bottom)); }
+    .bottom-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;background:rgba(255,254,250,.98);border-top:1px solid var(--line);padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -5px 25px #20352d16}
+    .bottom-inner{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+    .bottom-inner a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:66px;border-radius:16px;padding:5px 3px;font-weight:900;font-size:12px;line-height:1.5;text-decoration:none;min-width:0;color:var(--ink)}
+    .bottom-inner a[aria-current="page"]{background:var(--green);color:#fff;text-decoration:underline;text-underline-offset:3px}
+    .nav-emoji{font-size:22px}
+    .lang-wrap{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+    .lang-wrap select{min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
   </style>
 </head>
 <body>
@@ -103,6 +113,105 @@
     <section class="animal-grid" id="animalResults" aria-label="検索結果"></section>
   </main>
   <footer class="footer"><div class="wrap footer-inner"><strong>どうぶつ発見 — あおば丘動物園 案内デモ</strong><span>実在園情報は公式出典を確認して掲載します</span></div></footer>
+  <nav class="bottom-nav" aria-label="メインメニュー">
+    <div class="bottom-inner">
+    <a href="index.html"><span class="nav-emoji" aria-hidden="true">🏠</span><span data-i18n="nav_home">ホーム</span></a>
+    <a href="camera.html"><span class="nav-emoji" aria-hidden="true">📷</span><span data-i18n="nav_camera">AIカメラ</span></a>
+    <a href="encyclopedia.html" aria-current="page"><span class="nav-emoji" aria-hidden="true">📖</span><span data-i18n="nav_encyclopedia">動物図鑑</span></a>
+    <a href="questions.html"><span class="nav-emoji" aria-hidden="true">💬</span><span data-i18n="nav_questions">飼育員に質問</span></a>
+    </div>
+  </nav>
+
+  <script>
+  (function () {
+    "use strict";
+    var STORAGE_KEY = "aoba-hill-language";
+    var translations = {
+  "ja": {
+    "nav_home": "ホーム",
+    "nav_camera": "AIカメラ",
+    "nav_encyclopedia": "動物図鑑",
+    "nav_questions": "飼育員に質問"
+  },
+  "en": {
+    "nav_home": "Home",
+    "nav_camera": "AI Camera",
+    "nav_encyclopedia": "Animal Guide",
+    "nav_questions": "Ask a Keeper"
+  },
+  "zh-CN": {
+    "nav_home": "首页",
+    "nav_camera": "AI相机",
+    "nav_encyclopedia": "动物图鉴",
+    "nav_questions": "向饲养员提问"
+  },
+  "ko": {
+    "nav_home": "홈",
+    "nav_camera": "AI 카메라",
+    "nav_encyclopedia": "동물 도감",
+    "nav_questions": "사육사에게 질문"
+  },
+  "th": {
+    "nav_home": "หน้าแรก",
+    "nav_camera": "กล้อง AI",
+    "nav_encyclopedia": "คู่มือสัตว์",
+    "nav_questions": "ถามผู้ดูแลสัตว์"
+  },
+  "vi": {
+    "nav_home": "Trang chủ",
+    "nav_camera": "Máy ảnh AI",
+    "nav_encyclopedia": "Hướng dẫn động vật",
+    "nav_questions": "Hỏi người chăm sóc"
+  }
+};
+    var current = "ja";
+    function normalize(lang) {
+      return Object.prototype.hasOwnProperty.call(translations, lang) ? lang : "ja";
+    }
+    function t(key) {
+      var dict = translations[current] || translations.ja;
+      return dict[key] || translations.ja[key] || key;
+    }
+    function apply(lang) {
+      current = normalize(lang);
+      try { document.documentElement.lang = current; } catch (e) {}
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        var value = t(el.getAttribute("data-i18n"));
+        if (!value) return;
+        // 動的に書き換わる要素は、既定文言の間だけ言語切替に追従させる
+        if (el.hasAttribute("data-i18n-dynamic") && el.dataset.i18nApplied &&
+            el.textContent !== el.dataset.i18nApplied) return;
+        el.innerHTML = value;
+        if (el.hasAttribute("data-i18n-dynamic")) el.dataset.i18nApplied = el.textContent;
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+        el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+        el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+      });
+
+      var select = document.getElementById("languageSelect");
+      if (select) {
+        select.value = current;
+        select.setAttribute("aria-label", t("lang_aria"));
+      }
+    }
+    var saved = "ja";
+    try { saved = localStorage.getItem(STORAGE_KEY) || "ja"; } catch (e) { saved = "ja"; }
+    apply(saved);
+    var select = document.getElementById("languageSelect");
+    if (select) {
+      select.addEventListener("change", function () {
+        var lang = normalize(select.value);
+        try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+        apply(lang);
+      });
+    }
+    window.__aobaT = t;
+    window.__aobaLang = function () { return current; };
+  })();
+  </script>
   <script type="module" src="encyclopedia.js"></script>
 </body>
 </html>

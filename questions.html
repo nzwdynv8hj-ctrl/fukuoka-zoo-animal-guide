@@ -81,86 +81,662 @@
       main { padding-top: 30px; }
       .footer-inner { flex-direction: column; }
     }
+  
+    /* i18n: bottom navigation (shared with top page) */
+    body { padding-bottom: calc(115px + env(safe-area-inset-bottom)); }
+    .bottom-nav{position:fixed;z-index:30;bottom:0;left:0;right:0;background:rgba(255,254,250,.98);border-top:1px solid var(--line);padding:7px 10px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -5px 25px #20352d16}
+    .bottom-inner{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+    .bottom-inner a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:66px;border-radius:16px;padding:5px 3px;font-weight:900;font-size:12px;line-height:1.5;text-decoration:none;min-width:0;color:var(--ink)}
+    .bottom-inner a[aria-current="page"]{background:var(--green);color:#fff;text-decoration:underline;text-underline-offset:3px}
+    .nav-emoji{font-size:22px}
+    .lang-wrap{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+    .lang-wrap select{min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">葉</span><span>どうぶつ発見<small>あおば丘動物園 デモ</small></span></a>
-      <nav aria-label="メインメニュー">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">葉</span><span><span data-i18n="brand_name">どうぶつ発見</span><small data-i18n="brand_sub">あおば丘動物園 デモ</small></span></a>
+      <nav aria-label="メインメニュー" data-i18n-aria="menu_aria">
         <a href="index.html">ホーム</a>
         <a href="camera.html">AIカメラ</a>
         <a href="encyclopedia.html">動物図鑑</a>
         <a href="questions.html" aria-current="page">飼育員に質問</a>
       </nav>
+      <div class="lang-wrap">
+        <label for="languageSelect" data-i18n="lang_label">言語</label>
+        <select id="languageSelect" aria-label="言語を選ぶ">
+          <option value="ja">日本語</option>
+          <option value="en">English</option>
+          <option value="zh-CN">中文（简体）</option>
+          <option value="ko">한국어</option>
+          <option value="th">ไทย</option>
+          <option value="vi">Tiếng Việt</option>
+        </select>
+      </div>
     </div>
   </header>
   <main class="wrap">
     <p class="kicker">ASK A KEEPER</p>
-    <h1>飼育員に質問</h1>
-    <p class="intro">動物について知りたいことをお送りください。担当分野に詳しい飼育員を選べます。回答が公開された質問は、このページに掲載します。</p>
+    <h1 data-i18n="title">飼育員に質問</h1>
+    <p class="intro" data-i18n="intro">動物について知りたいことをお送りください。担当分野に詳しい飼育員を選べます。回答が公開された質問は、このページに掲載します。</p>
 
     <section class="card strong-note" aria-labelledby="conduct-title">
-      <h2 id="conduct-title">投稿前に必ずお読みください</h2>
-      <p><strong>この窓口は動物に関する質問専用です。飼育員や他のお客様、特定の個人・団体への誹謗中傷、差別的・威圧的な表現、脅迫、性的・暴力的な内容、広告・宣伝、無関係な投稿は禁止します。</strong></p>
+      <h2 id="conduct-title" data-i18n="note_title">投稿前に必ずお読みください</h2>
+      <p><strong data-i18n="note_strong">この窓口は動物に関する質問専用です。飼育員や他のお客様、特定の個人・団体への誹謗中傷、差別的・威圧的な表現、脅迫、性的・暴力的な内容、広告・宣伝、無関係な投稿は禁止します。</strong></p>
       <ul>
-        <li>禁止内容や不適切と判断した投稿は、回答・公開せず非公開または削除します。繰り返しの投稿は受付を制限する場合があります。</li>
-        <li>投稿は飼育員が確認してから回答・公開します。送信しても回答を約束するものではありません。</li>
-        <li>名前、住所、電話番号、メールアドレス、学校名、SNSアカウントなど、本人や他人が特定できる情報は絶対に書かないでください。</li>
-        <li>公開された質問と回答は、他のお客様にも表示されます。個人情報や個別の相談は送らないでください。</li>
-        <li>このページは架空の動物園のデモです。実際の飼育員から回答が届くものではありません。</li>
+        <li data-i18n="note1">禁止内容や不適切と判断した投稿は、回答・公開せず非公開または削除します。繰り返しの投稿は受付を制限する場合があります。</li>
+        <li data-i18n="note2">投稿は飼育員が確認してから回答・公開します。送信しても回答を約束するものではありません。</li>
+        <li data-i18n="note3">名前、住所、電話番号、メールアドレス、学校名、SNSアカウントなど、本人や他人が特定できる情報は絶対に書かないでください。</li>
+        <li data-i18n="note4">公開された質問と回答は、他のお客様にも表示されます。個人情報や個別の相談は送らないでください。</li>
+        <li data-i18n="note5">このページは架空の動物園のデモです。実際の飼育員から回答が届くものではありません。</li>
       </ul>
     </section>
 
     <section class="card" aria-labelledby="ask-title">
-      <h2 id="ask-title">質問を送る</h2>
-      <p class="muted">連絡先や氏名は入力しません。質問と選んだ担当候補のみを保存します。</p>
+      <h2 id="ask-title" data-i18n="ask_title">質問を送る</h2>
+      <p class="muted" data-i18n="ask_note">連絡先や氏名は入力しません。質問と選んだ担当候補のみを保存します。</p>
       <form class="form-grid" id="questionForm">
         <div>
-          <label for="animalName">関連する動物（任意）</label>
-          <select id="animalName"><option value="">動物を選択しない</option></select>
+          <label for="animalName" data-i18n="animal_label">関連する動物（任意）</label>
+          <select id="animalName"><option value="" data-i18n="animal_none">動物を選択しない</option></select>
         </div>
         <div>
-          <label for="keeperId">回答を希望する担当候補</label>
-          <select id="keeperId" required><option value="">担当候補を読み込み中…</option></select>
-          <p class="help">担当候補の氏名・分野は、このデモ用の架空設定です。</p>
+          <label for="keeperId" data-i18n="keeper_label">回答を希望する担当候補</label>
+          <select id="keeperId" required><option value="" data-i18n="keeper_loading">担当候補を読み込み中…</option></select>
+          <p class="help" data-i18n="keeper_help">担当候補の氏名・分野は、このデモ用の架空設定です。</p>
         </div>
         <div>
-          <label for="questionText">質問内容（3〜1000文字）</label>
-          <textarea id="questionText" minlength="3" maxlength="1000" required placeholder="動物について知りたいことを書いてください。"></textarea>
+          <label for="questionText" data-i18n="question_label">質問内容（3〜1000文字）</label>
+          <textarea id="questionText" minlength="3" maxlength="1000" required placeholder="動物について知りたいことを書いてください。" data-i18n-placeholder="question_placeholder"></textarea>
         </div>
-        <label class="consent"><input id="publicConsent" type="checkbox" required><span>不適切な内容は公開されないこと、採用された質問と回答は誰でも閲覧できることを理解しました。個人情報は記入していません。</span></label>
-        <div class="honeypot" aria-hidden="true"><label for="website">ウェブサイト</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <button class="button" id="submitQuestion" type="submit">質問を送信</button>
+        <label class="consent"><input id="publicConsent" type="checkbox" required><span data-i18n="consent">不適切な内容は公開されないこと、採用された質問と回答は誰でも閲覧できることを理解しました。個人情報は記入していません。</span></label>
+        <div class="honeypot" aria-hidden="true"><label for="website" data-i18n="website_label">ウェブサイト</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="button" id="submitQuestion" type="submit" data-i18n="submit">質問を送信</button>
       </form>
       <p class="status" id="questionStatus" role="status" aria-live="polite"></p>
     </section>
 
     <section class="card" aria-labelledby="answers-title">
-      <h2 id="answers-title">飼育員からの回答</h2>
-      <p class="muted">確認・回答が完了し、公開された質問のみ表示します。</p>
+      <h2 id="answers-title" data-i18n="answers_title">飼育員からの回答</h2>
+      <p class="muted" data-i18n="answers_note">確認・回答が完了し、公開された質問のみ表示します。</p>
       <div class="answer-list" id="answerList" aria-live="polite"></div>
       <p class="status" id="answerStatus" role="status"></p>
     </section>
 
-    <button class="button button-secondary staff-toggle" id="staffToggle" type="button" aria-expanded="false" aria-controls="staffPanel">飼育員ログイン</button>
-    <section class="staff-panel" id="staffPanel" hidden aria-label="飼育員専用">
+    <button class="button button-secondary staff-toggle" id="staffToggle" type="button" aria-expanded="false" aria-controls="staffPanel" data-i18n="staff_toggle">飼育員ログイン</button>
+    <section class="staff-panel" id="staffPanel" hidden aria-label="飼育員専用" data-i18n-aria="staff_panel_aria">
       <form class="form-grid staff-login" id="staffLogin">
-        <p><strong>飼育員専用</strong> — 登録済みの担当アカウントでログインしてください。</p>
-        <div><label for="staffEmail">登録メールアドレス</label><input id="staffEmail" type="email" autocomplete="username" required></div>
-        <div><label for="staffPassword">パスワード</label><input id="staffPassword" type="password" autocomplete="current-password" required></div>
-        <button class="button" type="submit">ログイン</button>
+        <p><strong data-i18n="staff_intro_strong">飼育員専用</strong><span data-i18n="staff_intro"> — 登録済みの担当アカウントでログインしてください。</span></p>
+        <div><label for="staffEmail" data-i18n="staff_email">登録メールアドレス</label><input id="staffEmail" type="email" autocomplete="username" required></div>
+        <div><label for="staffPassword" data-i18n="staff_password">パスワード</label><input id="staffPassword" type="password" autocomplete="current-password" required></div>
+        <button class="button" type="submit" data-i18n="staff_login_btn">ログイン</button>
         <p class="status" id="staffLoginStatus" role="status" aria-live="polite"></p>
       </form>
       <div class="staff-dashboard" id="staffDashboard" hidden>
-        <p><strong id="staffWelcome"></strong> — 担当質問への返信</p>
-        <button class="button button-secondary" id="staffSignOut" type="button">ログアウト</button>
+        <p><strong id="staffWelcome"></strong><span data-i18n="staff_welcome_suffix"> — 担当質問への返信</span></p>
+        <button class="button button-secondary" id="staffSignOut" type="button" data-i18n="staff_signout">ログアウト</button>
         <p class="status" id="staffStatus" role="status" aria-live="polite"></p>
         <div class="pending-list" id="pendingList"></div>
       </div>
     </section>
   </main>
-  <footer class="footer"><div class="wrap footer-inner"><strong>どうぶつ発見 — あおば丘動物園 案内デモ</strong><span>質問・回答は公開前に飼育員が確認します</span></div></footer>
+  <footer class="footer"><div class="wrap footer-inner"><strong data-i18n="footer_brand">どうぶつ発見 — あおば丘動物園 案内デモ</strong><span data-i18n="footer_note">質問・回答は公開前に飼育員が確認します</span></div></footer>
+  <nav class="bottom-nav" aria-label="メインメニュー">
+    <div class="bottom-inner">
+    <a href="index.html"><span class="nav-emoji" aria-hidden="true">🏠</span><span data-i18n="nav_home">ホーム</span></a>
+    <a href="camera.html"><span class="nav-emoji" aria-hidden="true">📷</span><span data-i18n="nav_camera">AIカメラ</span></a>
+    <a href="encyclopedia.html"><span class="nav-emoji" aria-hidden="true">📖</span><span data-i18n="nav_encyclopedia">動物図鑑</span></a>
+    <a href="questions.html" aria-current="page"><span class="nav-emoji" aria-hidden="true">💬</span><span data-i18n="nav_questions">飼育員に質問</span></a>
+    </div>
+  </nav>
+
+  <script>
+  (function () {
+    "use strict";
+    var STORAGE_KEY = "aoba-hill-language";
+    var translations = {
+  "ja": {
+    "page_title": "飼育員に質問 | どうぶつ発見",
+    "lang_label": "言語",
+    "lang_aria": "言語を選ぶ",
+    "brand_name": "どうぶつ発見",
+    "brand_sub": "あおば丘動物園 デモ",
+    "menu_aria": "メインメニュー",
+    "title": "飼育員に質問",
+    "intro": "動物について知りたいことをお送りください。担当分野に詳しい飼育員を選べます。回答が公開された質問は、このページに掲載します。",
+    "note_title": "投稿前に必ずお読みください",
+    "note_strong": "この窓口は動物に関する質問専用です。飼育員や他のお客様、特定の個人・団体への誹謗中傷、差別的・威圧的な表現、脅迫、性的・暴力的な内容、広告・宣伝、無関係な投稿は禁止します。",
+    "note1": "禁止内容や不適切と判断した投稿は、回答・公開せず非公開または削除します。繰り返しの投稿は受付を制限する場合があります。",
+    "note2": "投稿は飼育員が確認してから回答・公開します。送信しても回答を約束するものではありません。",
+    "note3": "名前、住所、電話番号、メールアドレス、学校名、SNSアカウントなど、本人や他人が特定できる情報は絶対に書かないでください。",
+    "note4": "公開された質問と回答は、他のお客様にも表示されます。個人情報や個別の相談は送らないでください。",
+    "note5": "このページは架空の動物園のデモです。実際の飼育員から回答が届くものではありません。",
+    "ask_title": "質問を送る",
+    "ask_note": "連絡先や氏名は入力しません。質問と選んだ担当候補のみを保存します。",
+    "animal_label": "関連する動物（任意）",
+    "animal_none": "動物を選択しない",
+    "keeper_label": "回答を希望する担当候補",
+    "keeper_loading": "担当候補を読み込み中…",
+    "keeper_help": "担当候補の氏名・分野は、このデモ用の架空設定です。",
+    "question_label": "質問内容（3〜1000文字）",
+    "question_placeholder": "動物について知りたいことを書いてください。",
+    "consent": "不適切な内容は公開されないこと、採用された質問と回答は誰でも閲覧できることを理解しました。個人情報は記入していません。",
+    "website_label": "ウェブサイト",
+    "submit": "質問を送信",
+    "answers_title": "飼育員からの回答",
+    "answers_note": "確認・回答が完了し、公開された質問のみ表示します。",
+    "staff_toggle": "飼育員ログイン",
+    "staff_panel_aria": "飼育員専用",
+    "staff_intro_strong": "飼育員専用",
+    "staff_intro": " — 登録済みの担当アカウントでログインしてください。",
+    "staff_email": "登録メールアドレス",
+    "staff_password": "パスワード",
+    "staff_login_btn": "ログイン",
+    "staff_welcome_suffix": " — 担当質問への返信",
+    "staff_signout": "ログアウト",
+    "footer_brand": "どうぶつ発見 — あおば丘動物園 案内デモ",
+    "footer_note": "質問・回答は公開前に飼育員が確認します",
+    "dyn_config_error": "質問受付に接続できません。Supabase設定とネットワークを確認してください。",
+    "dyn_answers_load_failed": "公開済みの回答を読み込めませんでした。",
+    "dyn_keeper_choose": "担当候補を選んでください",
+    "dyn_keeper_suffix": "さん",
+    "dyn_no_answers": "公開済みの回答はまだありません。",
+    "dyn_about_animal": "動物についての質問",
+    "dyn_keeper_default": "担当飼育員",
+    "dyn_question_prefix": "質問：",
+    "dyn_answer_prefix": "回答：",
+    "dyn_loading_answers": "回答を読み込んでいます…",
+    "dyn_answers_failed_retry": "公開済みの回答を読み込めませんでした。時間をおいて再度お試しください。",
+    "dyn_loading_staff": "担当質問を読み込んでいます…",
+    "dyn_staff_load_failed": "担当質問を読み込めませんでした。アクセス権限を確認してください。",
+    "dyn_no_pending": "未回答の質問はありません。",
+    "dyn_reply_aria": "質問への返信",
+    "dyn_reply_placeholder": "回答を入力してください（2,000文字以内）",
+    "dyn_publish": "回答を公開",
+    "dyn_reply_min": "回答を2文字以上入力してください。",
+    "dyn_reply_save_failed": "回答を保存できませんでした。権限と通信状況を確認してください。",
+    "dyn_published": "回答を公開しました。",
+    "dyn_hide": "非公開にする",
+    "dyn_hide_failed": "質問を非公開にできませんでした。権限と通信状況を確認してください。",
+    "dyn_hidden": "質問を非公開にしました。",
+    "dyn_pending_count": "{n}件の未回答質問があります。",
+    "dyn_session_failed": "ログイン状態を確認できませんでした。",
+    "dyn_no_permission": "このアカウントには飼育員権限がありません。管理者に登録を依頼してください。",
+    "dyn_keeper_word": "飼育員",
+    "dyn_not_ready": "質問受付はまだ準備中です。Supabaseの初期設定が必要です。",
+    "dyn_rejected": "投稿を受け付けられませんでした。",
+    "dyn_sending": "質問を送信しています…",
+    "dyn_send_failed": "質問を送信できませんでした。入力内容と通信状況を確認してください。",
+    "dyn_received": "質問を受け付けました。飼育員が内容を確認してから、回答を公開します。",
+    "dyn_login_failed": "ログインできませんでした。アカウント情報をご確認ください。",
+    "dyn_signout_failed": "ログアウトできませんでした。再度お試しください。",
+    "dyn_setup_needed": "質問の保存・共有を有効にするには、Supabaseプロジェクトの設定が必要です。",
+    "dyn_setup_answers": "Supabase設定後、飼育員が公開した回答を表示します。",
+    "nav_home": "ホーム",
+    "nav_camera": "AIカメラ",
+    "nav_encyclopedia": "動物図鑑",
+    "nav_questions": "飼育員に質問"
+  },
+  "en": {
+    "page_title": "Ask a Keeper | Animal Discovery",
+    "lang_label": "Language",
+    "lang_aria": "Choose a language",
+    "brand_name": "Animal Discovery",
+    "brand_sub": "Aoba Hill Zoo Demo",
+    "menu_aria": "Main menu",
+    "title": "Ask a Keeper",
+    "intro": "Send us what you would like to know about animals. You can choose a keeper who knows the field well. Questions whose answers are published will be shown on this page.",
+    "note_title": "Please read before posting",
+    "note_strong": "This form is only for questions about animals. Defamation of keepers, other visitors, or specific individuals or groups, discriminatory or intimidating expressions, threats, sexual or violent content, advertising, and unrelated posts are prohibited.",
+    "note1": "Posts with prohibited content or judged inappropriate will not be answered or published and will be hidden or deleted. Repeated posting may lead to restrictions.",
+    "note2": "Keepers check posts before answering and publishing them. Sending a question does not guarantee an answer.",
+    "note3": "Never write information that can identify you or others, such as names, addresses, phone numbers, email addresses, school names, or social media accounts.",
+    "note4": "Published questions and answers are also shown to other visitors. Do not send personal information or private consultations.",
+    "note5": "This page is a demo for a fictional zoo. You will not receive an answer from a real keeper.",
+    "ask_title": "Send a question",
+    "ask_note": "We do not ask for contact details or your name. Only your question and the keeper candidate you choose are saved.",
+    "animal_label": "Related animal (optional)",
+    "animal_none": "Do not select an animal",
+    "keeper_label": "Keeper candidate you would like to answer",
+    "keeper_loading": "Loading keeper candidates…",
+    "keeper_help": "Keeper candidate names and fields are fictional settings for this demo.",
+    "question_label": "Your question (3–1000 characters)",
+    "question_placeholder": "Write what you would like to know about animals.",
+    "consent": "I understand that inappropriate content will not be published and that accepted questions and answers can be viewed by anyone. I have not written any personal information.",
+    "website_label": "Website",
+    "submit": "Send question",
+    "answers_title": "Answers from keepers",
+    "answers_note": "Only questions that have been checked, answered, and published are shown.",
+    "staff_toggle": "Keeper login",
+    "staff_panel_aria": "Keepers only",
+    "staff_intro_strong": "Keepers only",
+    "staff_intro": " — Please log in with your registered staff account.",
+    "staff_email": "Registered email address",
+    "staff_password": "Password",
+    "staff_login_btn": "Log in",
+    "staff_welcome_suffix": " — Reply to questions in your charge",
+    "staff_signout": "Log out",
+    "footer_brand": "Animal Discovery — Aoba Hill Zoo guide demo",
+    "footer_note": "Questions and answers are checked by keepers before publication",
+    "dyn_config_error": "Cannot connect to the question service. Please check the Supabase settings and network.",
+    "dyn_answers_load_failed": "Could not load published answers.",
+    "dyn_keeper_choose": "Please choose a keeper candidate",
+    "dyn_keeper_suffix": "",
+    "dyn_no_answers": "There are no published answers yet.",
+    "dyn_about_animal": "Question about animals",
+    "dyn_keeper_default": "Keeper in charge",
+    "dyn_question_prefix": "Question: ",
+    "dyn_answer_prefix": "Answer: ",
+    "dyn_loading_answers": "Loading answers…",
+    "dyn_answers_failed_retry": "Could not load published answers. Please wait a while and try again.",
+    "dyn_loading_staff": "Loading questions in your charge…",
+    "dyn_staff_load_failed": "Could not load questions in your charge. Please check access permissions.",
+    "dyn_no_pending": "There are no unanswered questions.",
+    "dyn_reply_aria": "Reply to the question",
+    "dyn_reply_placeholder": "Enter your answer (within 2,000 characters)",
+    "dyn_publish": "Publish answer",
+    "dyn_reply_min": "Please enter an answer of at least 2 characters.",
+    "dyn_reply_save_failed": "Could not save the answer. Please check permissions and connection.",
+    "dyn_published": "Answer published.",
+    "dyn_hide": "Hide",
+    "dyn_hide_failed": "Could not hide the question. Please check permissions and connection.",
+    "dyn_hidden": "Question hidden.",
+    "dyn_pending_count": "{n} unanswered question(s).",
+    "dyn_session_failed": "Could not check login status.",
+    "dyn_no_permission": "This account does not have keeper permissions. Please ask an administrator to register it.",
+    "dyn_keeper_word": "Keeper",
+    "dyn_not_ready": "Question reception is not ready yet. Supabase initial setup is required.",
+    "dyn_rejected": "Your post could not be accepted.",
+    "dyn_sending": "Sending your question…",
+    "dyn_send_failed": "Could not send your question. Please check your input and connection.",
+    "dyn_received": "Your question has been received. A keeper will check it before publishing an answer.",
+    "dyn_login_failed": "Could not log in. Please check your account information.",
+    "dyn_signout_failed": "Could not log out. Please try again.",
+    "dyn_setup_needed": "Supabase project settings are required to enable saving and sharing questions.",
+    "dyn_setup_answers": "After Supabase setup, answers published by keepers will be shown.",
+    "nav_home": "Home",
+    "nav_camera": "AI Camera",
+    "nav_encyclopedia": "Animal Guide",
+    "nav_questions": "Ask a Keeper"
+  },
+  "zh-CN": {
+    "page_title": "向饲养员提问 | 动物发现",
+    "lang_label": "语言",
+    "lang_aria": "选择语言",
+    "brand_name": "动物发现",
+    "brand_sub": "青叶丘动物园 演示",
+    "menu_aria": "主菜单",
+    "title": "向饲养员提问",
+    "intro": "请发送您想了解的动物问题。您可以选择熟悉相关领域的饲养员。已公开回答的问题会刊登在本页。",
+    "note_title": "投稿前请务必阅读",
+    "note_strong": "本窗口仅用于动物相关问题。禁止对饲养员、其他游客、特定个人或团体的诽谤中伤、歧视性或威压性表达、威胁、性或暴力内容、广告宣传以及无关投稿。",
+    "note1": "含有禁止内容或被判断为不适当的投稿将不予回答和公开，并会被隐藏或删除。反复投稿可能会被限制受理。",
+    "note2": "投稿经饲养员确认后才会回答和公开。发送并不保证一定会得到回答。",
+    "note3": "请绝对不要填写姓名、住址、电话号码、电子邮箱、学校名称、社交账号等可识别本人或他人的信息。",
+    "note4": "公开的问题和回答也会显示给其他游客。请不要发送个人信息或个别咨询。",
+    "note5": "本页是虚构动物园的演示。不会收到真实饲养员的回答。",
+    "ask_title": "发送问题",
+    "ask_note": "不输入联系方式和姓名。仅保存问题和所选的负责候选人。",
+    "animal_label": "相关动物（任意）",
+    "animal_none": "不选择动物",
+    "keeper_label": "希望回答的负责候选人",
+    "keeper_loading": "正在加载负责候选人…",
+    "keeper_help": "负责候选人的姓名和领域是本演示的虚构设定。",
+    "question_label": "问题内容（3〜1000字）",
+    "question_placeholder": "请写下您想了解的动物问题。",
+    "consent": "我理解不适当内容不会被公开，被采用的问题和回答任何人都可以查看。我没有填写个人信息。",
+    "website_label": "网站",
+    "submit": "发送问题",
+    "answers_title": "饲养员的回答",
+    "answers_note": "仅显示已确认、回答并公开的问题。",
+    "staff_toggle": "饲养员登录",
+    "staff_panel_aria": "饲养员专用",
+    "staff_intro_strong": "饲养员专用",
+    "staff_intro": " — 请使用已注册的负责账号登录。",
+    "staff_email": "注册电子邮箱",
+    "staff_password": "密码",
+    "staff_login_btn": "登录",
+    "staff_welcome_suffix": " — 回复负责的问题",
+    "staff_signout": "退出登录",
+    "footer_brand": "动物发现 — 青叶丘动物园指南演示",
+    "footer_note": "问题和回答在公开前由饲养员确认",
+    "dyn_config_error": "无法连接问题受理服务。请检查Supabase设置和网络。",
+    "dyn_answers_load_failed": "无法加载已公开的回答。",
+    "dyn_keeper_choose": "请选择负责候选人",
+    "dyn_keeper_suffix": "",
+    "dyn_no_answers": "尚无已公开的回答。",
+    "dyn_about_animal": "关于动物的问题",
+    "dyn_keeper_default": "负责饲养员",
+    "dyn_question_prefix": "问题：",
+    "dyn_answer_prefix": "回答：",
+    "dyn_loading_answers": "正在加载回答…",
+    "dyn_answers_failed_retry": "无法加载已公开的回答。请稍后再试。",
+    "dyn_loading_staff": "正在加载负责的问题…",
+    "dyn_staff_load_failed": "无法加载负责的问题。请检查访问权限。",
+    "dyn_no_pending": "没有未回答的问题。",
+    "dyn_reply_aria": "回复问题",
+    "dyn_reply_placeholder": "请输入回答（2000字以内）",
+    "dyn_publish": "公开回答",
+    "dyn_reply_min": "请输入至少2个字的回答。",
+    "dyn_reply_save_failed": "无法保存回答。请检查权限和通信状况。",
+    "dyn_published": "回答已公开。",
+    "dyn_hide": "设为非公开",
+    "dyn_hide_failed": "无法将问题设为非公开。请检查权限和通信状况。",
+    "dyn_hidden": "问题已设为非公开。",
+    "dyn_pending_count": "有{n}个未回答的问题。",
+    "dyn_session_failed": "无法确认登录状态。",
+    "dyn_no_permission": "此账号没有饲养员权限。请向管理员申请注册。",
+    "dyn_keeper_word": "饲养员",
+    "dyn_not_ready": "问题受理尚在准备中。需要Supabase初始设置。",
+    "dyn_rejected": "无法受理投稿。",
+    "dyn_sending": "正在发送问题…",
+    "dyn_send_failed": "无法发送问题。请检查输入内容和通信状况。",
+    "dyn_received": "问题已受理。饲养员确认内容后会公开回答。",
+    "dyn_login_failed": "无法登录。请确认账号信息。",
+    "dyn_signout_failed": "无法退出登录。请重试。",
+    "dyn_setup_needed": "要启用问题的保存和共享，需要Supabase项目设置。",
+    "dyn_setup_answers": "Supabase设置后，将显示饲养员公开的回答。",
+    "nav_home": "首页",
+    "nav_camera": "AI相机",
+    "nav_encyclopedia": "动物图鉴",
+    "nav_questions": "向饲养员提问"
+  },
+  "ko": {
+    "page_title": "사육사에게 질문 | 동물 발견",
+    "lang_label": "언어",
+    "lang_aria": "언어 선택",
+    "brand_name": "동물 발견",
+    "brand_sub": "아오바 언덕 동물원 데모",
+    "menu_aria": "메인 메뉴",
+    "title": "사육사에게 질문",
+    "intro": "동물에 대해 알고 싶은 것을 보내 주세요. 담당 분야에자세한 사육사를 선택할 수 있습니다. 답변이 공개된 질문은 이 페이지에 게재합니다.",
+    "note_title": "게시 전에 반드시 읽어 주세요",
+    "note_strong": "이 창구는 동물에 관한 질문 전용입니다. 사육사나 다른 고객, 특정 개인·단체에 대한 비방, 차별적·위압적인 표현, 협박, 성적·폭력적인 내용, 광고·선전, 무관계한 게시는 금지합니다.",
+    "note1": "금지 내용이나 부적절하다고 판단한 게시는 답변·공개하지 않고 비공개 또는 삭제합니다. 반복 게시는 접수가 제한될 수 있습니다.",
+    "note2": "게시는 사육사가 확인한 후 답변·공개합니다. 전송해도 답변을 약속하는 것은 아닙니다.",
+    "note3": "이름, 주소, 전화번호, 이메일 주소, 학교 이름, SNS 계정 등 본인이나 타인을 특정할 수 있는 정보는 절대로 쓰지 마세요.",
+    "note4": "공개된 질문과 답변은 다른 고객에게도 표시됩니다. 개인정보나 개별 상담은 보내지 마세요.",
+    "note5": "이 페이지는 가상 동물원의 데모입니다. 실제 사육사에게서 답변이 오는 것이 아닙니다.",
+    "ask_title": "질문 보내기",
+    "ask_note": "연락처나 이름은 입력하지 않습니다. 질문과 선택한 담당 후보만 저장합니다.",
+    "animal_label": "관련 동물(선택)",
+    "animal_none": "동물을 선택하지 않음",
+    "keeper_label": "답변을 희망하는 담당 후보",
+    "keeper_loading": "담당 후보를 불러오는 중…",
+    "keeper_help": "담당 후보의 이름·분야는 이 데모용 가상 설정입니다.",
+    "question_label": "질문 내용(3~1000자)",
+    "question_placeholder": "동물에 대해 알고 싶은 것을 써 주세요.",
+    "consent": "부적절한 내용은 공개되지 않으며, 채택된 질문과 답변은 누구나 볼 수 있음을 이해했습니다. 개인정보는 기재하지 않았습니다.",
+    "website_label": "웹사이트",
+    "submit": "질문 전송",
+    "answers_title": "사육사의 답변",
+    "answers_note": "확인·답변이 완료되어 공개된 질문만 표시합니다.",
+    "staff_toggle": "사육사 로그인",
+    "staff_panel_aria": "사육사 전용",
+    "staff_intro_strong": "사육사 전용",
+    "staff_intro": " — 등록된 담당 계정으로 로그인해 주세요.",
+    "staff_email": "등록 이메일 주소",
+    "staff_password": "비밀번호",
+    "staff_login_btn": "로그인",
+    "staff_welcome_suffix": " — 담당 질문에 답변",
+    "staff_signout": "로그아웃",
+    "footer_brand": "동물 발견 — 아오바 언덕 동물원 안내 데모",
+    "footer_note": "질문·답변은 공개 전에 사육사가 확인합니다",
+    "dyn_config_error": "질문 접수에 연결할 수 없습니다. Supabase 설정과 네트워크를 확인해 주세요.",
+    "dyn_answers_load_failed": "공개된 답변을 불러올 수 없었습니다.",
+    "dyn_keeper_choose": "담당 후보를 선택해 주세요",
+    "dyn_keeper_suffix": "님",
+    "dyn_no_answers": "공개된 답변이 아직 없습니다.",
+    "dyn_about_animal": "동물에 관한 질문",
+    "dyn_keeper_default": "담당 사육사",
+    "dyn_question_prefix": "질문: ",
+    "dyn_answer_prefix": "답변: ",
+    "dyn_loading_answers": "답변을 불러오는 중…",
+    "dyn_answers_failed_retry": "공개된 답변을 불러올 수 없었습니다. 시간을 두고 다시 시도해 주세요.",
+    "dyn_loading_staff": "담당 질문을 불러오는 중…",
+    "dyn_staff_load_failed": "담당 질문을 불러올 수 없었습니다. 접근 권한을 확인해 주세요.",
+    "dyn_no_pending": "미답변 질문이 없습니다.",
+    "dyn_reply_aria": "질문에 대한 답변",
+    "dyn_reply_placeholder": "답변을 입력해 주세요(2,000자 이내)",
+    "dyn_publish": "답변 공개",
+    "dyn_reply_min": "답변을 2자 이상 입력해 주세요.",
+    "dyn_reply_save_failed": "답변을 저장할 수 없었습니다. 권한과 통신 상태를 확인해 주세요.",
+    "dyn_published": "답변을 공개했습니다.",
+    "dyn_hide": "비공개로 하기",
+    "dyn_hide_failed": "질문을 비공개로 할 수 없었습니다. 권한과 통신 상태를 확인해 주세요.",
+    "dyn_hidden": "질문을 비공개로 했습니다.",
+    "dyn_pending_count": "미답변 질문이 {n}건 있습니다.",
+    "dyn_session_failed": "로그인 상태를 확인할 수 없었습니다.",
+    "dyn_no_permission": "이 계정에는 사육사 권한이 없습니다. 관리자에게 등록을 요청해 주세요.",
+    "dyn_keeper_word": "사육사",
+    "dyn_not_ready": "질문 접수는 아직 준비 중입니다. Supabase 초기 설정이 필요합니다.",
+    "dyn_rejected": "게시를 접수할 수 없었습니다.",
+    "dyn_sending": "질문을 전송하는 중…",
+    "dyn_send_failed": "질문을 전송할 수 없었습니다. 입력 내용과 통신 상태를 확인해 주세요.",
+    "dyn_received": "질문을 접수했습니다. 사육사가 내용을 확인한 후 답변을 공개합니다.",
+    "dyn_login_failed": "로그인할 수 없었습니다. 계정 정보를 확인해 주세요.",
+    "dyn_signout_failed": "로그아웃할 수 없었습니다. 다시 시도해 주세요.",
+    "dyn_setup_needed": "질문의 저장·공유를 활성화하려면 Supabase 프로젝트 설정이 필요합니다.",
+    "dyn_setup_answers": "Supabase 설정 후 사육사가 공개한 답변을 표시합니다.",
+    "nav_home": "홈",
+    "nav_camera": "AI 카메라",
+    "nav_encyclopedia": "동물 도감",
+    "nav_questions": "사육사에게 질문"
+  },
+  "th": {
+    "page_title": "ถามผู้ดูแลสัตว์ | ค้นพบสัตว์",
+    "lang_label": "ภาษา",
+    "lang_aria": "เลือกภาษา",
+    "brand_name": "ค้นพบสัตว์",
+    "brand_sub": "สวนสัตว์อาโอบะฮิลล์ เดโม",
+    "menu_aria": "เมนูหลัก",
+    "title": "ถามผู้ดูแลสัตว์",
+    "intro": "ส่งสิ่งที่คุณอยากรู้เกี่ยวกับสัตว์มาได้ คุณสามารถเลือกผู้ดูแลสัตว์ที่เชี่ยวชาญในสาขานั้น คำถามที่คำตอบถูกเผยแพร่จะแสดงในหน้านี้",
+    "note_title": "กรุณาอ่านก่อนโพสต์",
+    "note_strong": "ช่องทางนี้สำหรับคำถามเกี่ยวกับสัตว์เท่านั้น ห้ามใส่ร้ายผู้ดูแลสัตว์ ผู้เข้าชมอื่น หรือบุคคลหรือกลุ่มเฉพาะ การแสดงออกที่เลือกปฏิบัติหรือข่มขู่ การคุกคาม เนื้อหาทางเพศหรือความรุนแรง โฆษณา และการโพสต์ที่ไม่เกี่ยวข้อง",
+    "note1": "โพสต์ที่มีเนื้อหาต้องห้ามหรือถูกตัดสินว่าไม่เหมาะสมจะไม่ได้รับคำตอบหรือเผยแพร่ และจะถูกซ่อนหรือลบ การโพสต์ซ้ำอาจถูกจำกัดการรับ",
+    "note2": "ผู้ดูแลสัตว์จะตรวจสอบโพสต์ก่อนตอบและเผยแพร่ การส่งคำถามไม่ได้รับประกันว่าจะได้รับคำตอบ",
+    "note3": "ห้ามเขียนข้อมูลที่ระบุตัวคุณหรือผู้อื่นได้ เช่น ชื่อ ที่อยู่ หมายเลขโทรศัพท์ อีเมล ชื่อโรงเรียน หรือบัญชีโซเชียลมีเดีย โดยเด็ดขาด",
+    "note4": "คำถามและคำตอบที่เผยแพร่จะแสดงให้ผู้เข้าชมอื่นเห็นด้วย อย่าส่งข้อมูลส่วนบุคคลหรือการปรึกษาส่วนตัว",
+    "note5": "หน้านี้เป็นเดโมของสวนสัตว์สมมติ คุณจะไม่ได้รับคำตอบจากผู้ดูแลสัตว์จริง",
+    "ask_title": "ส่งคำถาม",
+    "ask_note": "เราไม่ขอข้อมูลติดต่อหรือชื่อของคุณ จะบันทึกเฉพาะคำถามและผู้ดูแลสัตว์ที่คุณเลือกเท่านั้น",
+    "animal_label": "สัตว์ที่เกี่ยวข้อง (ไม่บังคับ)",
+    "animal_none": "ไม่เลือกสัตว์",
+    "keeper_label": "ผู้ดูแลสัตว์ที่คุณต้องการให้ตอบ",
+    "keeper_loading": "กำลังโหลดรายชื่อผู้ดูแลสัตว์…",
+    "keeper_help": "ชื่อและสาขาของผู้ดูแลสัตว์เป็นการตั้งค่าสมมติสำหรับเดโมนี้",
+    "question_label": "คำถามของคุณ (3–1000 ตัวอักษร)",
+    "question_placeholder": "เขียนสิ่งที่คุณอยากรู้เกี่ยวกับสัตว์",
+    "consent": "ฉันเข้าใจว่าเนื้อหาที่ไม่เหมาะสมจะไม่ถูกเผยแพร่ และคำถามและคำตอบที่ได้รับการยอมรับสามารถดูได้โดยทุกคน ฉันไม่ได้เขียนข้อมูลส่วนบุคคลใด ๆ",
+    "website_label": "เว็บไซต์",
+    "submit": "ส่งคำถาม",
+    "answers_title": "คำตอบจากผู้ดูแลสัตว์",
+    "answers_note": "แสดงเฉพาะคำถามที่ตรวจสอบ ตอบ และเผยแพร่แล้วเท่านั้น",
+    "staff_toggle": "เข้าสู่ระบบผู้ดูแลสัตว์",
+    "staff_panel_aria": "สำหรับผู้ดูแลสัตว์เท่านั้น",
+    "staff_intro_strong": "สำหรับผู้ดูแลสัตว์เท่านั้น",
+    "staff_intro": " — กรุณาเข้าสู่ระบบด้วยบัญชีเจ้าหน้าที่ที่ลงทะเบียนไว้",
+    "staff_email": "อีเมลที่ลงทะเบียน",
+    "staff_password": "รหัสผ่าน",
+    "staff_login_btn": "เข้าสู่ระบบ",
+    "staff_welcome_suffix": " — ตอบคำถามในความรับผิดชอบของคุณ",
+    "staff_signout": "ออกจากระบบ",
+    "footer_brand": "ค้นพบสัตว์ — เดโมแนะนำสวนสัตว์อาโอบะฮิลล์",
+    "footer_note": "คำถามและคำตอบจะถูกตรวจสอบโดยผู้ดูแลสัตว์ก่อนเผยแพร่",
+    "dyn_config_error": "ไม่สามารถเชื่อมต่อบริการรับคำถามได้ กรุณาตรวจสอบการตั้งค่า Supabase และเครือข่าย",
+    "dyn_answers_load_failed": "ไม่สามารถโหลดคำตอบที่เผยแพร่ได้",
+    "dyn_keeper_choose": "กรุณาเลือกผู้ดูแลสัตว์",
+    "dyn_keeper_suffix": "",
+    "dyn_no_answers": "ยังไม่มีคำตอบที่เผยแพร่",
+    "dyn_about_animal": "คำถามเกี่ยวกับสัตว์",
+    "dyn_keeper_default": "ผู้ดูแลสัตว์ที่รับผิดชอบ",
+    "dyn_question_prefix": "คำถาม: ",
+    "dyn_answer_prefix": "คำตอบ: ",
+    "dyn_loading_answers": "กำลังโหลดคำตอบ…",
+    "dyn_answers_failed_retry": "ไม่สามารถโหลดคำตอบที่เผยแพร่ได้ กรุณารอสักครู่แล้วลองอีกครั้ง",
+    "dyn_loading_staff": "กำลังโหลดคำถามในความรับผิดชอบของคุณ…",
+    "dyn_staff_load_failed": "ไม่สามารถโหลดคำถามในความรับผิดชอบของคุณได้ กรุณาตรวจสอบสิทธิ์การเข้าถึง",
+    "dyn_no_pending": "ไม่มีคำถามที่ยังไม่ได้รับคำตอบ",
+    "dyn_reply_aria": "ตอบคำถาม",
+    "dyn_reply_placeholder": "ป้อนคำตอบของคุณ (ภายใน 2,000 ตัวอักษร)",
+    "dyn_publish": "เผยแพร่คำตอบ",
+    "dyn_reply_min": "กรุณาป้อนคำตอบอย่างน้อย 2 ตัวอักษร",
+    "dyn_reply_save_failed": "ไม่สามารถบันทึกคำตอบได้ กรุณาตรวจสอบสิทธิ์และการเชื่อมต่อ",
+    "dyn_published": "เผยแพร่คำตอบแล้ว",
+    "dyn_hide": "ซ่อน",
+    "dyn_hide_failed": "ไม่สามารถซ่อนคำถามได้ กรุณาตรวจสอบสิทธิ์และการเชื่อมต่อ",
+    "dyn_hidden": "ซ่อนคำถามแล้ว",
+    "dyn_pending_count": "มีคำถามที่ยังไม่ได้รับคำตอบ {n} รายการ",
+    "dyn_session_failed": "ไม่สามารถตรวจสอบสถานะการเข้าสู่ระบบได้",
+    "dyn_no_permission": "บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลสัตว์ กรุณาขอให้ผู้ดูแลระบบลงทะเบียนให้",
+    "dyn_keeper_word": "ผู้ดูแลสัตว์",
+    "dyn_not_ready": "การรับคำถามยังไม่พร้อม ต้องตั้งค่า Supabase เบื้องต้น",
+    "dyn_rejected": "ไม่สามารถรับโพสต์ของคุณได้",
+    "dyn_sending": "กำลังส่งคำถามของคุณ…",
+    "dyn_send_failed": "ไม่สามารถส่งคำถามได้ กรุณาตรวจสอบข้อมูลที่ป้อนและการเชื่อมต่อ",
+    "dyn_received": "ได้รับคำถามของคุณแล้ว ผู้ดูแลสัตว์จะตรวจสอบก่อนเผยแพร่คำตอบ",
+    "dyn_login_failed": "ไม่สามารถเข้าสู่ระบบได้ กรุณาตรวจสอบข้อมูลบัญชีของคุณ",
+    "dyn_signout_failed": "ไม่สามารถออกจากระบบได้ กรุณาลองอีกครั้ง",
+    "dyn_setup_needed": "ต้องตั้งค่าโครงการ Supabase เพื่อเปิดใช้การบันทึกและแบ่งปันคำถาม",
+    "dyn_setup_answers": "หลังตั้งค่า Supabase จะแสดงคำตอบที่ผู้ดูแลสัตว์เผยแพร่",
+    "nav_home": "หน้าแรก",
+    "nav_camera": "กล้อง AI",
+    "nav_encyclopedia": "คู่มือสัตว์",
+    "nav_questions": "ถามผู้ดูแลสัตว์"
+  },
+  "vi": {
+    "page_title": "Hỏi người chăm sóc | Khám phá động vật",
+    "lang_label": "Ngôn ngữ",
+    "lang_aria": "Chọn ngôn ngữ",
+    "brand_name": "Khám phá động vật",
+    "brand_sub": "Sở thú Aoba Hill Bản demo",
+    "menu_aria": "Menu chính",
+    "title": "Hỏi người chăm sóc",
+    "intro": "Hãy gửi điều bạn muốn biết về động vật. Bạn có thể chọn người chăm sóc am hiểu lĩnh vực đó. Các câu hỏi đã công bố câu trả lời sẽ được đăng trên trang này.",
+    "note_title": "Vui lòng đọc trước khi đăng",
+    "note_strong": "Kênh này chỉ dành cho câu hỏi về động vật. Cấm phỉ báng người chăm sóc, khách tham quan khác, hoặc cá nhân hay tổ chức cụ thể, biểu hiện phân biệt đối xử hoặc đe dọa, đe dọa, nội dung tình dục hoặc bạo lực, quảng cáo và bài đăng không liên quan.",
+    "note1": "Bài đăng có nội dung cấm hoặc bị đánh giá là không phù hợp sẽ không được trả lời hay công bố và sẽ bị ẩn hoặc xóa. Đăng lặp lại có thể bị hạn chế tiếp nhận.",
+    "note2": "Người chăm sóc kiểm tra bài đăng trước khi trả lời và công bố. Gửi câu hỏi không đảm bảo sẽ có câu trả lời.",
+    "note3": "Tuyệt đối không viết thông tin có thể xác định bạn hoặc người khác, như tên, địa chỉ, số điện thoại, email, tên trường hoặc tài khoản mạng xã hội.",
+    "note4": "Câu hỏi và câu trả lời đã công bố cũng được hiển thị cho khách tham quan khác. Đừng gửi thông tin cá nhân hoặc tư vấn riêng.",
+    "note5": "Trang này là bản demo của sở thú hư cấu. Bạn sẽ không nhận được câu trả lời từ người chăm sóc thật.",
+    "ask_title": "Gửi câu hỏi",
+    "ask_note": "Chúng tôi không yêu cầu thông tin liên hệ hay tên của bạn. Chỉ câu hỏi và ứng viên người chăm sóc bạn chọn được lưu.",
+    "animal_label": "Động vật liên quan (không bắt buộc)",
+    "animal_none": "Không chọn động vật",
+    "keeper_label": "Ứng viên người chăm sóc bạn muốn trả lời",
+    "keeper_loading": "Đang tải ứng viên người chăm sóc…",
+    "keeper_help": "Tên và lĩnh vực của ứng viên người chăm sóc là cài đặt hư cấu cho bản demo này.",
+    "question_label": "Câu hỏi của bạn (3–1000 ký tự)",
+    "question_placeholder": "Viết điều bạn muốn biết về động vật.",
+    "consent": "Tôi hiểu rằng nội dung không phù hợp sẽ không được công bố và các câu hỏi, câu trả lời được chấp nhận có thể được mọi người xem. Tôi không viết thông tin cá nhân nào.",
+    "website_label": "Trang web",
+    "submit": "Gửi câu hỏi",
+    "answers_title": "Câu trả lời từ người chăm sóc",
+    "answers_note": "Chỉ hiển thị các câu hỏi đã được kiểm tra, trả lời và công bố.",
+    "staff_toggle": "Đăng nhập người chăm sóc",
+    "staff_panel_aria": "Chỉ dành cho người chăm sóc",
+    "staff_intro_strong": "Chỉ dành cho người chăm sóc",
+    "staff_intro": " — Vui lòng đăng nhập bằng tài khoản nhân viên đã đăng ký.",
+    "staff_email": "Email đã đăng ký",
+    "staff_password": "Mật khẩu",
+    "staff_login_btn": "Đăng nhập",
+    "staff_welcome_suffix": " — Trả lời các câu hỏi bạn phụ trách",
+    "staff_signout": "Đăng xuất",
+    "footer_brand": "Khám phá động vật — Bản demo hướng dẫn Sở thú Aoba Hill",
+    "footer_note": "Câu hỏi và câu trả lời được người chăm sóc kiểm tra trước khi công bố",
+    "dyn_config_error": "Không thể kết nối dịch vụ tiếp nhận câu hỏi. Vui lòng kiểm tra cài đặt Supabase và mạng.",
+    "dyn_answers_load_failed": "Không thể tải các câu trả lời đã công bố.",
+    "dyn_keeper_choose": "Vui lòng chọn ứng viên người chăm sóc",
+    "dyn_keeper_suffix": "",
+    "dyn_no_answers": "Chưa có câu trả lời nào được công bố.",
+    "dyn_about_animal": "Câu hỏi về động vật",
+    "dyn_keeper_default": "Người chăm sóc phụ trách",
+    "dyn_question_prefix": "Câu hỏi: ",
+    "dyn_answer_prefix": "Trả lời: ",
+    "dyn_loading_answers": "Đang tải câu trả lời…",
+    "dyn_answers_failed_retry": "Không thể tải các câu trả lời đã công bố. Vui lòng chờ một lúc rồi thử lại.",
+    "dyn_loading_staff": "Đang tải các câu hỏi bạn phụ trách…",
+    "dyn_staff_load_failed": "Không thể tải các câu hỏi bạn phụ trách. Vui lòng kiểm tra quyền truy cập.",
+    "dyn_no_pending": "Không có câu hỏi chưa trả lời.",
+    "dyn_reply_aria": "Trả lời câu hỏi",
+    "dyn_reply_placeholder": "Nhập câu trả lời của bạn (trong vòng 2.000 ký tự)",
+    "dyn_publish": "Công bố câu trả lời",
+    "dyn_reply_min": "Vui lòng nhập câu trả lời ít nhất 2 ký tự.",
+    "dyn_reply_save_failed": "Không thể lưu câu trả lời. Vui lòng kiểm tra quyền và kết nối.",
+    "dyn_published": "Đã công bố câu trả lời.",
+    "dyn_hide": "Ẩn",
+    "dyn_hide_failed": "Không thể ẩn câu hỏi. Vui lòng kiểm tra quyền và kết nối.",
+    "dyn_hidden": "Đã ẩn câu hỏi.",
+    "dyn_pending_count": "Có {n} câu hỏi chưa trả lời.",
+    "dyn_session_failed": "Không thể kiểm tra trạng thái đăng nhập.",
+    "dyn_no_permission": "Tài khoản này không có quyền người chăm sóc. Vui lòng nhờ quản trị viên đăng ký.",
+    "dyn_keeper_word": "Người chăm sóc",
+    "dyn_not_ready": "Tiếp nhận câu hỏi chưa sẵn sàng. Cần cài đặt ban đầu Supabase.",
+    "dyn_rejected": "Không thể tiếp nhận bài đăng của bạn.",
+    "dyn_sending": "Đang gửi câu hỏi của bạn…",
+    "dyn_send_failed": "Không thể gửi câu hỏi. Vui lòng kiểm tra nội dung nhập và kết nối.",
+    "dyn_received": "Đã tiếp nhận câu hỏi của bạn. Người chăm sóc sẽ kiểm tra trước khi công bố câu trả lời.",
+    "dyn_login_failed": "Không thể đăng nhập. Vui lòng kiểm tra thông tin tài khoản.",
+    "dyn_signout_failed": "Không thể đăng xuất. Vui lòng thử lại.",
+    "dyn_setup_needed": "Cần cài đặt dự án Supabase để bật lưu và chia sẻ câu hỏi.",
+    "dyn_setup_answers": "Sau khi cài đặt Supabase, các câu trả lời do người chăm sóc công bố sẽ được hiển thị.",
+    "nav_home": "Trang chủ",
+    "nav_camera": "Máy ảnh AI",
+    "nav_encyclopedia": "Hướng dẫn động vật",
+    "nav_questions": "Hỏi người chăm sóc"
+  }
+};
+    var current = "ja";
+    function normalize(lang) {
+      return Object.prototype.hasOwnProperty.call(translations, lang) ? lang : "ja";
+    }
+    function t(key) {
+      var dict = translations[current] || translations.ja;
+      return dict[key] || translations.ja[key] || key;
+    }
+    function apply(lang) {
+      current = normalize(lang);
+      try { document.documentElement.lang = current; } catch (e) {}
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        var value = t(el.getAttribute("data-i18n"));
+        if (!value) return;
+        // 動的に書き換わる要素は、既定文言の間だけ言語切替に追従させる
+        if (el.hasAttribute("data-i18n-dynamic") && el.dataset.i18nApplied &&
+            el.textContent !== el.dataset.i18nApplied) return;
+        el.innerHTML = value;
+        if (el.hasAttribute("data-i18n-dynamic")) el.dataset.i18nApplied = el.textContent;
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+        el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+        el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+      });
+      if (translations[current].page_title) document.title = translations[current].page_title;
+      var select = document.getElementById("languageSelect");
+      if (select) {
+        select.value = current;
+        select.setAttribute("aria-label", t("lang_aria"));
+      }
+    }
+    var saved = "ja";
+    try { saved = localStorage.getItem(STORAGE_KEY) || "ja"; } catch (e) { saved = "ja"; }
+    apply(saved);
+    var select = document.getElementById("languageSelect");
+    if (select) {
+      select.addEventListener("change", function () {
+        var lang = normalize(select.value);
+        try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+        apply(lang);
+      });
+    }
+    window.__aobaT = t;
+    window.__aobaLang = function () { return current; };
+  })();
+  </script>
   <script src="supabase-config.js"></script>
   <script type="module" src="questions.js"></script>
 </body>
