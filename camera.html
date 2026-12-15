@@ -2852,7 +2852,12 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
           clearSelectedImage();
           preview.removeAttribute("src");
           cameraStream = stream;
+          video.muted = true;
+          video.playsInline = true;
+          video.setAttribute("playsinline", "");
+          video.setAttribute("webkit-playsinline", "");
           video.disablePictureInPicture = true;
+          video.removeAttribute("controls");
           video.srcObject = cameraStream;
           video.hidden = false;
           const playPromise = video.play();
