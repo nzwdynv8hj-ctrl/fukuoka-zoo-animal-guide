@@ -344,6 +344,16 @@
     .scan-frame::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 9px 0 0; }
     .scan-frame::after { right: -2px; bottom: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 9px; }
     .camera-controls { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 2px 3px; }
+    .zoom-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; width: min(100%, 520px); }
+    .zoom-label { font-size: 12px; font-weight: 800; }
+    .zoom-slider { flex: 1 1 160px; min-height: 44px; accent-color: var(--green); cursor: pointer; }
+    .zoom-slider:disabled { cursor: not-allowed; opacity: .45; }
+    .zoom-value { min-width: 44px; font-size: 14px; font-weight: 900; text-align: center; }
+    .zoom-quick { display: inline-flex; gap: 6px; }
+    .zoom-quick button { min-width: 48px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 99px; background: white; color: var(--ink); font-size: 13px; font-weight: 800; cursor: pointer; }
+    .zoom-quick button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: white; }
+    .zoom-quick button:disabled { cursor: not-allowed; opacity: .45; }
+    .camera-frame video { transform-origin: center center; }
     .camera-controls-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
     .camera-controls .button { min-height: 43px; padding-inline: 14px; font-size: 12px; }
     .button-dark { background: var(--ink); color: white; }
@@ -648,6 +658,16 @@
             <div class="scan-frame" id="scanFrame" hidden aria-hidden="true"></div>
           </div>
           <div class="camera-controls">
+            <div class="zoom-controls" id="zoomControls">
+              <span class="zoom-label" data-i18n="zoom_label">ズーム</span>
+              <input class="zoom-slider" id="zoomSlider" type="range" min="1" max="3" step="0.1" value="1" disabled aria-label="ズーム倍率を変える" data-i18n-aria="zoom_aria">
+              <span class="zoom-value" id="zoomValue">1.0×</span>
+              <span class="zoom-quick">
+                <button type="button" data-zoom="1" aria-pressed="true" disabled>1×</button>
+                <button type="button" data-zoom="2" aria-pressed="false" disabled>2×</button>
+                <button type="button" data-zoom="3" aria-pressed="false" disabled>3×</button>
+              </span>
+            </div>
             <button class="button button-primary button-shutter" id="capturePhoto" type="button" disabled aria-label="撮影して動物を認識" data-i18n-aria="capture_aria">●</button>
             <div class="camera-controls-sub">
               <button class="button button-dark" id="startCamera" type="button" data-i18n="start_camera">◎ カメラを起動</button>
@@ -766,6 +786,8 @@
     "choose_photo": "写真を選ぶ",
     "stop_camera": "カメラを停止",
     "capture_aria": "撮影して動物を認識",
+    "zoom_label": "ズーム",
+    "zoom_aria": "ズーム倍率を変える",
     "photo_input_aria": "端末から写真を選択",
     "video_aria": "カメラ映像",
     "preview_alt": "選択した写真のプレビュー",
@@ -857,6 +879,8 @@
     "choose_photo": "Choose a photo",
     "stop_camera": "Stop camera",
     "capture_aria": "Take a photo and recognize the animal",
+    "zoom_label": "Zoom",
+    "zoom_aria": "Change zoom level",
     "photo_input_aria": "Choose a photo from your device",
     "video_aria": "Camera video",
     "preview_alt": "Preview of the selected photo",
@@ -948,6 +972,8 @@
     "choose_photo": "选择照片",
     "stop_camera": "停止相机",
     "capture_aria": "拍照并识别动物",
+    "zoom_label": "缩放",
+    "zoom_aria": "调整缩放倍率",
     "photo_input_aria": "从设备选择照片",
     "video_aria": "相机画面",
     "preview_alt": "所选照片预览",
@@ -1039,6 +1065,8 @@
     "choose_photo": "사진 선택",
     "stop_camera": "카메라 중지",
     "capture_aria": "촬영하여 동물 인식",
+    "zoom_label": "줌",
+    "zoom_aria": "줌 배율 변경",
     "photo_input_aria": "기기에서 사진 선택",
     "video_aria": "카메라 영상",
     "preview_alt": "선택한 사진 미리보기",
@@ -1130,6 +1158,8 @@
     "choose_photo": "เลือกภาพ",
     "stop_camera": "หยุดกล้อง",
     "capture_aria": "ถ่ายภาพและจดจำสัตว์",
+    "zoom_label": "ซูม",
+    "zoom_aria": "ปรับระดับการซูม",
     "photo_input_aria": "เลือกภาพจากอุปกรณ์",
     "video_aria": "ภาพจากกล้อง",
     "preview_alt": "ตัวอย่างภาพที่เลือก",
@@ -1221,6 +1251,8 @@
     "choose_photo": "Chọn ảnh",
     "stop_camera": "Tắt máy ảnh",
     "capture_aria": "Chụp ảnh và nhận diện động vật",
+    "zoom_label": "Thu phóng",
+    "zoom_aria": "Thay đổi mức thu phóng",
     "photo_input_aria": "Chọn ảnh từ thiết bị",
     "video_aria": "Video máy ảnh",
     "preview_alt": "Xem trước ảnh đã chọn",
@@ -1353,6 +1385,9 @@
       const startButton = document.getElementById("startCamera");
       const captureButton = document.getElementById("capturePhoto");
       const stopButton = document.getElementById("stopCamera");
+      const zoomSlider = document.getElementById("zoomSlider");
+      const zoomValue = document.getElementById("zoomValue");
+      const zoomQuickButtons = Array.from(document.querySelectorAll(".zoom-quick button"));
       const chooseButton = document.getElementById("choosePhoto");
       const photoInput = document.getElementById("photoInput");
       const resultImage = document.getElementById("resultImage");
@@ -1389,6 +1424,13 @@
       const LOW_CONFIDENCE_THRESHOLD = 0.15;
       const REALTIME_HISTORY_LIMIT = 5;
       let realtimeScoreHistory = [];
+      // ズーム: デバイスズーム優先、不可の端末はデジタルズーム（中央切り取り）
+      const ZOOM_MIN = 1;
+      const ZOOM_MAX = 3;
+      let zoomLevel = 1;
+      let zoomTrack = null;
+      let deviceZoomRange = null;
+      const zoomCanvas = document.createElement("canvas");
 
 
       // --- データ由来文言の多言語化 ---
@@ -2380,6 +2422,104 @@ const statusLabelsI18n = {"展示中": {"en": "On display", "zh-CN": "展出中"
         }
       }
 
+      // 表示中（object-fit: cover で見えている範囲）の中央をズーム倍率で切り取る矩形
+      function getZoomCropRect(videoWidth, videoHeight, frameWidth, frameHeight, zoom) {
+        const frameAspect = frameWidth > 0 && frameHeight > 0 ? frameWidth / frameHeight : videoWidth / videoHeight;
+        const videoAspect = videoWidth / videoHeight;
+        let visibleWidth = videoWidth;
+        let visibleHeight = videoHeight;
+        if (videoAspect > frameAspect) {
+          visibleWidth = videoHeight * frameAspect;
+        } else {
+          visibleHeight = videoWidth / frameAspect;
+        }
+        const width = visibleWidth / zoom;
+        const height = visibleHeight / zoom;
+        return {
+          x: (videoWidth - width) / 2,
+          y: (videoHeight - height) / 2,
+          width,
+          height
+        };
+      }
+
+      function isDigitalZoomActive() {
+        return !deviceZoomRange && zoomLevel > 1.01;
+      }
+
+      // デジタルズーム時は切り取ったcanvas、それ以外はvideoそのものを判定に渡す
+      function getClassificationSource() {
+        if (!isDigitalZoomActive() || !video.videoWidth || !video.videoHeight) return video;
+        const rect = getZoomCropRect(video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight, zoomLevel);
+        zoomCanvas.width = Math.max(1, Math.round(rect.width));
+        zoomCanvas.height = Math.max(1, Math.round(rect.height));
+        const context = zoomCanvas.getContext("2d");
+        if (!context) return video;
+        context.drawImage(video, rect.x, rect.y, rect.width, rect.height, 0, 0, zoomCanvas.width, zoomCanvas.height);
+        return zoomCanvas;
+      }
+
+      function updateZoomUi() {
+        zoomSlider.value = String(zoomLevel);
+        zoomValue.textContent = zoomLevel.toFixed(1) + "×";
+        zoomQuickButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", String(Math.abs(Number(button.dataset.zoom) - zoomLevel) < 0.01));
+        });
+        const enabled = Boolean(cameraStream);
+        zoomSlider.disabled = !enabled;
+        zoomQuickButtons.forEach((button) => { button.disabled = !enabled; });
+      }
+
+      async function applyZoom() {
+        if (deviceZoomRange && zoomTrack) {
+          const deviceZoom = Math.min(deviceZoomRange.max, Math.max(deviceZoomRange.min, zoomLevel));
+          try {
+            await zoomTrack.applyConstraints({ advanced: [{ zoom: deviceZoom }] });
+            video.style.transform = "";
+            return;
+          } catch (error) {
+            // デバイスズームが使えない端末（iOS Safari等）はデジタルズームへ切り替える
+            deviceZoomRange = null;
+            zoomTrack = null;
+          }
+        }
+        video.style.transform = zoomLevel > 1.01 ? "scale(" + zoomLevel + ")" : "";
+      }
+
+      function setZoom(value) {
+        zoomLevel = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 10) / 10));
+        updateZoomUi();
+        applyZoom();
+      }
+
+      function resetZoom() {
+        zoomLevel = 1;
+        video.style.transform = "";
+        updateZoomUi();
+      }
+
+      function setupZoom(stream) {
+        zoomTrack = null;
+        deviceZoomRange = null;
+        const track = stream.getVideoTracks && stream.getVideoTracks()[0];
+        if (track && typeof track.getCapabilities === "function") {
+          try {
+            const capabilities = track.getCapabilities();
+            if (capabilities && capabilities.zoom && capabilities.zoom.max > 1) {
+              zoomTrack = track;
+              deviceZoomRange = {
+                min: capabilities.zoom.min || 1,
+                max: capabilities.zoom.max
+              };
+            }
+          } catch (error) {
+            zoomTrack = null;
+            deviceZoomRange = null;
+          }
+        }
+        resetZoom();
+      }
+
       function stopRealtimeRecognition() {
         realtimeScoreHistory = [];
         if (realtimeTimer) {
@@ -2400,7 +2540,7 @@ const statusLabelsI18n = {"展示中": {"en": "On display", "zh-CN": "展出中"
         realtimeTimer = window.setInterval(() => {
           if (document.hidden || isClassifying || !cameraStream) return;
           if (!video.videoWidth || !video.videoHeight) return;
-          classifyImage(video, true);
+          classifyImage(getClassificationSource(), true);
         }, 1000);
       }
 
@@ -2483,6 +2623,7 @@ const statusLabelsI18n = {"展示中": {"en": "On display", "zh-CN": "展出中"
           startButton.disabled = true;
           captureButton.disabled = false;
           stopButton.disabled = false;
+          setupZoom(cameraStream);
           startRealtimeRecognition();
         } catch (error) {
           const message = error && error.name === "NotAllowedError"
@@ -2501,6 +2642,7 @@ const statusLabelsI18n = {"展示中": {"en": "On display", "zh-CN": "展出中"
           cameraStream = null;
         }
         video.srcObject = null;
+        resetZoom();
         video.hidden = true;
         scanFrame.hidden = true;
         startButton.disabled = false;
@@ -2520,14 +2662,17 @@ const statusLabelsI18n = {"展示中": {"en": "On display", "zh-CN": "展出中"
           return;
         }
         const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
+        const rect = isDigitalZoomActive()
+          ? getZoomCropRect(video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight, zoomLevel)
+          : { x: 0, y: 0, width: video.videoWidth, height: video.videoHeight };
+        canvas.width = Math.max(1, Math.round(rect.width));
+        canvas.height = Math.max(1, Math.round(rect.height));
         const context = canvas.getContext("2d");
         if (!context) {
           showToast(window.__aobaT("dyn_photo_cannot_show"));
           return;
         }
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        context.drawImage(video, rect.x, rect.y, rect.width, rect.height, 0, 0, canvas.width, canvas.height);
         canvas.toBlob((blob) => {
           if (!blob) {
             showToast(window.__aobaT("dyn_photo_cannot_create"));
@@ -2538,6 +2683,10 @@ const statusLabelsI18n = {"展示中": {"en": "On display", "zh-CN": "展出中"
         }, "image/jpeg", .88);
       }
 
+      zoomSlider.addEventListener("input", () => setZoom(Number(zoomSlider.value)));
+      zoomQuickButtons.forEach((button) => {
+        button.addEventListener("click", () => setZoom(Number(button.dataset.zoom)));
+      });
       startButton.addEventListener("click", startCamera);
       captureButton.addEventListener("click", capturePhoto);
       stopButton.addEventListener("click", stopCamera);
