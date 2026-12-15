@@ -104,7 +104,7 @@ main{padding:25px 0 60px}
     /* 読み仮名モード: 通常は非表示、「日本語（読み仮名）」選択時のみ表示 */
     ruby { ruby-position: over; ruby-align: center; }
     rt { display: none; }
-    html[data-ruby="on"] rt { display: ruby-text; }
+    html[data-ruby="on"] rt { display: revert !important; }
   </style>
 </head>
 <body>
