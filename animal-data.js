@@ -120,7 +120,7 @@ export const habitatRegionLabels = {
 };
 export const habitatUiText = {
   heading: { ja: "生息地", en: "Habitat", "zh-CN": "栖息地", ko: "서식지", th: "ถิ่นอาศัย", vi: "Môi trường sống" },
-  mapNote: {"ja": "緑色の国・地域が生息地の目安です。国全体に生息するとは限りません。オレンジの丸は特に分布する場所の目安です。", "en": "Countries/areas in green show the approximate habitat. The animal may not live throughout the whole country. Orange circles mark the main area.", "zh-CN": "绿色国家/地区为栖息地的大致范围，并不表示在全国都有分布。橙色圆圈为主要分布地。", "ko": "초록색 국가·지역이 서식지의 대략적인 범위입니다. 나라 전체에 사는 것은 아닙니다. 주황색 원은 주로 분포하는 곳입니다.", "th": "ประเทศ/พื้นที่สีเขียวคือขอบเขตถิ่นอาศัยโดยประมาณ ไม่ได้หมายความว่าอาศัยอยู่ทั่วประเทศ วงกลมสีส้มคือพื้นที่หลัก", "vi": "Quốc gia/khu vực màu xanh lá là phạm vi môi trường sống gần đúng, không có nghĩa là sống khắp cả nước. Vòng tròn màu cam là khu vực chính."}
+  mapNote: {"ja": "赤く塗られた部分が生息地の目安です。国全体に生息するとは限りません。赤い丸は分布が狭い場所の目安です。", "en": "The parts colored red show the approximate habitat. The animal may not live throughout the whole country. Red circles mark places with a narrow range.", "zh-CN": "红色部分为栖息地的大致范围，并不表示在全国都有分布。红色圆圈表示分布较窄的地点。", "ko": "빨갛게 칠해진 부분이 서식지의 대략적인 범위입니다. 나라 전체에 사는 것은 아닙니다. 빨간 원은 분포가 좁은 곳입니다.", "th": "ส่วนที่ระบายสีแดงคือขอบเขตถิ่นอาศัยโดยประมาณ ไม่ได้หมายความว่าอาศัยอยู่ทั่วประเทศ วงกลมสีแดงคือพื้นที่ที่มีการกระจายแคบ", "vi": "Phần tô màu đỏ là phạm vi môi trường sống gần đúng, không có nghĩa là sống khắp cả nước. Vòng tròn màu đỏ là nơi phân bố hẹp."}
 };
 function habitatExpandCountries(list) {
   const out = new Set();
@@ -138,73 +138,50 @@ export function habitatMapDefsSvg() {
     .map(([code, d]) => `<path id="hc-${code}" d="${d}"/>`).join("");
   return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${defs}</defs></svg>`;
 }
+let habitatMapSeq = 0;
 export function habitatMapSvg(countries, lang, focus, includeDefs) {
   const active = habitatExpandCountries(countries);
   const focuses = !focus ? [] : (Array.isArray(focus[0]) ? focus : [focus]);
   const W = 2000, H = 789;
-  // 表示範囲: 生息国＋マーカーに合わせて自動ズーム（広域分布は世界全体）
-  let minX = W, minY = H, maxX = 0, maxY = 0;
-  active.forEach((code) => {
-    // 離島・海外領土などの小さなポリゴンで表示範囲が広がりすぎないよう、
-    // 面積の大きいポリゴン（累計90%）だけで範囲を決める
-    const segs = HABITAT_COUNTRY_PATHS[code].split("M").filter(Boolean).map((seg) => {
-      const nums = seg.match(/-?\d+/g).map(Number);
-      let a = 0, x0 = W, y0 = H, x1 = 0, y1 = 0;
-      for (let i = 0; i < nums.length; i += 2) {
-        const x = nums[i], y = nums[i + 1];
-        const nx = nums[(i + 2) % nums.length], ny = nums[(i + 3) % nums.length];
-        a += x * ny - nx * y;
-        if (x < x0) x0 = x; if (x > x1) x1 = x;
-        if (y < y0) y0 = y; if (y > y1) y1 = y;
-      }
-      return { area: Math.abs(a / 2), x0, y0, x1, y1 };
-    }).sort((p, q) => q.area - p.area);
-    const total = segs.reduce((s, p) => s + p.area, 0) || 1;
-    let acc = 0;
-    for (const p of segs) {
-      if (acc > 0 && acc / total >= 0.9) break;
-      acc += p.area;
-      if (p.x0 < minX) minX = p.x0;
-      if (p.x1 > maxX) maxX = p.x1;
-      if (p.y0 < minY) minY = p.y0;
-      if (p.y1 > maxY) maxY = p.y1;
-    }
-  });
+  // 動物園の解説パネル風: 常に世界地図全体を表示し、生息域を赤く塗る
   const focusPts = focuses.map(([lon, lat, rx, ry]) => ({
     cx: (lon + 180) * W / 360, cy: (84 - lat) * W / 360,
-    rx: Math.max(rx * W / 360, 14), ry: Math.max(ry * W / 360, 11)
+    rxDeg: rx, rx: Math.max(rx * W / 360, 26), ry: Math.max(ry * W / 360, 18)
   }));
-  focusPts.forEach((p) => {
-    minX = Math.min(minX, p.cx - p.rx); maxX = Math.max(maxX, p.cx + p.rx);
-    minY = Math.min(minY, p.cy - p.ry); maxY = Math.max(maxY, p.cy + p.ry);
-  });
-  let vx = 0, vy = 0, vw = W, vh = H;
-  if (active.size || focusPts.length) {
-    let bw = maxX - minX, bh = maxY - minY;
-    const pad = Math.max(36, Math.max(bw, bh) * 0.12);
-    minX -= pad; minY -= pad; bw += pad * 2; bh += pad * 2;
-    bw = Math.max(bw, 380); bh = Math.max(bh, 200);
-    const aspect = 1.75;
-    if (bw / bh < aspect) bw = bh * aspect; else bh = bw / aspect;
-    if (bw < 1300) {
-      vx = (minX + maxX) / 2 - bw / 2; vy = (minY + maxY) / 2 - bh / 2;
-      vw = bw; vh = bh;
-      vx = Math.max(0, Math.min(vx, W - vw));
-      vy = Math.max(0, Math.min(vy, H - vh));
+  // 生息国の範囲（分布が狭い種にマーカーを付ける判定用）
+  let minX = W, minY = H, maxX = 0, maxY = 0;
+  active.forEach((code) => {
+    const nums = HABITAT_COUNTRY_PATHS[code].match(/-?\d+/g).map(Number);
+    for (let i = 0; i < nums.length; i += 2) {
+      if (nums[i] < minX) minX = nums[i];
+      if (nums[i] > maxX) maxX = nums[i];
+      if (nums[i + 1] < minY) minY = nums[i + 1];
+      if (nums[i + 1] > maxY) maxY = nums[i + 1];
     }
-  }
-  const sw = Math.max(0.9, vw / 1000);
-  let grat = "";
-  for (let x = 0; x <= W; x += W / 12) grat += `M${x.toFixed(0)} 0V${H}`;
-  for (let y = 0; y <= H; y += W / 12) grat += `M0 ${y.toFixed(0)}H${W}`;
-  const use = (code, on) => `<use href="#hc-${code}" fill="${on ? "#1da355" : "#e9e7da"}" stroke="${on ? "#0a5c2c" : "#a9bda6"}" stroke-width="${(on ? sw * 1.7 : sw).toFixed(2)}" stroke-linejoin="round"/>`;
+  });
   const codes = Object.keys(HABITAT_COUNTRY_PATHS);
+  // focus（分布の中心・範囲）がある種は、国全体ではなく分布範囲だけを赤く塗る。
+  const hasFocus = focusPts.length > 0;
+  const use = (code, on) => `<use href="#hc-${code}" fill="${on && !hasFocus ? "#e60012" : "#f0f0f0"}" stroke="${on && !hasFocus ? "#8f000c" : "#555555"}" stroke-width="${on && !hasFocus ? 2.4 : 1.9}" stroke-linejoin="round"/>`;
   const land = codes.filter((c) => !active.has(c)).map((c) => use(c, false)).join("")
     + codes.filter((c) => active.has(c)).map((c) => use(c, true)).join("");
-  const marks = focusPts.map((p) =>
-    `<ellipse cx="${p.cx.toFixed(0)}" cy="${p.cy.toFixed(0)}" rx="${p.rx.toFixed(0)}" ry="${p.ry.toFixed(0)}" fill="rgba(255,122,0,.32)" stroke="#e65100" stroke-width="${(sw * 2.2).toFixed(2)}" stroke-dasharray="${(sw * 5).toFixed(1)} ${(sw * 3.5).toFixed(1)}"/>`
-    + `<circle cx="${p.cx.toFixed(0)}" cy="${p.cy.toFixed(0)}" r="${Math.max(5, vw / 160).toFixed(1)}" fill="#e65100" stroke="#ffffff" stroke-width="${(sw * 1.4).toFixed(2)}"/>`
-  ).join("");
+  let rangeRed = "";
+  if (hasFocus && active.size) {
+    const clipId = `hc-clip-${++habitatMapSeq}`;
+    const clipUses = [...active].map((c) => `<use href="#hc-${c}"/>`).join("");
+    const ellipses = focusPts.map((p) =>
+      `<ellipse cx="${p.cx.toFixed(0)}" cy="${p.cy.toFixed(0)}" rx="${p.rx.toFixed(0)}" ry="${p.ry.toFixed(0)}" fill="#e60012"/>`).join("");
+    rangeRed = `<clipPath id="${clipId}">${clipUses}</clipPath><g clip-path="url(#${clipId})">${ellipses}</g>`;
+  }
+  // 狭い分布は赤い丸マーカーで目立たせる（世界地図全体の表示は維持）
+  const target = (cx, cy) =>
+    `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="50" fill="none" stroke="#e60012" stroke-width="8"/>`
+    + `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="16" fill="#e60012" stroke="#ffffff" stroke-width="6"/>`;
+  let marks = focusPts.filter((p) => p.rxDeg <= 7.5).map((p) => target(p.cx, p.cy)).join("");
+  const hasLocalMark = focusPts.some((p) => p.rxDeg <= 7.5);
+  if (!hasLocalMark && active.size && (maxX - minX) < 320 && (maxY - minY) < 320) {
+    marks += target((minX + maxX) / 2, (minY + maxY) / 2);
+  }
   const label = habitatUiText.heading[lang] || habitatUiText.heading.ja;
-  return `${includeDefs ? habitatMapDefsSvg() : ""}<svg viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" role="img" aria-label="${label}" style="width:100%;height:auto;display:block;background:#d7ecf5;border:1px solid #b7d3de;border-radius:12px"><rect x="0" y="0" width="${W}" height="${H}" fill="#d7ecf5"/><path d="${grat}" stroke="#ffffff" stroke-opacity=".45" stroke-width="${sw.toFixed(2)}" fill="none"/>${land}${marks}</svg>`;
+  return `${includeDefs ? habitatMapDefsSvg() : ""}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}" style="width:100%;height:auto;display:block;background:#ffffff;border:2px solid #3a3a3a;border-radius:6px;box-sizing:border-box"><rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>${land}${rangeRed}${marks}</svg>`;
 }
