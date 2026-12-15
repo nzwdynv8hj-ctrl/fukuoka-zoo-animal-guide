@@ -322,7 +322,6 @@
       font-weight: 700;
       backdrop-filter: blur(8px);
     }
-    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #d4ef83; }
     .scan-frame {
       position: absolute;
       z-index: 1;
@@ -663,12 +662,12 @@
     /* 結果欄：文字量が変わっても高さが跳ねないよう確保する */
     #resultTitle { display: block; min-height: 2.6em; }
     #resultMessage { min-height: 3.4em; }
-    .probability-list { min-height: 126px; }
+    .probability-list { min-height: 168px; }
     body.camera-active .probability-list[hidden] {
       display: block;
       visibility: hidden;
     }
-    /* リアルタイム中は結果エリアの高さを固定し、中だけスクロールさせる。
+    /* カメラ起動中は結果エリアの高さを固定し、中だけスクロールさせる。
        説明・地図が出入りしてもページ全体が上下に跳ねない。 */
     body.camera-active .result-placeholder {
       height: min(72svh, 700px);
@@ -734,7 +733,7 @@
         <div>
           <p class="section-kicker">ANIMAL FINDER</p>
           <h2 id="finder-title" data-i18n="finder_title">動物を見つける</h2>
-          <p data-i18n="finder_text">カメラを起動すると、映像をリアルタイムで解析します。</p>
+          <p data-i18n="finder_text">カメラを起動して動物に向け、シャッターボタンを押すと認識します。</p>
         </div>
       </div>
 
@@ -748,7 +747,7 @@
               <strong data-i18n="camera_empty_title">カメラ映像がここに表示されます</strong>
               <p data-i18n="camera_empty_text">カメラを使うには、ブラウザーの許可が必要です。</p>
             </div>
-            <div class="camera-badge"><span class="live-dot"></span><span id="cameraStatus" data-i18n-dynamic="1" data-i18n="camera_off">カメラ未起動</span></div>
+            <div class="camera-badge"><span id="cameraStatus" data-i18n-dynamic="1" data-i18n="camera_off">カメラ未起動</span></div>
             <div class="scan-frame" id="scanFrame" hidden aria-hidden="true"></div>
           </div>
           <div class="camera-controls">
@@ -829,7 +828,7 @@
         </details>
         <details>
           <summary data-i18n="faq3_q">動物の名前を判定できますか？</summary>
-          <p data-i18n="faq3_a">カメラ起動中は約1秒ごとに、写真選択時は選択画像を1回、MobileNet V2（ImageNet学習済みモデル）で推定します。対応する飼育種と照合できた場合は、あおば丘動物園のエリアを案内します。AIは種や亜種まで判別できない場合があり、結果が間違っていることもあります。</p>
+          <p data-i18n="faq3_a">シャッターボタンで撮影したとき、または写真を選んだときに、その画像を1回、MobileNet V2（ImageNet学習済みモデル）で推定します。対応する飼育種と照合できた場合は、あおば丘動物園のエリアを案内します。AIは種や亜種まで判別できない場合があり、結果が間違っていることもあります。</p>
         </details>
         <details>
           <summary data-i18n="faq4_q">園内の場所はどのように案内されますか？</summary>
@@ -871,7 +870,7 @@
     "title": "AIカメラ",
     "intro": "カメラで撮影するか、写真を選んでください。認識結果から園内エリアをご案内します。",
     "finder_title": "動物を見つける",
-    "finder_text": "カメラを起動すると、映像をリアルタイムで解析します。",
+    "finder_text": "カメラを起動して動物に向け、シャッターボタンを押すと認識します。",
     "camera_empty_title": "カメラ映像がここに表示されます",
     "camera_empty_text": "カメラを使うには、ブラウザーの許可が必要です。",
     "camera_off": "カメラ未起動",
@@ -905,7 +904,7 @@
     "faq2_q": "写真やカメラ映像は保存されますか？",
     "faq2_a": "選択した写真はブラウザー内で処理し、サーバーへ送信・保存しません。AIモデルのファイルは初回利用時に外部から読み込まれます。",
     "faq3_q": "動物の名前を判定できますか？",
-    "faq3_a": "カメラ起動中は約1秒ごとに、写真選択時は選択画像を1回、MobileNet V2（ImageNet学習済みモデル）で推定します。対応する飼育種と照合できた場合は、あおば丘動物園のエリアを案内します。AIは種や亜種まで判別できない場合があり、結果が間違っていることもあります。",
+    "faq3_a": "シャッターボタンで撮影したとき、または写真を選んだときに、その画像を1回、MobileNet V2（ImageNet学習済みモデル）で推定します。対応する飼育種と照合できた場合は、あおば丘動物園のエリアを案内します。AIは種や亜種まで判別できない場合があり、結果が間違っていることもあります。",
     "faq4_q": "園内の場所はどのように案内されますか？",
     "faq4_a": "あおば丘動物園のデモ設定にある飼育種・展示エリアをもとに、場所の目安を表示します。これは架空園の設定であり、実在する動物園の案内ではありません。AIが種を区別できない場合は複数の候補を表示します。",
     "footer_brand": "どうぶつ発見 — あおば丘動物園 案内デモ",
@@ -917,16 +916,14 @@
     "dyn_estimate": "AIによる推定",
     "dyn_candidate_prefix": "候補：",
     "dyn_low_confidence": "確率が低いため候補として表示しています。動物が大きく写るように撮り直すと精度が上がります。推定が正しいとは限りません。",
-    "dyn_realtime_avg": "リアルタイム推定中（直近のフレームを平均して表示しています）",
-    "dyn_zoo_prob": "園の飼育種に照合できた候補の合算確率です。推定が正しいとは限りません。",
-    "dyn_realtime": "リアルタイム推定中",
-    "dyn_photo_prob": "この画像の推定確率です。推定が正しいとは限りません。",
+    "dyn_zoo_prob": "園の飼育種に照合できた候補の合算確率です。上位候補と「その他の候補」を合わせて100%で表示しています。推定が正しいとは限りません。",
+    "dyn_photo_prob": "この画像の推定確率です。上位候補と「その他の候補」を合わせて100%で表示しています。推定が正しいとは限りません。",
+    "dyn_other_candidates": "その他の候補",
     "dyn_cannot": "認識できません",
     "dyn_failed": "AI認識に失敗しました",
     "dyn_model_unavailable": "AIモデルを利用できません。インターネット接続を確認して、もう一度お試しください。",
-    "dyn_realtime_waiting": "リアルタイムAI待機中",
-    "dyn_analyze_camera": "カメラを解析します",
-    "dyn_every_second": "約1秒ごとに推定を更新します",
+    "dyn_press_shutter_title": "シャッターボタンを押してください",
+    "dyn_press_shutter": "動物にカメラを向けて、シャッターボタンを押すと認識します。",
     "dyn_image_error": "画像エラー",
     "dyn_image_cannot_show": "画像を表示できません",
     "dyn_choose_other": "別の画像ファイルを選択してください。",
@@ -964,7 +961,7 @@
     "title": "AI Camera",
     "intro": "Take a photo with the camera or choose a photo. We will guide you to the area in the zoo based on the result.",
     "finder_title": "Find an animal",
-    "finder_text": "When you start the camera, the video is analyzed in real time.",
+    "finder_text": "Start the camera, point it at an animal, and press the shutter button to identify it.",
     "camera_empty_title": "Camera video will appear here",
     "camera_empty_text": "Browser permission is required to use the camera.",
     "camera_off": "Camera off",
@@ -998,7 +995,7 @@
     "faq2_q": "Are photos or camera video saved?",
     "faq2_a": "Selected photos are processed in your browser and are not sent to or saved on a server. AI model files are loaded from outside the first time you use them.",
     "faq3_q": "Can it identify animal names?",
-    "faq3_a": "While the camera is on it estimates about once per second, and for a selected photo it estimates once, using MobileNet V2 (a model trained on ImageNet). If it matches a species kept at the zoo, it guides you to the area at Aoba Hill Zoo. The AI may not distinguish species or subspecies, and results may be wrong.",
+    "faq3_a": "When you press the shutter button or select a photo, that image is estimated once using MobileNet V2 (a model trained on ImageNet). If it matches a species kept at the zoo, it guides you to the area at Aoba Hill Zoo. The AI may not distinguish species or subspecies, and results may be wrong.",
     "faq4_q": "How does it guide me to locations in the zoo?",
     "faq4_a": "It shows an approximate location based on the species and exhibit areas in the Aoba Hill Zoo demo settings. This is a fictional zoo setting, not guidance for a real zoo. If the AI cannot distinguish the species, it shows multiple candidates.",
     "footer_brand": "Animal Discovery — Aoba Hill Zoo guide demo",
@@ -1010,16 +1007,14 @@
     "dyn_estimate": "AI estimate",
     "dyn_candidate_prefix": "Candidate: ",
     "dyn_low_confidence": "Shown as a candidate because the probability is low. Retaking the photo so the animal appears larger may improve accuracy. The estimate may not be correct.",
-    "dyn_realtime_avg": "Real-time estimation (showing the average of recent frames)",
-    "dyn_zoo_prob": "Combined probability of candidates matched to species kept at the zoo. The estimate may not be correct.",
-    "dyn_realtime": "Real-time estimation",
-    "dyn_photo_prob": "Estimated probability for this image. The estimate may not be correct.",
+    "dyn_zoo_prob": "Combined probability of candidates matched to species kept at the zoo. The top candidates and “Other candidates” add up to 100%. The estimate may not be correct.",
+    "dyn_photo_prob": "Estimated probability for this image. The top candidates and “Other candidates” add up to 100%. The estimate may not be correct.",
+    "dyn_other_candidates": "Other candidates",
     "dyn_cannot": "Cannot recognize",
     "dyn_failed": "AI recognition failed",
     "dyn_model_unavailable": "The AI model is unavailable. Check your internet connection and try again.",
-    "dyn_realtime_waiting": "Real-time AI waiting",
-    "dyn_analyze_camera": "Analyzing the camera",
-    "dyn_every_second": "Estimates update about once per second",
+    "dyn_press_shutter_title": "Press the shutter button",
+    "dyn_press_shutter": "Point the camera at an animal and press the shutter button to identify it.",
     "dyn_image_error": "Image error",
     "dyn_image_cannot_show": "Cannot display the image",
     "dyn_choose_other": "Please choose another image file.",
@@ -1057,7 +1052,7 @@
     "title": "AI相机",
     "intro": "请用相机拍照或选择照片。我们会根据识别结果为您指引园内区域。",
     "finder_title": "寻找动物",
-    "finder_text": "启动相机后，画面会被实时分析。",
+    "finder_text": "启动相机对准动物，按下快门按钮即可识别。",
     "camera_empty_title": "相机画面将显示在这里",
     "camera_empty_text": "使用相机需要浏览器许可。",
     "camera_off": "相机未启动",
@@ -1091,7 +1086,7 @@
     "faq2_q": "照片或相机画面会被保存吗？",
     "faq2_a": "所选照片在浏览器内处理，不会发送或保存到服务器。AI模型文件在首次使用时从外部加载。",
     "faq3_q": "能判定动物名称吗？",
-    "faq3_a": "相机启动时约每秒推测一次，选择照片时推测一次，使用MobileNet V2（ImageNet训练模型）。如果与饲养物种匹配，会指引青叶丘动物园的区域。AI可能无法区分物种或亚种，结果也可能有误。",
+    "faq3_a": "按下快门按钮拍摄时，或选择照片时，会用MobileNet V2（ImageNet训练模型）对该图像推测一次。如果与饲养物种匹配，会指引青叶丘动物园的区域。AI可能无法区分物种或亚种，结果也可能有误。",
     "faq4_q": "如何指引园内位置？",
     "faq4_a": "根据青叶丘动物园演示设定中的饲养物种和展示区域显示大致位置。这是虚构动物园的设定，并非真实动物园的指引。如果AI无法区分物种，会显示多个候选。",
     "footer_brand": "动物发现 — 青叶丘动物园指南演示",
@@ -1103,16 +1098,14 @@
     "dyn_estimate": "AI推测",
     "dyn_candidate_prefix": "候选：",
     "dyn_low_confidence": "由于概率较低，作为候选显示。让动物在画面中更大地重新拍摄，可能会提高准确度。推测不一定正确。",
-    "dyn_realtime_avg": "实时推测中（显示最近帧的平均值）",
-    "dyn_zoo_prob": "这是与园内饲养物种匹配的候选合计概率。推测不一定正确。",
-    "dyn_realtime": "实时推测中",
-    "dyn_photo_prob": "这是该图像的推测概率。推测不一定正确。",
+    "dyn_zoo_prob": "这是与园内饲养物种匹配的候选合计概率。排名靠前的候选与“其他候选”合计为100%。推测不一定正确。",
+    "dyn_photo_prob": "这是该图像的推测概率。排名靠前的候选与“其他候选”合计为100%。推测不一定正确。",
+    "dyn_other_candidates": "其他候选",
     "dyn_cannot": "无法识别",
     "dyn_failed": "AI识别失败",
     "dyn_model_unavailable": "无法使用AI模型。请检查网络连接后重试。",
-    "dyn_realtime_waiting": "实时AI等待中",
-    "dyn_analyze_camera": "正在分析相机画面",
-    "dyn_every_second": "约每秒更新一次推测",
+    "dyn_press_shutter_title": "请按下快门按钮",
+    "dyn_press_shutter": "将相机对准动物，按下快门按钮即可识别。",
     "dyn_image_error": "图像错误",
     "dyn_image_cannot_show": "无法显示图像",
     "dyn_choose_other": "请选择其他图像文件。",
@@ -1150,7 +1143,7 @@
     "title": "AI 카메라",
     "intro": "카메라로 촬영하거나 사진을 선택해 주세요. 인식 결과를 바탕으로 원내 구역을 안내합니다.",
     "finder_title": "동물 찾기",
-    "finder_text": "카메라를 시작하면 영상을 실시간으로 분석합니다.",
+    "finder_text": "카메라를 시작해 동물에 맞추고 셔터 버튼을 누르면 인식합니다.",
     "camera_empty_title": "카메라 영상이 여기에 표시됩니다",
     "camera_empty_text": "카메라를 사용하려면 브라우저 허가가 필요합니다.",
     "camera_off": "카메라 꺼짐",
@@ -1184,7 +1177,7 @@
     "faq2_q": "사진이나 카메라 영상이 저장되나요?",
     "faq2_a": "선택한 사진은 브라우저 안에서 처리하며 서버로 전송·저장하지 않습니다. AI 모델 파일은 처음 사용할 때 외부에서 불러옵니다.",
     "faq3_q": "동물 이름을 판정할 수 있나요?",
-    "faq3_a": "카메라가 켜져 있을 때는 약 1초마다, 사진 선택 시에는 선택 이미지를 1회, MobileNet V2(ImageNet 학습 모델)로 추정합니다. 대응하는 사육 종과 대조되면 아오바 언덕 동물원의 구역을 안내합니다. AI는 종이나 아종까지 구별하지 못할 수 있으며 결과가 틀릴 수도 있습니다.",
+    "faq3_a": "셔터 버튼으로 촬영하거나 사진을 선택하면, 그 이미지를 1회 MobileNet V2(ImageNet 학습 모델)로 추정합니다. 대응하는 사육 종과 대조되면 아오바 언덕 동물원의 구역을 안내합니다. AI는 종이나 아종까지 구별하지 못할 수 있으며 결과가 틀릴 수도 있습니다.",
     "faq4_q": "원내 위치는 어떻게 안내되나요?",
     "faq4_a": "아오바 언덕 동물원 데모 설정에 있는 사육 종·전시 구역을 바탕으로 위치의 기준을 표시합니다. 이는 가상의 동물원 설정이며 실제 동물원 안내가 아닙니다. AI가 종을 구별하지 못하면 여러 후보를 표시합니다.",
     "footer_brand": "동물 발견 — 아오바 언덕 동물원 안내 데모",
@@ -1196,16 +1189,14 @@
     "dyn_estimate": "AI 추정",
     "dyn_candidate_prefix": "후보: ",
     "dyn_low_confidence": "확률이 낮아 후보로 표시하고 있습니다. 동물이 크게 보이도록 다시 촬영하면 정확도가 올라갈 수 있습니다. 추정이 올바르다고 단정할 수 없습니다.",
-    "dyn_realtime_avg": "실시간 추정 중(최근 프레임 평균을 표시하고 있습니다)",
-    "dyn_zoo_prob": "원의 사육 종과 대조된 후보의 합산 확률입니다. 추정이 올바르다고 단정할 수 없습니다.",
-    "dyn_realtime": "실시간 추정 중",
-    "dyn_photo_prob": "이 이미지의 추정 확률입니다. 추정이 올바르다고 단정할 수 없습니다.",
+    "dyn_zoo_prob": "원의 사육 종과 대조된 후보의 합산 확률입니다. 상위 후보와 “기타 후보”를 합쳐 100%로 표시합니다. 추정이 올바르다고 단정할 수 없습니다.",
+    "dyn_photo_prob": "이 이미지의 추정 확률입니다. 상위 후보와 “기타 후보”를 합쳐 100%로 표시합니다. 추정이 올바르다고 단정할 수 없습니다.",
+    "dyn_other_candidates": "기타 후보",
     "dyn_cannot": "인식할 수 없음",
     "dyn_failed": "AI 인식에 실패했습니다",
     "dyn_model_unavailable": "AI 모델을 이용할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.",
-    "dyn_realtime_waiting": "실시간 AI 대기 중",
-    "dyn_analyze_camera": "카메라를 분석합니다",
-    "dyn_every_second": "약 1초마다 추정을 업데이트합니다",
+    "dyn_press_shutter_title": "셔터 버튼을 눌러주세요",
+    "dyn_press_shutter": "동물에 카메라를 맞추고 셔터 버튼을 누르면 인식합니다.",
     "dyn_image_error": "이미지 오류",
     "dyn_image_cannot_show": "이미지를 표시할 수 없습니다",
     "dyn_choose_other": "다른 이미지 파일을 선택해 주세요.",
@@ -1243,7 +1234,7 @@
     "title": "กล้อง AI",
     "intro": "ถ่ายภาพด้วยกล้องหรือเลือกภาพ เราจะแนะนำพื้นที่ในสวนสัตว์จากผลการจดจำ",
     "finder_title": "ค้นหาสัตว์",
-    "finder_text": "เมื่อเริ่มกล้อง วิดีโอจะถูกวิเคราะห์แบบเรียลไทม์",
+    "finder_text": "เริ่มกล้อง เล็งไปที่สัตว์ แล้วกดปุ่มชัตเตอร์เพื่อระบุชนิด",
     "camera_empty_title": "ภาพจากกล้องจะแสดงที่นี่",
     "camera_empty_text": "ต้องได้รับอนุญาตจากเบราว์เซอร์เพื่อใช้กล้อง",
     "camera_off": "กล้องปิดอยู่",
@@ -1277,7 +1268,7 @@
     "faq2_q": "ภาพหรือวิดีโอจากกล้องถูกบันทึกหรือไม่?",
     "faq2_a": "ภาพที่เลือกจะถูกประมวลผลในเบราว์เซอร์และไม่ถูกส่งหรือบันทึกไปยังเซิร์ฟเวอร์ ไฟล์โมเดล AI จะถูกโหลดจากภายนอกเมื่อใช้ครั้งแรก",
     "faq3_q": "ระบุชื่อสัตว์ได้หรือไม่?",
-    "faq3_a": "ขณะเปิดกล้องจะประมาณทุก ๆ ประมาณ 1 วินาที และเมื่อเลือกภาพจะประมาณ 1 ครั้ง โดยใช้ MobileNet V2 (โมเดลที่ฝึกด้วย ImageNet) หากตรงกับสัตว์ที่เลี้ยงไว้ จะแนะนำพื้นที่ในสวนสัตว์อาโอบะฮิลล์ AI อาจแยกชนิดหรือชนิดย่อยไม่ได้ และผลอาจผิดพลาด",
+    "faq3_a": "เมื่อกดปุ่มชัตเตอร์ถ่ายภาพ หรือเมื่อเลือกภาพ จะประมาณภาพนั้น 1 ครั้ง โดยใช้ MobileNet V2 (โมเดลที่ฝึกด้วย ImageNet) หากตรงกับสัตว์ที่เลี้ยงไว้ จะแนะนำพื้นที่ในสวนสัตว์อาโอบะฮิลล์ AI อาจแยกชนิดหรือชนิดย่อยไม่ได้ และผลอาจผิดพลาด",
     "faq4_q": "แนะนำตำแหน่งในสวนสัตว์อย่างไร?",
     "faq4_a": "แสดงตำแหน่งโดยประมาณจากสัตว์ที่เลี้ยงและพื้นที่จัดแสดงในการตั้งค่าเดโมของสวนสัตว์อาโอบะฮิลล์ นี่เป็นการตั้งค่าสวนสัตว์สมมติ ไม่ใช่คำแนะนำของสวนสัตว์จริง หาก AI แยกชนิดไม่ได้ จะแสดงตัวเลือกหลายรายการ",
     "footer_brand": "ค้นพบสัตว์ — เดโมแนะนำสวนสัตว์อาโอบะฮิลล์",
@@ -1289,16 +1280,14 @@
     "dyn_estimate": "การประมาณของ AI",
     "dyn_candidate_prefix": "ตัวเลือก: ",
     "dyn_low_confidence": "แสดงเป็นตัวเลือกเนื่องจากความน่าจะเป็นต่ำ การถ่ายใหม่ให้สัตว์ปรากฏใหญ่ขึ้นอาจเพิ่มความแม่นยำ การประมาณอาจไม่ถูกต้อง",
-    "dyn_realtime_avg": "กำลังประมาณแบบเรียลไทม์ (แสดงค่าเฉลี่ยของเฟรมล่าสุด)",
-    "dyn_zoo_prob": "ความน่าจะเป็นรวมของตัวเลือกที่ตรงกับสัตว์ที่เลี้ยงในสวนสัตว์ การประมาณอาจไม่ถูกต้อง",
-    "dyn_realtime": "กำลังประมาณแบบเรียลไทม์",
-    "dyn_photo_prob": "ความน่าจะเป็นโดยประมาณสำหรับภาพนี้ การประมาณอาจไม่ถูกต้อง",
+    "dyn_zoo_prob": "ความน่าจะเป็นรวมของตัวเลือกที่ตรงกับสัตว์ที่เลี้ยงในสวนสัตว์ ตัวเลือกอันดับต้น ๆ รวมกับ “ตัวเลือกอื่น ๆ” เป็น 100% การประมาณอาจไม่ถูกต้อง",
+    "dyn_photo_prob": "ความน่าจะเป็นโดยประมาณสำหรับภาพนี้ ตัวเลือกอันดับต้น ๆ รวมกับ “ตัวเลือกอื่น ๆ” เป็น 100% การประมาณอาจไม่ถูกต้อง",
+    "dyn_other_candidates": "ตัวเลือกอื่น ๆ",
     "dyn_cannot": "จดจำไม่ได้",
     "dyn_failed": "การจดจำของ AI ล้มเหลว",
     "dyn_model_unavailable": "ไม่สามารถใช้โมเดล AI ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
-    "dyn_realtime_waiting": "AI แบบเรียลไทม์รออยู่",
-    "dyn_analyze_camera": "กำลังวิเคราะห์กล้อง",
-    "dyn_every_second": "อัปเดตการประมาณทุก ๆ ประมาณ 1 วินาที",
+    "dyn_press_shutter_title": "กดปุ่มชัตเตอร์",
+    "dyn_press_shutter": "เล็งกล้องไปที่สัตว์แล้วกดปุ่มชัตเตอร์เพื่อระบุชนิด",
     "dyn_image_error": "ข้อผิดพลาดของภาพ",
     "dyn_image_cannot_show": "ไม่สามารถแสดงภาพได้",
     "dyn_choose_other": "กรุณาเลือกไฟล์ภาพอื่น",
@@ -1336,7 +1325,7 @@
     "title": "Máy ảnh AI",
     "intro": "Chụp bằng máy ảnh hoặc chọn một ảnh. Chúng tôi sẽ hướng dẫn bạn đến khu vực trong sở thú dựa trên kết quả nhận diện.",
     "finder_title": "Tìm động vật",
-    "finder_text": "Khi bạn bật máy ảnh, video sẽ được phân tích theo thời gian thực.",
+    "finder_text": "Bật máy ảnh, hướng vào con vật rồi nhấn nút chụp để nhận dạng.",
     "camera_empty_title": "Video máy ảnh sẽ hiển thị tại đây",
     "camera_empty_text": "Cần quyền của trình duyệt để sử dụng máy ảnh.",
     "camera_off": "Máy ảnh đang tắt",
@@ -1370,7 +1359,7 @@
     "faq2_q": "Ảnh hoặc video máy ảnh có được lưu không?",
     "faq2_a": "Ảnh đã chọn được xử lý trong trình duyệt và không được gửi đến hay lưu trên máy chủ. Tệp mô hình AI được tải từ bên ngoài khi bạn dùng lần đầu.",
     "faq3_q": "Có thể xác định tên động vật không?",
-    "faq3_a": "Khi máy ảnh bật, nó ước tính khoảng mỗi giây một lần, và với ảnh đã chọn thì ước tính một lần, bằng MobileNet V2 (mô hình huấn luyện trên ImageNet). Nếu khớp với loài được nuôi tại sở thú, nó sẽ hướng dẫn bạn đến khu vực tại Sở thú Aoba Hill. AI có thể không phân biệt được loài hoặc phân loài, và kết quả có thể sai.",
+    "faq3_a": "Khi bạn nhấn nút chụp hoặc chọn một ảnh, ảnh đó sẽ được ước tính một lần bằng MobileNet V2 (mô hình huấn luyện trên ImageNet). Nếu khớp với loài được nuôi tại sở thú, nó sẽ hướng dẫn bạn đến khu vực tại Sở thú Aoba Hill. AI có thể không phân biệt được loài hoặc phân loài, và kết quả có thể sai.",
     "faq4_q": "Hướng dẫn vị trí trong sở thú như thế nào?",
     "faq4_a": "Nó hiển thị vị trí gần đúng dựa trên các loài và khu trưng bày trong cài đặt demo của Sở thú Aoba Hill. Đây là cài đặt sở thú hư cấu, không phải hướng dẫn cho sở thú thật. Nếu AI không phân biệt được loài, nó sẽ hiển thị nhiều ứng viên.",
     "footer_brand": "Khám phá động vật — Bản demo hướng dẫn Sở thú Aoba Hill",
@@ -1382,16 +1371,14 @@
     "dyn_estimate": "Ước tính của AI",
     "dyn_candidate_prefix": "Ứng viên: ",
     "dyn_low_confidence": "Được hiển thị như ứng viên vì xác suất thấp. Chụp lại sao cho động vật xuất hiện lớn hơn có thể cải thiện độ chính xác. Ước tính có thể không đúng.",
-    "dyn_realtime_avg": "Đang ước tính theo thời gian thực (hiển thị trung bình các khung hình gần đây)",
-    "dyn_zoo_prob": "Xác suất tổng hợp của các ứng viên khớp với loài được nuôi tại sở thú. Ước tính có thể không đúng.",
-    "dyn_realtime": "Đang ước tính theo thời gian thực",
-    "dyn_photo_prob": "Xác suất ước tính cho ảnh này. Ước tính có thể không đúng.",
+    "dyn_zoo_prob": "Xác suất tổng hợp của các ứng viên khớp với loài được nuôi tại sở thú. Các ứng viên hàng đầu cộng với “Các ứng viên khác” bằng 100%. Ước tính có thể không đúng.",
+    "dyn_photo_prob": "Xác suất ước tính cho ảnh này. Các ứng viên hàng đầu cộng với “Các ứng viên khác” bằng 100%. Ước tính có thể không đúng.",
+    "dyn_other_candidates": "Các ứng viên khác",
     "dyn_cannot": "Không thể nhận diện",
     "dyn_failed": "Nhận diện AI thất bại",
     "dyn_model_unavailable": "Mô hình AI không khả dụng. Kiểm tra kết nối internet và thử lại.",
-    "dyn_realtime_waiting": "AI thời gian thực đang chờ",
-    "dyn_analyze_camera": "Đang phân tích máy ảnh",
-    "dyn_every_second": "Ước tính cập nhật khoảng mỗi giây một lần",
+    "dyn_press_shutter_title": "Nhấn nút chụp",
+    "dyn_press_shutter": "Hướng máy ảnh vào con vật rồi nhấn nút chụp để nhận dạng.",
     "dyn_image_error": "Lỗi ảnh",
     "dyn_image_cannot_show": "Không thể hiển thị ảnh",
     "dyn_choose_other": "Vui lòng chọn tệp ảnh khác.",
@@ -1513,20 +1500,16 @@
       let toastTimer = null;
       let modelPromise = null;
       let recognitionRequestId = 0;
-      let realtimeTimer = null;
       let isClassifying = false;
-      // 認識精度改善: 候補合算・低信頼判定・フレーム平均の設定
+      // 認識精度改善: 候補合算・低信頼判定の設定
       const CLASSIFY_TOP_K = 10;
       const LOW_CONFIDENCE_THRESHOLD = 0.15;
-      const REALTIME_HISTORY_LIMIT = 5;
-      let realtimeScoreHistory = [];
       // ズーム: デバイスズーム優先、不可の端末はデジタルズーム（中央切り取り）
       const ZOOM_MIN = 1;
       const ZOOM_MAX = 3;
       let zoomLevel = 1;
       let zoomTrack = null;
       let deviceZoomRange = null;
-      const zoomCanvas = document.createElement("canvas");
 
 
       // --- データ由来文言の多言語化 ---
@@ -2348,31 +2331,6 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
         return [...candidates.values()].sort((a, b) => b.score - a.score);
       }
 
-      // 直近フレーム分の園内候補スコアを平均化して表示を安定させる。
-      // 履歴には園内候補がなかったフレーム（空配列）も含めるため、
-      // 候補が消えた場合は平均スコアが徐々に下がる。
-      function averageZooCandidates(history) {
-        if (!history.length) return [];
-        const totals = new Map();
-        history.forEach((frameCandidates) => {
-          frameCandidates.forEach((candidate) => {
-            const existing = totals.get(candidate.key);
-            if (existing) {
-              existing.score += candidate.score;
-              if (candidate.representativeProbability > existing.representativeProbability) {
-                existing.representativeClassName = candidate.representativeClassName;
-                existing.representativeProbability = candidate.representativeProbability;
-              }
-            } else {
-              totals.set(candidate.key, { ...candidate });
-            }
-          });
-        });
-        return [...totals.values()]
-          .map((candidate) => ({ ...candidate, score: candidate.score / history.length }))
-          .sort((a, b) => b.score - a.score);
-      }
-
       function isLowConfidence(score) {
         return score < LOW_CONFIDENCE_THRESHOLD;
       }
@@ -2466,10 +2424,41 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
         return localizedAnimalName(displayLabelJa(className));
       }
 
+      // 上位3候補に「その他の候補」（残りの確率）を加え、
+      // 最大剰余法で丸めて表示割合の合計がちょうど100%になるようにする。
+      // 候補が1つだけでも100%とはせず、残りを「その他」として示すことで
+      // 低信頼時の表示とも矛盾しないようにしている。
+      function normalizedPercents(items) {
+        const displayed = items.slice(0, 3).map((item) => ({
+          label: item.label,
+          probability: Math.max(0, Number(item.probability) || 0)
+        }));
+        const total = displayed.reduce((sum, item) => sum + item.probability, 0);
+        if (total > 1) {
+          displayed.forEach((item) => { item.probability /= total; });
+        } else if (1 - total > 0.0005) {
+          displayed.push({
+            label: window.__aobaT("dyn_other_candidates"),
+            probability: 1 - total
+          });
+        }
+        const exact = displayed.map((item) => item.probability * 100);
+        const percents = exact.map((value) => Math.floor(value));
+        let remainder = 100 - percents.reduce((sum, value) => sum + value, 0);
+        const order = exact
+          .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+          .sort((a, b) => b.fraction - a.fraction);
+        for (let i = 0; remainder > 0 && order.length; i = (i + 1) % order.length) {
+          percents[order[i].index] += 1;
+          remainder -= 1;
+        }
+        return displayed.map((item, index) => ({ label: item.label, percent: percents[index] }));
+      }
+
       function renderProbabilityList(items) {
         probabilityList.replaceChildren();
-        items.slice(0, 3).forEach((item) => {
-          const percent = Math.round(item.probability * 100);
+        normalizedPercents(items).forEach((item) => {
+          const percent = item.percent;
           const row = document.createElement("li");
           row.className = "probability-row";
           const name = document.createElement("span");
@@ -2571,14 +2560,12 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
         jazaLink.hidden = !jazaAnimalNames.has(label) && !zooMatch && !outsideGuide;
       }
 
-      async function classifyImage(image, realtime = false) {
+      async function classifyImage(image) {
         const requestId = ++recognitionRequestId;
-        if (!realtime) {
-          resultStatus.textContent = window.__aobaT("dyn_recognizing");
-          resultTitle.textContent = window.__aobaT("dyn_analyzing");
-          resultMessage.textContent = window.__aobaT("dyn_loading");
-          probabilityList.hidden = true;
-        }
+        resultStatus.textContent = window.__aobaT("dyn_recognizing");
+        resultTitle.textContent = window.__aobaT("dyn_analyzing");
+        resultMessage.textContent = window.__aobaT("dyn_loading");
+        probabilityList.hidden = true;
         isClassifying = true;
         try {
           const model = await loadAnimalModel();
@@ -2588,18 +2575,8 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
             throw new Error(window.__aobaT("dyn_no_candidate"));
           }
           const best = predictions[0];
-          // 園内種に照合できた候補を合算し、リアルタイム時は
-          // 直近フレームの平均スコアで表示を安定させる。
-          // 写真判定では平均を使わず単発の合算スコアを使う。
-          const frameCandidates = aggregateZooCandidates(predictions);
-          let zooCandidates = frameCandidates;
-          if (realtime) {
-            realtimeScoreHistory.push(frameCandidates);
-            if (realtimeScoreHistory.length > REALTIME_HISTORY_LIMIT) {
-              realtimeScoreHistory.shift();
-            }
-            zooCandidates = averageZooCandidates(realtimeScoreHistory);
-          }
+          // 園内種に照合できた候補の確率を合算して表示する。
+          const zooCandidates = aggregateZooCandidates(predictions);
           const topCandidate = zooCandidates[0] || null;
           const renderResult = () => {
           resultStatus.textContent = window.__aobaT("dyn_estimate");
@@ -2611,9 +2588,7 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
               : candidateLabel;
             resultMessage.textContent = lowConfidence
               ? window.__aobaT("dyn_low_confidence")
-              : realtime
-                ? window.__aobaT("dyn_realtime_avg")
-                : window.__aobaT("dyn_zoo_prob");
+              : window.__aobaT("dyn_zoo_prob");
             renderProbabilityList(zooCandidates.map((candidate) => ({
               label: localizedNames(candidate.names),
               probability: candidate.score
@@ -2632,9 +2607,7 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
             resultTitle.textContent = lowConfidence ? `${window.__aobaT("dyn_candidate_prefix")}${topLabel}` : topLabel;
             resultMessage.textContent = lowConfidence
               ? window.__aobaT("dyn_low_confidence")
-              : realtime
-                ? window.__aobaT("dyn_realtime")
-                : window.__aobaT("dyn_photo_prob");
+              : window.__aobaT("dyn_photo_prob");
             renderProbabilityList(predictions.map((item) => ({
               label: displayLabel(item.className),
               probability: item.probability
@@ -2683,18 +2656,6 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
 
       function isDigitalZoomActive() {
         return !deviceZoomRange && zoomLevel > 1.01;
-      }
-
-      // デジタルズーム時は切り取ったcanvas、それ以外はvideoそのものを判定に渡す
-      function getClassificationSource() {
-        if (!isDigitalZoomActive() || !video.videoWidth || !video.videoHeight) return video;
-        const rect = getZoomCropRect(video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight, zoomLevel);
-        zoomCanvas.width = Math.max(1, Math.round(rect.width));
-        zoomCanvas.height = Math.max(1, Math.round(rect.height));
-        const context = zoomCanvas.getContext("2d");
-        if (!context) return video;
-        context.drawImage(video, rect.x, rect.y, rect.width, rect.height, 0, 0, zoomCanvas.width, zoomCanvas.height);
-        return zoomCanvas;
       }
 
       function updateZoomUi() {
@@ -2758,28 +2719,22 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
         resetZoom();
       }
 
-      function stopRealtimeRecognition() {
-        realtimeScoreHistory = [];
-        if (realtimeTimer) {
-          window.clearInterval(realtimeTimer);
-          realtimeTimer = null;
-        }
+      // 進行中の判定結果を無効化する（自動判定は行わない）。
+      function cancelPendingRecognition() {
         recognitionRequestId += 1;
         isClassifying = false;
       }
 
-      function startRealtimeRecognition() {
-        stopRealtimeRecognition();
-        resultStatus.textContent = window.__aobaT("dyn_realtime_waiting");
-        resultTitle.textContent = window.__aobaT("dyn_analyze_camera");
-        resultMessage.textContent = window.__aobaT("dyn_every_second");
+      // カメラ起動後は映像プレビューだけを表示し、シャッター案内を出す。
+      // 認識はシャッターボタンを押したときだけ行う。
+      function showShutterPrompt() {
+        resultStatus.textContent = window.__aobaT("result_waiting");
+        resultTitle.textContent = window.__aobaT("dyn_press_shutter_title");
+        resultMessage.textContent = window.__aobaT("dyn_press_shutter");
         probabilityList.hidden = true;
         animalInfo.hidden = true;
-        realtimeTimer = window.setInterval(() => {
-          if (document.hidden || isClassifying || !cameraStream) return;
-          if (!video.videoWidth || !video.videoHeight) return;
-          classifyImage(getClassificationSource(), true);
-        }, 1000);
+        animalLocation.hidden = true;
+        rerenderLastResult = showShutterPrompt;
       }
 
       function showToast(message) {
@@ -2800,7 +2755,7 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
         clearSelectedImage();
         selectedImageUrl = url;
         recognitionRequestId += 1;
-        stopRealtimeRecognition();
+        cancelPendingRecognition();
         document.body.classList.add("showing-result");
         document.body.classList.remove("camera-active");
         resultCard.setAttribute("aria-live", "polite");
@@ -2839,10 +2794,10 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
             audio: false,
             video: { facingMode: { ideal: "environment" } }
           });
-          stopRealtimeRecognition();
+          cancelPendingRecognition();
           document.body.classList.remove("showing-result");
           document.body.classList.add("camera-active");
-          resultCard.setAttribute("aria-live", "off");
+          resultCard.setAttribute("aria-live", "polite");
           scannerLayout.classList.remove("has-result");
           resultActions.hidden = true;
           resultImage.classList.remove("visible");
@@ -2872,7 +2827,7 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
           captureButton.disabled = false;
           stopButton.disabled = false;
           setupZoom(cameraStream);
-          startRealtimeRecognition();
+          showShutterPrompt();
         } catch (error) {
           const message = error && error.name === "NotAllowedError"
             ? window.__aobaT("dyn_camera_denied")
@@ -2882,7 +2837,8 @@ function habitatMapSvg(countries, lang, focus, includeDefs) {
       }
 
       function stopCamera() {
-        stopRealtimeRecognition();
+        cancelPendingRecognition();
+        rerenderLastResult = null;
         resultCard.setAttribute("aria-live", "polite");
         document.body.classList.remove("camera-active");
         if (cameraStream) {
